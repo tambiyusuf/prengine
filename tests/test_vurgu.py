@@ -85,12 +85,12 @@ def test_stress_words_add_stress():
 
 
 def test_places_add_stress():
-    assert add_stress("Eskişehir") == "es" + _STRESS_MARK + "kişehir"
-    assert add_stress("Gaziantep") == "ga" + _STRESS_MARK + "ziantep"
-    assert add_stress("Kahramanmaraş") == "kahra" + _STRESS_MARK + "manmaraş"
-    assert add_stress("İngiltere") == "ingil" + _STRESS_MARK + "tere"
-    assert add_stress("Amerika") == "a" + _STRESS_MARK + "merika"
-    assert add_stress("Hakkâri") == "hak" + _STRESS_MARK + "kâri"
+    assert add_stress("Eskişehir") == "Es" + _STRESS_MARK + "kişehir"
+    assert add_stress("Gaziantep") == "Ga" + _STRESS_MARK + "ziantep"
+    assert add_stress("Kahramanmaraş") == "Kahra" + _STRESS_MARK + "manmaraş"
+    assert add_stress("İngiltere") == "İngil" + _STRESS_MARK + "tere"
+    assert add_stress("Amerika") == "A" + _STRESS_MARK + "merika"
+    assert add_stress("Hakkâri") == "Hak" + _STRESS_MARK + "kâri"
 
 
 def test_tuzak_kok_degil_son_hece():
@@ -197,3 +197,35 @@ def test_to_ipa_stress():
 
 def test_tek_hece_vurgulanir():
     assert add_stress("kar").startswith(_STRESS_MARK)
+
+
+def test_iyor_kisi_ve_cogul():
+    assert add_stress("yapıyorlar") == "ya" + _STRESS_MARK + "pıyorlar"
+    assert add_stress("çalışıyorsunuz") == "çalı" + _STRESS_MARK + "şıyorsunuz"
+
+
+def test_yer_adi_kesme_ve_li():
+    assert add_stress("Ankara'da") == _STRESS_MARK + "Ankara'da"
+    assert add_stress("İstanbul'a") == "İs" + _STRESS_MARK + "tanbul'a"
+    assert add_stress("İstanbul'dan") == "İs" + _STRESS_MARK + "tanbul'dan"
+    assert add_stress("Bursa'ya") == _STRESS_MARK + "Bursa'ya"
+    assert add_stress("Türkiye'nin") == _STRESS_MARK + "Türkiye'nin"
+    assert add_stress("Konyalı") == _STRESS_MARK + "Konyalı"
+    assert add_stress("İzmirli") == _STRESS_MARK + "İzmirli"
+
+
+def test_ek_fiil_ad_sifat_ve_fiil():
+    assert add_stress("uzundu") == "u" + _STRESS_MARK + "zundu"
+    assert add_stress("kadındı") == "ka" + _STRESS_MARK + "dındı"
+    assert add_stress("üzgündü") == "üz" + _STRESS_MARK + "gündü"
+    assert add_stress("okudu") == "oku" + _STRESS_MARK + "du"
+    assert add_stress("anlattı") == "anlat" + _STRESS_MARK + "tı"
+    assert add_stress("unuttu") == "unut" + _STRESS_MARK + "tu"
+    for w in ("güzeldi", "çocuktu"):
+        assert _STRESS_MARK in add_stress(w)
+        assert _sondan(w) == 2
+
+
+def test_derived_adverbs_and_cases():
+    for w in ("sevinçle", "karanlıkta", "pencereden", "yürüyerek", "bahçede"):
+        assert _STRESS_MARK in add_stress(w)

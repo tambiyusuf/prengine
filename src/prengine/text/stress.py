@@ -27,9 +27,25 @@ from prengine.text.tokens import lower_tr
 _VOWELS = frozenset("aeıioöuüâîû")
 _STRESS_WORDS: dict[str, int] = {}
 _PLACE_STRESS: dict[str, int | None] = {}
+_PLACE_NAMES: tuple[str, ...] = ()
+_NOMINAL_STEMS: frozenset[str] | None = None
+_NOMINAL_SHAPE_SUFFIXES: tuple[str, ...] = (
+    "lar",
+    "ler",
+    "lık",
+    "lik",
+    "luk",
+    "lük",
+    "sız",
+    "siz",
+    "suz",
+    "süz",
+)
+_IYOR_TAILS: tuple[str, ...] = ()
 
 
 def _load_tsv() -> None:
+    global _PLACE_NAMES, _IYOR_TAILS
     if _STRESS_WORDS:
         return
     root = files("prengine.text").joinpath("data")
@@ -37,6 +53,7 @@ def _load_tsv() -> None:
         for row in csv.DictReader(f, delimiter="\t"):
             w = row["word"].strip()
             _STRESS_WORDS[lower_tr(w)] = int(row["stress"]) - 1
+    names: list[str] = []
     with (root / "places.tsv").open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             name = row["name"].strip()
@@ -44,6 +61,80 @@ def _load_tsv() -> None:
             val = int(raw) - 1 if raw else None
             _PLACE_STRESS[name] = val
             _PLACE_STRESS[lower_tr(name)] = val
+            names.append(name)
+    _PLACE_NAMES = tuple(sorted(set(names), key=len, reverse=True))
+    _IYOR_TAILS = tuple(
+        sorted((*PERSON_SUFFIXES, "lar", "ler"), key=len, reverse=True)
+    )
+
+
+def _load_nominal_stems() -> frozenset[str]:
+    global _NOMINAL_STEMS
+    if _NOMINAL_STEMS is not None:
+        return _NOMINAL_STEMS
+    path = files("prengine.text").joinpath("data/nominal_stems.tsv")
+    with path.open(encoding="utf-8", newline="") as f:
+        _NOMINAL_STEMS = frozenset(
+            row["stem"].strip() for row in csv.DictReader(f, delimiter="\t")
+        )
+    return _NOMINAL_STEMS
+
+
+def _place_in_lexicon(name: str) -> bool:
+    _load_tsv()
+    return name in _PLACE_STRESS or lower_tr(name) in _PLACE_STRESS
+
+
+def _place_stress_parts(word: str) -> tuple[str, str] | None:
+    if not _starts_upper(word):
+        return None
+    _load_tsv()
+    if "'" in word:
+        head, _, tail = word.partition("'")
+        if _place_in_lexicon(head):
+            return head, "'" + tail
+        return None
+    lw = lower_tr(word)
+    for pname in _PLACE_NAMES:
+        plw = lower_tr(pname)
+        if not lw.startswith(plw) or len(lw) <= len(plw):
+            continue
+        head = word[: len(plw)]
+        rest = word[len(plw) :]
+        if lower_tr(rest).startswith(("lı", "li", "lu", "lü")):
+            return head, rest
+    if _place_in_lexicon(word):
+        return word, ""
+    return None
+
+
+def _place_stress_index(head: str) -> int:
+    head_syls = syllabify(head)
+    n = len(head_syls)
+    if n == 0:
+        return 0
+    if head in _PLACE_STRESS:
+        fixed = _PLACE_STRESS[head]
+    else:
+        fixed = _PLACE_STRESS[lower_tr(head)]
+    if fixed is not None:
+        return fixed
+    w = lower_tr(head)
+    if w.endswith("iye") and n >= 3:
+        return n - 3
+    if w.endswith("istan"):
+        return n - 1
+    return _sezer(head_syls)
+
+
+def _is_nominal_stem(stem: str) -> bool:
+    lw = lower_tr(stem)
+    if lw in _load_nominal_stems():
+        return True
+    for suf in _NOMINAL_SHAPE_SUFFIXES:
+        if lw.endswith(suf) and len(lw) > len(suf) + 1:
+            return True
+    return False
 
 
 def _starts_upper(word: str) -> bool:
@@ -53,6 +144,9 @@ def _starts_upper(word: str) -> bool:
 
 
 def _syllables(word: str) -> list[str]:
+    parts = _place_stress_parts(word)
+    if parts:
+        return syllabify(parts[0])
     return syllabify(lower_tr(word).replace("'", ""))
 
 
@@ -89,27 +183,11 @@ def _rule_exception(syls: list[str], word: str) -> tuple[int, str] | None:
 
 
 def _rule_place(syls: list[str], word: str) -> tuple[int, str] | None:
-    if not _starts_upper(word):
+    parts = _place_stress_parts(word)
+    if parts is None:
         return None
-    _load_tsv()
-    head = word.split("'")[0]
-    if head not in _PLACE_STRESS and lower_tr(head) not in _PLACE_STRESS:
-        return None
-    if head in _PLACE_STRESS:
-        fixed = _PLACE_STRESS[head]
-    else:
-        fixed = _PLACE_STRESS[lower_tr(head)]
-    n = len(syls)
-    if n == 0:
-        return 0, "place"
-    if fixed is not None:
-        return fixed, "place"
-    w = lower_tr(head)
-    if w.endswith("iye") and n >= 3:
-        return n - 3, "place_iye"
-    if w.endswith("istan"):
-        return n - 1, "place_istan"
-    return _sezer(syls), "place_sezer"
+    head, _suffix = parts
+    return _place_stress_index(head), "place"
 
 
 def _rule_negative(syls: list[str], word: str) -> tuple[int, str] | None:
@@ -148,21 +226,46 @@ def _stress_suffix_first_vowel(word: str, suffix: str) -> int | None:
     return None
 
 
-def _rule_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
+def _stress_at_offset(word: str, suffix_start: int) -> int | None:
+    syls = _syllables(word)
+    pos = 0
     lw = lower_tr(word)
-    for suf in IYOR_SUFFIXES:
-        if not lw.endswith(suf):
+    for i, syl in enumerate(syls):
+        for j in range(len(syl)):
+            abs_pos = pos + j
+            if abs_pos >= suffix_start and lw[abs_pos] in _VOWELS:
+                return i
+        pos += len(syl)
+    return None
+
+
+def _rule_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
+    _load_tsv()
+    lw = lower_tr(word)
+    tails: list[str] = [""]
+    for tail in _IYOR_TAILS:
+        if tail and lw.endswith(tail) and len(lw) > len(tail):
+            tails.append(tail)
+    tried: set[str] = set()
+    for tail in tails:
+        base = lw[: -len(tail)] if tail else lw
+        if base in tried:
             continue
-        if vowel_count(lw[: -len(suf)]) < 1:
-            continue
-        if suf.endswith("yordu"):
-            stem = lw[:-2]
-            stem_syls = syllabify(stem)
-            if stem_syls:
-                return len(stem_syls) - 1, "iyor"
-        idx = _stress_suffix_first_vowel(word, suf)
-        if idx is not None:
-            return idx, "iyor"
+        tried.add(base)
+        for suf in IYOR_SUFFIXES:
+            if not base.endswith(suf):
+                continue
+            if vowel_count(base[: -len(suf)]) < 1:
+                continue
+            if suf.endswith("yordu"):
+                stem = base[:-2]
+                stem_syls = syllabify(stem)
+                if stem_syls:
+                    return len(stem_syls) - 1, "iyor"
+            suffix_start = len(lw) - len(tail) - len(suf)
+            idx = _stress_at_offset(word, suffix_start)
+            if idx is not None:
+                return idx, "iyor"
     return None
 
 
@@ -261,6 +364,24 @@ def _la_stem_ok(stem: str) -> bool:
     return last not in "l"
 
 
+def _rule_plain_past(syls: list[str], word: str) -> tuple[int, str] | None:
+    lw = lower_tr(word)
+    for suf in sorted(PLAIN_PAST_SUFFIXES, key=len, reverse=True):
+        if not lw.endswith(suf) or len(lw) <= len(suf):
+            continue
+        stem = lw[: -len(suf)]
+        if len(stem) < 2:
+            continue
+        if is_aorist_stem(stem) and vowel_count(stem) >= 2:
+            continue
+        if _is_nominal_stem(stem):
+            stem_syls = syllabify(stem)
+            if stem_syls:
+                return len(stem_syls) - 1, "plain_past_nominal"
+        return len(syls) - 1, "plain_past_verb"
+    return None
+
+
 def _rule_instrumental(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
     for suf in INSTRUMENTAL_SUFFIXES:
@@ -290,6 +411,7 @@ _RULES: tuple[Callable[[list[str], str], tuple[int, str] | None], ...] = (
     _rule_copula,
     _rule_person,
     _rule_instrumental,
+    _rule_plain_past,
     _rule_final,
 )
 
@@ -310,7 +432,13 @@ def stressed_syllable(word: str) -> int:
 
 
 def add_stress(word: str) -> str:
-    syls = syllabify(lower_tr(word).replace("'", ""))
+    place = _place_stress_parts(word)
+    if place:
+        head, suffix = place
+        syls = syllabify(head)
+    else:
+        suffix = ""
+        syls = syllabify(lower_tr(word).replace("'", ""))
     if not syls:
         return word
     idx = stressed_syllable(word)
@@ -320,4 +448,4 @@ def add_stress(word: str) -> str:
             parts.append("ˈ" + syl)
         else:
             parts.append(syl)
-    return "".join(parts)
+    return "".join(parts) + suffix

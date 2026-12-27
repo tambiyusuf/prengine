@@ -36,7 +36,7 @@ def test_cikti_klavye_g_icermez():
 def test_sapka_k_g_inceltir_uzatmaz():
     assert word_to_phones("kâr") == ["c", "a", "ɾ"]
     assert word_to_phones("mahkûm") == ["m", "a", "h", "c", "u", "m"]
-    assert word_to_phones("kâğıt") == ["c", "a", "ɯ", "t"]
+    assert word_to_phones("kâğıt") == ["c", "a" + _LENGTH, "ɯ", "t"]
 
 
 def test_gh_hece_sonu_ve_basi():
