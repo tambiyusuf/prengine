@@ -6,6 +6,20 @@ import csv
 from importlib.resources import files
 from typing import Callable
 
+from prengine.text.stress_aorist import is_aorist_stem, vowel_count
+from prengine.text.suffixes import (
+    COMPOSITE_COPULA_SUFFIXES,
+    COPULA_SUFFIXES,
+    ERINC_SUFFIXES,
+    INSTRUMENTAL_SUFFIXES,
+    IYOR_SUFFIXES,
+    KEN_STEM_ENDINGS,
+    MIS_SUFFIX_ENDINGS,
+    NEGATIVE_SUFFIXES,
+    PERSON_SUFFIXES,
+    PLAIN_PAST_SUFFIXES,
+    SHORT_COPULA_SUFFIXES,
+)
 from prengine.text.syllables import syllabify, syllable_open
 from prengine.text.tokens import lower_tr
 
@@ -31,14 +45,6 @@ def _load_tsv() -> None:
             _PLACE_STRESS[lower_tr(name)] = val
 
 
-def _vowel_positions(word: str) -> list[int]:
-    return [i for i, ch in enumerate(word) if ch in _VOWELS]
-
-
-def _vowel_count(word: str) -> int:
-    return sum(1 for ch in word if ch in _VOWELS)
-
-
 def _starts_upper(word: str) -> bool:
     if not word:
         return False
@@ -47,10 +53,6 @@ def _starts_upper(word: str) -> bool:
 
 def _syllables(word: str) -> list[str]:
     return syllabify(lower_tr(word).replace("'", ""))
-
-
-def _from_end_index(n_syl: int, sondan: int) -> int:
-    return n_syl - sondan
 
 
 def _sezer(syls: list[str]) -> int:
@@ -99,101 +101,9 @@ def _rule_place(syls: list[str], word: str) -> tuple[int, str] | None:
     return _sezer(syls), "place_sezer"
 
 
-def _strip_suffix(word: str, suffixes: tuple[str, ...]) -> str | None:
-    lw = lower_tr(word)
-    for suf in sorted(suffixes, key=len, reverse=True):
-        if lw.endswith(suf) and len(lw) > len(suf):
-            return lw[: -len(suf)]
-    return None
-
-
-def _stress_before_suffix(word: str, suffixes: tuple[str, ...]) -> int | None:
-    stem = _strip_suffix(word, suffixes)
-    if stem is None or len(stem) < 2:
-        return None
-    syls = syllabify(stem)
-    if not syls:
-        return None
-    return len(syls) - 1
-
-
-_NEG_SUFFIXES = (
-    "miyordum",
-    "muyordum",
-    "mıyordum",
-    "müyordum",
-    "miyordun",
-    "muyordun",
-    "mıyordun",
-    "müyordun",
-    "miyorduk",
-    "muyorduk",
-    "mıyorduk",
-    "müyorduk",
-    "miyordu",
-    "muyordu",
-    "mıyordu",
-    "müyordu",
-    "miyorum",
-    "muyorum",
-    "mıyorum",
-    "müyorum",
-    "miyorsun",
-    "muyorsun",
-    "mıyorsun",
-    "müyorsun",
-    "miyoruz",
-    "muyoruz",
-    "mıyoruz",
-    "müyoruz",
-    "miyorsunuz",
-    "muyorsunuz",
-    "mıyorsunuz",
-    "müyorsunuz",
-    "miyor",
-    "muyor",
-    "mıyor",
-    "müyor",
-    "meyeceğim",
-    "mayacağım",
-    "meyeceksin",
-    "mayacaksın",
-    "meyeceğiz",
-    "mayacağız",
-    "meyeceksiniz",
-    "mayacaksınız",
-    "meyecek",
-    "mayacak",
-    "memişim",
-    "mamışım",
-    "memişsin",
-    "mamışsın",
-    "memişiz",
-    "mamışız",
-    "memişsiniz",
-    "mamışsınız",
-    "memiş",
-    "mamış",
-    "medim",
-    "madım",
-    "medin",
-    "madın",
-    "medi",
-    "madı",
-    "medik",
-    "madık",
-    "mediniz",
-    "madınız",
-    "mesin",
-    "masın",
-    "meden",
-    "madan",
-)
-
-
 def _rule_negative(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
-    for suf in sorted(_NEG_SUFFIXES, key=len, reverse=True):
+    for suf in sorted(NEGATIVE_SUFFIXES, key=len, reverse=True):
         if not lw.endswith(suf) or len(lw) <= len(suf):
             continue
         stem = lw[: -len(suf)]
@@ -227,51 +137,31 @@ def _stress_suffix_first_vowel(word: str, suffix: str) -> int | None:
     return None
 
 
-def _match_iyor(word: str) -> int | None:
+def _rule_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
-    for suf in (
-        "iyordum",
-        "iyordun",
-        "iyorduk",
-        "iyordunuz",
-        "iyordu",
-        "iyorum",
-        "iyorsun",
-        "iyoruz",
-        "iyorsunuz",
-        "iyor",
-        "ıyordu",
-        "uyordu",
-        "üyordu",
-        "ıyor",
-        "uyor",
-        "üyor",
-    ):
+    for suf in IYOR_SUFFIXES:
         if not lw.endswith(suf):
             continue
-        if _vowel_count(lw[: -len(suf)]) < 1:
+        if vowel_count(lw[: -len(suf)]) < 1:
             continue
-        return _stress_suffix_first_vowel(word, suf)
+        if suf.endswith("yordu"):
+            stem = lw[:-2]
+            stem_syls = syllabify(stem)
+            if stem_syls:
+                return len(stem_syls) - 1, "iyor"
+        idx = _stress_suffix_first_vowel(word, suf)
+        if idx is not None:
+            return idx, "iyor"
     return None
-
-
-def _rule_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
-    idx = _match_iyor(word)
-    if idx is None:
-        return None
-    return idx, "iyor"
-
-
-_INCE_SUFFIXES = ("erek", "arak", "ince", "ınca", "unca", "ünce")
 
 
 def _rule_erinc(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
-    for suf in sorted(_INCE_SUFFIXES, key=len, reverse=True):
+    for suf in sorted(ERINC_SUFFIXES, key=len, reverse=True):
         if not lw.endswith(suf) or len(lw) <= len(suf):
             continue
         stem = lw[: -len(suf)]
-        if _vowel_count(stem) < 1:
+        if vowel_count(stem) < 1:
             continue
         if suf in ("erek", "arak") and len(syllabify(stem)) < 2:
             continue
@@ -286,11 +176,9 @@ def _rule_ken(syls: list[str], word: str) -> tuple[int, str] | None:
     if not lw.endswith("ken") or len(lw) <= 3:
         return None
     stem = lw[:-3]
-    if _vowel_count(stem) < 2:
+    if vowel_count(stem) < 2:
         return None
-    for end in ("ırmış", "irmiş", "urmuş", "ürmüş", "armış", "ermiş",
-                "ır", "ir", "ur", "ür", "ar", "er", "miş", "mış", "muş", "müş",
-                "yor", "acak", "ecek", "ıyor", "iyor", "uyor", "üyor"):
+    for end in KEN_STEM_ENDINGS:
         if stem.endswith(end):
             stem_syls = syllabify(stem)
             if stem_syls:
@@ -298,79 +186,28 @@ def _rule_ken(syls: list[str], word: str) -> tuple[int, str] | None:
     return None
 
 
-_COPULA_SUFFIXES = (
-    "mıştık",
-    "miştik",
-    "muştuk",
-    "müştük",
-    "mıştınız",
-    "miştiniz",
-    "mıştı",
-    "mişti",
-    "muştı",
-    "müştü",
-    "ecektik",
-    "acaktık",
-    "ecektiniz",
-    "acaktınız",
-    "ecekti",
-    "acaktı",
-    "ırdı",
-    "irdi",
-    "urdu",
-    "ürdü",
-    "ardı",
-    "erdi",
-    "ydık",
-    "ydik",
-    "yduk",
-    "ydük",
-    "ydınız",
-    "ydiniz",
-    "ydunuz",
-    "ydünüz",
-    "ydı",
-    "ydi",
-    "ydu",
-    "ydü",
-    "ymış",
-    "ymiş",
-    "ymuş",
-    "ymüş",
-    "ysa",
-    "yse",
-    "dık",
-    "dik",
-    "duk",
-    "dük",
-    "dınız",
-    "diniz",
-    "dunuz",
-    "dünüz",
-    "dı",
-    "di",
-    "du",
-    "dü",
-    "tı",
-    "ti",
-    "tu",
-    "tü",
-)
+def _copula_stem(lw: str, suf: str) -> str | None:
+    if suf in PLAIN_PAST_SUFFIXES:
+        stem = lw[: -len(suf)]
+        if is_aorist_stem(stem) and vowel_count(stem) >= 2:
+            return stem
+        return None
+    if suf in COMPOSITE_COPULA_SUFFIXES:
+        stem = lw[:-2]
+        return stem if vowel_count(stem) >= 2 else None
+    stem = lw[: -len(suf)]
+    if suf in SHORT_COPULA_SUFFIXES and vowel_count(stem) < 2:
+        return None
+    return stem
 
 
 def _rule_copula(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
-    for suf in sorted(_COPULA_SUFFIXES, key=len, reverse=True):
+    for suf in sorted(COPULA_SUFFIXES, key=len, reverse=True):
         if not lw.endswith(suf) or len(lw) <= len(suf):
             continue
-        stem = lw[: -len(suf)]
-        short = suf in ("ydı", "ydi", "ydu", "ydü", "ymış", "ymiş", "ymuş", "ymüş", "ysa", "yse")
-        plain = suf in ("dı", "di", "du", "dü", "tı", "ti", "tu", "tü")
-        if short and _vowel_count(stem) < 2:
-            continue
-        if plain and len(stem) < 3:
-            continue
-        if plain and stem[-1] == "m":
+        stem = _copula_stem(lw, suf)
+        if stem is None:
             continue
         stem_syls = syllabify(stem)
         if stem_syls:
@@ -378,41 +215,26 @@ def _rule_copula(syls: list[str], word: str) -> tuple[int, str] | None:
     return None
 
 
-_PERSON_SUFFIXES = (
-    "siniz",
-    "sınız",
-    "sunuz",
-    "sünüz",
-    "sin",
-    "sın",
-    "sun",
-    "sün",
-    "im",
-    "ım",
-    "um",
-    "üm",
-    "iz",
-    "ız",
-    "uz",
-    "üz",
-)
+def _stem_before_person_suffix(stem: str) -> bool:
+    if stem.endswith(("ecek", "acak", "eceğ", "acağ")):
+        return True
+    return stem.endswith(MIS_SUFFIX_ENDINGS)
 
 
 def _rule_person(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
-    for ps in _PERSON_SUFFIXES:
+    for ps in PERSON_SUFFIXES:
         if not lw.endswith(ps) or len(lw) <= len(ps):
             continue
         stem = lw[: -len(ps)]
         if not stem:
             continue
-        if stem.endswith(("ecek", "acak", "miş", "mış", "muş", "müş")):
+        if _stem_before_person_suffix(stem):
             stem_syls = syllabify(stem)
+            if stem.endswith(("ecek", "acak", "eceğ", "acağ")) and len(stem_syls) >= 3:
+                return len(stem_syls) - 2, "person"
             return len(stem_syls) - 1, "person"
-        if len(stem) >= 2 and stem[-1] == "r" and stem[-2] in _VOWELS:
-            stem_syls = syllabify(stem)
-            return len(stem_syls) - 1, "person"
-        if len(stem) >= 3 and stem[-1] in "aeıioöuü" and stem[-2] == "r":
+        if is_aorist_stem(stem) and vowel_count(stem) >= 2:
             stem_syls = syllabify(stem)
             return len(stem_syls) - 1, "person"
     return None
@@ -425,13 +247,12 @@ def _la_stem_ok(stem: str) -> bool:
     last = stem[-1]
     if last in _VOWELS:
         return False
-    # "mahalle" ile bitiyorsa gövde zaten l ile biter, ek değil
     return last not in "l"
 
 
 def _rule_instrumental(syls: list[str], word: str) -> tuple[int, str] | None:
     lw = lower_tr(word)
-    for suf in ("yla", "yle", "la", "le"):
+    for suf in INSTRUMENTAL_SUFFIXES:
         if not lw.endswith(suf) or len(lw) <= len(suf):
             continue
         stem = lw[: -len(suf)]
