@@ -157,7 +157,8 @@ def core_phoneme_tokens() -> frozenset[str]:
     tokens.update(CONSONANT_PHONES.values())
     for part in FOREIGN_LETTERS.values():
         tokens.update(part)
-    tokens.add(_HARD_G)
+    # k/g kuralının ürettiği sesler; yazım c dʒ değil
+    tokens.update({"c", "k", "ɟ", _HARD_G})
     tokens.add(_LENGTH)
     tokens.add(_STRESS_MARK)
     tokens.add(" ")
