@@ -13,6 +13,7 @@ _VOWELS = frozenset("aeıioöuüâîû")
 _SOFTEN = {"p": "b", "ç": "c", "t": "d", "k": "ğ"}
 
 _ENTRIES: list[tuple[str, "LexEntry"]] | None = None
+_SPELLING: list[tuple[str, str]] | None = None
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,40 @@ def _load() -> list[tuple[str, LexEntry]]:
     return _ENTRIES
 
 
+def _load_spelling() -> list[tuple[str, str]]:
+    global _SPELLING
+    if _SPELLING is not None:
+        return _SPELLING
+    path = files("prengine.text").joinpath("data/spelling.tsv")
+    rows: list[tuple[str, str]] = []
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            plain = row["plain"].strip()
+            rooted = row["root"].strip()
+            rows.append((plain, rooted))
+    rows.sort(key=lambda x: len(x[0]), reverse=True)
+    _SPELLING = rows
+    return _SPELLING
+
+
+def apply_spelling(word: str) -> str:
+    if not word:
+        return word
+    if "'" in word:
+        head, sep, tail = word.partition("'")
+        return apply_spelling(head) + sep + tail
+    lw = lower_tr(word)
+    for plain, rooted in _load_spelling():
+        for prefix in _root_prefixes(plain):
+            if not lw.startswith(prefix):
+                continue
+            rest = lw[len(prefix) :]
+            if rest and not is_valid_suffix_chain(rest):
+                continue
+            return rooted + word[len(prefix) :]
+    return word
+
+
 def _root_prefixes(root: str) -> list[str]:
     lw = lower_tr(root)
     forms = {lw}
@@ -66,7 +101,7 @@ def _root_prefixes(root: str) -> list[str]:
 
 
 def find_root(word: str) -> tuple[str, str, LexEntry] | None:
-    lw = lower_tr(word).replace("'", "")
+    lw = lower_tr(apply_spelling(word)).replace("'", "")
     for root, entry in _load():
         for prefix in _root_prefixes(root):
             if not lw.startswith(prefix):

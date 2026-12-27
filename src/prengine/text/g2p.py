@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from prengine.text.lexicon import find_root
+from prengine.text.lexicon import apply_spelling, find_root
 from prengine.text.syllables import syllabify
 from prengine.text.tokens import lower_tr
 
@@ -122,7 +122,7 @@ def _apply_length_to_syllable(phones: list[str]) -> None:
 
 
 def syllable_phones(word: str) -> list[list[str]]:
-    metin = lower_tr(word).replace("'", "")
+    metin = lower_tr(apply_spelling(word)).replace("'", "")
     syls = syllabify(metin)
     chunks = [_phones_for_syllable(syl) for syl in syls]
     hit = find_root(word)
