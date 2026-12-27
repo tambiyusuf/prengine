@@ -81,3 +81,10 @@ def test_to_ipa_stress_isareti():
     stress = "\u02c8"
     assert stress in to_ipa("masa", stress=True)
     assert to_ipa("masa", stress=False) == "masa"
+
+
+def test_long_ve_lengthen_ayni_kokte():
+    _LENGTH = "\N{MODIFIER LETTER TRIANGULAR COLON}"
+    joined = phones_to_string(word_to_phones("kanunu"))
+    assert _LENGTH + _LENGTH not in joined
+    assert joined == "ka" + _LENGTH + "nu" + _LENGTH + "nu"

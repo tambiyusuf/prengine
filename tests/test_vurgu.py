@@ -229,3 +229,22 @@ def test_ek_fiil_ad_sifat_ve_fiil():
 def test_derived_adverbs_and_cases():
     for w in ("sevinçle", "karanlıkta", "pencereden", "yürüyerek", "bahçede"):
         assert _STRESS_MARK in add_stress(w)
+
+
+def test_istisna_ve_stress_words_ornekleri():
+    assert add_stress("salata") == "sa" + _STRESS_MARK + "lata"
+    assert add_stress("patatesler") == "pa" + _STRESS_MARK + "tatesler"
+    assert add_stress("amcam") == _STRESS_MARK + "amcam"
+    assert add_stress("sonra") == _STRESS_MARK + "sonra"
+    assert add_stress("hemen") == _STRESS_MARK + "hemen"
+
+
+def test_to_ipa_istisna_uzunluk():
+    _LENGTH = "\u02d0"
+    assert to_ipa("şair", stress=True) == "ʃa" + _LENGTH + _STRESS_MARK + "iɾ"
+    assert to_ipa("kanunu", stress=True) == "ka" + _LENGTH + "nu" + _LENGTH + _STRESS_MARK + "nu"
+    assert to_ipa("cevabı", stress=True) == "dʒeva" + _LENGTH + _STRESS_MARK + "bɯ"
+    assert to_ipa("misafir", stress=True) == "misa" + _LENGTH + _STRESS_MARK + "fiɾ"
+    assert to_ipa("daima", stress=True) == _STRESS_MARK + "da" + _LENGTH + "ima"
+    assert to_ipa("galiba", stress=True) == _STRESS_MARK + "ɡa" + _LENGTH + "liba"
+    assert to_ipa("mesela", stress=True) == _STRESS_MARK + "mesela" + _LENGTH

@@ -7,5 +7,42 @@ güzelce	2	-ce listesi
 sabahleyin	2	-leyin listesi
 akşamleyin	2	-leyin listesi
 geceleyin	2	-leyin listesi
-düşünce	3	-ünce ile sözcük birleşti, ek kuralı değil
+düşünce	3	ad, -ünce eki değil
 pirince	3	"pirinç" adının -e almış hali, -ince eki değil
+ama	1	ek almayan bağlaç ya da belirteç
+fakat	1	ek almayan bağlaç ya da belirteç
+veya	1	ek almayan bağlaç ya da belirteç
+yani	1	ek almayan bağlaç ya da belirteç
+ancak	1	ek almayan bağlaç ya da belirteç
+lakin	1	ek almayan bağlaç ya da belirteç
+hatta	1	ek almayan bağlaç ya da belirteç
+sanki	1	ek almayan bağlaç ya da belirteç
+henüz	1	ek almayan bağlaç ya da belirteç
+hemen	1	ek almayan bağlaç ya da belirteç
+zaten	1	ek almayan bağlaç ya da belirteç
+asla	1	ek almayan bağlaç ya da belirteç
+daima	1	ek almayan bağlaç ya da belirteç
+acaba	1	ek almayan bağlaç ya da belirteç
+keşke	1	ek almayan bağlaç ya da belirteç
+galiba	1	ek almayan bağlaç ya da belirteç
+niçin	1	ek almayan bağlaç ya da belirteç
+niye	1	ek almayan bağlaç ya da belirteç
+neden	1	ek almayan bağlaç ya da belirteç
+hani	1	ek almayan bağlaç ya da belirteç
+haydi	1	ek almayan bağlaç ya da belirteç
+ayrıca	1	ek almayan bağlaç ya da belirteç
+sadece	1	ek almayan bağlaç ya da belirteç
+gayet	1	ek almayan bağlaç ya da belirteç
+hayır	1	ek almayan bağlaç ya da belirteç
+merhaba	1	ek almayan bağlaç ya da belirteç
+lütfen	1	ek almayan bağlaç ya da belirteç
+tekrar	1	ek almayan bağlaç ya da belirteç
+mutlaka	2	ek almayan bağlaç ya da belirteç
+oysa	1	ek almayan bağlaç ya da belirteç
+artık	1	ek almayan bağlaç ya da belirteç
+yine	1	ek almayan bağlaç ya da belirteç
+mesela	1	ek almayan bağlaç ya da belirteç
+burada	1	yer belirteci
+şurada	1	yer belirteci
+orada	1	yer belirteci
+nerede	1	yer belirteci

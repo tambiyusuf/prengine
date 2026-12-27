@@ -1,184 +1,128 @@
 root	stress	long	lengthen	note
-lokanta	2			alinti vurgu
+lokanta	2			
 banka	1			
 radyo	1			
 sinema	2			
 gazete	2			
 tiyatro	2			
+salata	2			
+pasta	1			
+çikolata	3			
+kablo	1			
+batarya	2			
+fasulye	2			
+sandalye	2			
+domates	2			
+patates	2			
+lahana	1			
+makarna	2			
+vanilya	2			
+fatura	2			
+fabrika	2			
+karyola	2			
+politika	3			
+numara	2			
+sigara	2			
+pijama	2			
+taksi	1			
+posta	1			
+firma	1			
+pizza	1			
+liste	1			
+lamba	1			
+plaka	1			
+kasa	1			
+kilo	1			
+metre	1			
+litre	1			
+kilometre	3			
+santimetre	3			
 anne	1			
 abla	1			
 teyze	1			
+yenge	1			
+amca	1			
+enişte	2			
+görümce	2			
+anneanne	1			
+babaanne	2			
 belki	1			
 nasıl	1			
 hangi	1			
 şimdi	1			
 çünkü	1			
 yalnız	1			
-lale		1		uzun
-hâlâ		1,2		uzun
+sonra	1			
+önce	1			
+bugün	1			
+yarın	1			
+böyle	1			
+şöyle	1			
+öyle	1			
+aynı	1			
+herkes	1			
+kimse	1			
+bazı	1	1		
+lale		1		
+hâlâ		1,2		
 kâğıt		1		
-zaman			1	ek uzatma
+şair		1		
+memur		1		
+misafir		2		
+hemşire		2		
+hastane		2		
+eczane		2		
+postane		2		
+pastane		2		
+daire		1		
+tarih		1		
+adil		1		
+cahil		1		
+sahip		1		
+sahil		1		
+lazım		1		
+zalim		1		
+tane		1		
+şahit		1		
+kanun		1	1	
+ticaret		2		
+cesaret		2		
+ziyaret		2		
+siyaset		2		
+beraber		2		
+şikâyet		2		
+hikâye		2		
+hakikat		2		
+mesela		3		
+yani		1		
+zaten		1		
+galiba		1		
+daima		1		
+sadece		1		
+gayet		1		
+lakin		1		
+zaman			1	
 hukuk			1	
 hayat			1	
 kitap			1	
 hesap			1	
-ev				
-iş				
-okul				
-yol				
-kapı				
-pencere				
-sandalye				
-bilgisayar				
-defter				
-kalem				
-öğretmen				
-öğrenci				
-doktor				
-hemşire				
-hastane				
-eczane				
-market				
-dükkân				
-restoran				
-kahve				
-çay				
-süt				
-peynir				
-ekmek				
-et				
-balık				
-tavuk				
-yumurta				
-domates				
-soğan				
-sarımsak				
-patates				
-havuç				
-patlıcan				
-kabak				
-lahana				
-marul				
-limon				
-portakal				
-üzüm				
-karpuz				
-elma				
-armut				
-çilek				
-kiraz				
-fındık				
-ceviz				
-zeytin				
-tuz				
-şeker				
-pirinç				
-bulgur				
-mercimek				
-nohut				
-fasulye				
-börek				
-pide				
-simit				
-çorba				
-pilav				
-köfte				
-salata				
-turşu				
-reçel				
-bal				
-pasta				
-kek				
-dondurma				
-çikolata				
-telefon				
-televizyon				
-ampul				
-kablo				
-batarya				
-harita				
-saat				
-dakika				
-gün				
-hafta				
-ay				
-yıl				
-mevsim				
-sabah				
-akşam				
-gece				
-yarın				
-dün				
-bugün				
-ama				
-fakat				
-veya				
-hem				
-ki				
-için				
-gibi				
-kadar				
-sonra				
-önce				
-güzel				
-iyi				
-kötü				
-büyük				
-küçük				
-uzun				
-kısa				
-sıcak				
-soğuk				
-temiz				
-yeni				
-eski				
-genç				
-yaşlı				
-mutlu				
-üzgün				
-yorgun				
-otobüs				
-mahalle				
-sokak				
-cadde				
-şehir				
-köy				
-ülke				
-dünya				
-çocuk				
-kadın				
-erkek				
-anneanne				
-babaanne				
-dede				
-nine				
-amca				
-dayı				
-enişte				
-görümce				
-baldız				
-gelin				
-damat				
-komşu				
-arkadaş				
-misafir				
-patron				
-müdür				
-memur				
-işçi				
-çiftçi				
-berber				
-terzi				
-marangoz				
-demirci				
-kundura				
-manav				
-kasap				
-fırıncı				
-garson				
-aşçı				
-şoför				
-pilot				
-kaptan				
-yazar				
-şair				
+cevap			1	
+ilaç			1	
+insan			1	
+hayvan			1	
+cihaz			1	
+merak			1	
+ahlak			1	
+karar			1	
+imkân			1	
+ihtiyaç			1	
+itibar			1	
+selam			1	
+devam			1	
+tamam			1	
+hayal			1	
+rüzgâr			1	
+dükkân			1	
+mekân			1	
+kahraman			1	
+meydan			1	
