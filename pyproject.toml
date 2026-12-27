@@ -12,6 +12,9 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = []
 
+[project.scripts]
+prengine = "prengine.cli:main"
+
 [project.optional-dependencies]
 audio = []
 dev = ["pytest"]
