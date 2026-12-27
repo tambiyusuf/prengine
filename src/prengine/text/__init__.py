@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from prengine.text.g2p import phones_to_string, syllable_phones, word_to_phones
-from prengine.text.numbers import int_to_words, normalize_numbers_in_text
+from prengine.text.normalize import normalize_text as normalize_text
+from prengine.text.numbers import int_to_words
 from prengine.text.stress import add_stress, stressed_syllable
 from prengine.text.syllables import syllabify
 from prengine.text.tokens import lower_tr, prepare_text, tokenize
@@ -11,8 +12,6 @@ from prengine.text.tokens import lower_tr, prepare_text, tokenize
 __all__ = ["normalize_text", "to_ipa", "syllabify", "word_to_phones", "add_stress"]
 
 
-def normalize_text(text: str) -> str:
-    return normalize_numbers_in_text(text)
 
 
 def _word_to_ipa(word: str, stress: bool) -> str:

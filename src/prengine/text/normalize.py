@@ -1,0 +1,173 @@
+"""Metin normalizasyonu: tarih, birim, sayı ve kısaltma sırası."""
+
+from __future__ import annotations
+
+import re
+
+from prengine.text.abbrev_read import (
+    _mixed_case_text,
+    _sentence_all_upper,
+    expand_abbrev_token,
+)
+from prengine.text.datetime_read import try_read_date_time
+from prengine.text.numbers import (
+    _attach_suffix,
+    _leading_minus,
+    _spell_number_body,
+    _split_number_token,
+    ordinal_dot_index,
+    range_extra_indices,
+    spell_number_token,
+)
+from prengine.text.roman import try_read_roman
+from prengine.text.tokens import Token, prepare_text, tokenize
+from prengine.text.units_read import try_read_money_unit
+
+_QUOTE_MAP = str.maketrans(
+    {
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u201e": '"',
+        "\u00ab": '"',
+        "\u00bb": '"',
+    }
+)
+
+
+def _simplify(text: str) -> str:
+    metin = prepare_text(text).translate(_QUOTE_MAP)
+    metin = re.sub(r"\s+", " ", metin)
+    return metin.strip()
+
+
+def _try_colon_pair(
+    tokens: list[Token], index: int
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt is None or nxt.kind != "punct" or nxt.text != ":":
+        return None
+    if nxt2 is None or nxt2.kind != "number":
+        return None
+    left_body, left_tail = _split_number_token(tok.text)
+    right_body, _ = _split_number_token(nxt2.text)
+    spoken = (
+        f"{_spell_number_body(left_body)} {_spell_number_body(right_body)}"
+    )
+    return _attach_suffix(spoken, left_tail), {index, index + 1, index + 2}
+
+
+def normalize_text(text: str) -> str:
+    if not text:
+        return text
+
+    simplified = _simplify(text)
+    if not simplified:
+        return simplified
+
+    prepared = simplified
+    tokens = tokenize(simplified)
+    if not tokens:
+        return simplified
+
+    all_upper = _sentence_all_upper(tokens)
+    mixed = _mixed_case_text(tokens)
+    skip: set[int] = set()
+    parts: list[str] = []
+    pos = 0
+    i = 0
+
+    while i < len(tokens):
+        if i in skip:
+            i += 1
+            continue
+
+        tok = tokens[i]
+        parts.append(prepared[pos : tok.start])
+        handled: tuple[str, set[int]] | None = None
+
+        if (
+            tok.kind == "punct"
+            and tok.text == "-"
+            and i + 1 < len(tokens)
+            and tokens[i + 1].kind == "number"
+            and _leading_minus(tokens, i + 1, prepared)
+        ):
+            unit = try_read_money_unit(
+                tokens, i + 1, prepared, minus_index=i
+            )
+            if unit is not None:
+                handled = unit
+            else:
+                num = tokens[i + 1]
+                body, tail = _split_number_token(num.text)
+                spoken = "eksi " + _attach_suffix(
+                    _spell_number_body(body), tail
+                )
+                handled = spoken, {i, i + 1}
+
+        if handled is None and tok.kind == "number":
+            body, tail = _split_number_token(tok.text)
+            dt = try_read_date_time(body, tail)
+            if dt is not None:
+                handled = dt, {i}
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_money_unit(tokens, i, prepared)
+
+        if handled is None:
+            handled = try_read_roman(tokens, i)
+
+        if handled is None:
+            handled = _try_colon_pair(tokens, i)
+
+        if handled is None and (
+            tok.kind == "number"
+            and i + 2 < len(tokens)
+            and tokens[i + 1].kind in ("symbol", "punct")
+            and tokens[i + 1].text == "/"
+            and tokens[i + 2].kind == "number"
+        ):
+            left = _spell_number_body(_split_number_token(tok.text)[0])
+            right = _spell_number_body(
+                _split_number_token(tokens[i + 2].text)[0]
+            )
+            handled = f"{left} bölü {right}", {i, i + 1, i + 2}
+
+        if handled is None and tok.kind == "number":
+            spoken = spell_number_token(tok, tokens, i, prepared)
+            extra = range_extra_indices(tokens, i)
+            use_skip = {i} | extra
+            dot_idx = ordinal_dot_index(tokens, i, prepared)
+            if dot_idx is not None:
+                use_skip.add(dot_idx)
+            handled = spoken, use_skip
+
+        if handled is not None:
+            parts.append(handled[0])
+            skip |= handled[1]
+            last = max(handled[1])
+            pos = tokens[last].end
+            i = last + 1
+            continue
+
+        abbrev = expand_abbrev_token(
+            tokens, i, sentence_all_upper=all_upper, mixed_case=mixed
+        )
+        if abbrev is not None:
+            parts.append(abbrev[0])
+            skip |= abbrev[1]
+            last = max(abbrev[1])
+            pos = tokens[last].end
+            i = last + 1
+            continue
+
+        parts.append(tok.text)
+        pos = tok.end
+        i += 1
+
+    parts.append(prepared[pos:])
+    return "".join(parts)

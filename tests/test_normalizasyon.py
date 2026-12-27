@@ -1,0 +1,62 @@
+"""Görev 06 B: tarih, birim ve kısaltma normalizasyonu."""
+
+from __future__ import annotations
+
+from prengine.text import normalize_text
+
+
+def test_tarih_gecerli_ve_gecersiz():
+    assert (
+        normalize_text("Randevu 12/04/2023.")
+        == "Randevu on iki nisan iki bin yirmi üç."
+    )
+    assert normalize_text("45.13.2024") == (
+        "kırk beş on üç iki bin yirmi dört"
+    )
+
+
+def test_saat_gecerli_gecersiz_ve_skor():
+    assert normalize_text("Alarm 08:15") == "Alarm sekiz on beş"
+    assert normalize_text("Maç 25:70 bitti") == "Maç yirmi beş yetmiş bitti"
+    assert normalize_text("Setler 2:1") == "Setler iki bir"
+
+
+def test_birim_ve_para_sayi_once():
+    assert normalize_text("Ücret 80,25 TL.") == (
+        "Ücret seksen lira yirmi beş kuruş."
+    )
+    assert normalize_text("Yürüdük 8 km") == "Yürüdük sekiz kilometre"
+    assert normalize_text("n harfi") == "n harfi"
+
+
+def test_kisaltma_ve_tek_harf():
+    assert normalize_text("O geldi") == "O geldi"
+    assert normalize_text("A planı") == "A planı"
+    assert normalize_text("ÇOK güzel") == "ÇOK güzel"
+    assert normalize_text("Prof. Dr. Ayşe geldi.") == (
+        "profesör doktor Ayşe geldi."
+    )
+
+
+def test_roma_ve_sira():
+    assert normalize_text("III. Selim") == "üçüncü Selim"
+    assert normalize_text("IV. sıra") == "IV. sıra"
+
+
+def test_buyuk_harf_cumle_istisnasi():
+    assert normalize_text("ANKARA") == "ANKARA"
+    assert normalize_text("EFENDİM DİKKAT") == "EFENDİM DİKKAT"
+
+
+def test_normalize_ikinci_kez_degismez():
+    ornekler = [
+        "20.06.2022'te",
+        "yüz lira",
+        "on kilometre",
+        "NATO",
+        "üçüncü Ali",
+    ]
+    for metin in ornekler:
+        bir = normalize_text(metin)
+        iki = normalize_text(bir)
+        assert bir == iki, f"tekrar normalize değişti: {metin!r}"
