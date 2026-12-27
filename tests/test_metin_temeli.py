@@ -35,8 +35,8 @@ def test_prepare_text_kesmeler():
 
 def test_normalize_ve_ipa_simdi():
     assert normalize_text("Kitap") == "kitap"
-    assert to_ipa("Kitap", stress=False) == "kitap"
-    assert to_ipa("Kitap", stress=True) == "kitap"
+    assert to_ipa("Kitap", stress=False) == "citap"
+    assert to_ipa("Kitap", stress=True) == "citap"
 
 
 def test_syllabify_ornekler():
