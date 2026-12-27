@@ -345,8 +345,8 @@ def _rule_person(syls: list[str], word: str) -> tuple[int, str] | None:
             continue
         if _stem_before_person_suffix(stem):
             stem_syls = syllabify(stem)
-            if stem.endswith(("ecek", "acak", "eceğ", "acağ")) and len(stem_syls) >= 3:
-                return len(stem_syls) - 2, "person"
+            if stem.endswith(("ecek", "acak", "eceğ", "acağ")) and len(stem_syls) >= 2:
+                return len(stem_syls) - 1, "person"
             return len(stem_syls) - 1, "person"
         if is_aorist_stem(stem) and vowel_count(stem) >= 2:
             stem_syls = syllabify(stem)

@@ -146,8 +146,8 @@ def test_ettirgen_ve_sartli_genis_zaman():
 
 
 def test_kisi_eki_gelecek_mis_genis():
-    assert _sondan("geleceğim") == 3
-    assert _sondan("geleceksin") == 3
+    assert _sondan("geleceğim") == 2
+    assert _sondan("geleceksin") == 2
     assert _sondan("gelmişim") == 2
     assert _sondan("bulurum") == 2
 

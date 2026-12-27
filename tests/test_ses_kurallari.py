@@ -74,7 +74,7 @@ def test_unicode_fonem_kodlari():
 
 def test_to_ipa_bosluk_ve_noktalama():
     assert to_ipa("Kitap.", stress=False) == "citap."
-    assert to_ipa("Saat 14:30.", stress=False) == "saat 14:30."
+    assert to_ipa("Saat 14:30.", stress=False) == "saat on dœɾt otuz."
 
 
 def test_to_ipa_stress_isareti():
