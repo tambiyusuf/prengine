@@ -15,13 +15,16 @@ _log = logging.getLogger(__name__)
 
 _OUT_PUNCT = frozenset(",.?!…:;")
 _BOUNDARY_PUNCT = frozenset(".?!…")
-_CLITIC_EXACT = frozenset({"mi", "mı", "mu", "mü", "de", "da", "ki", "ile"})
+_CLITIC_EXACT = frozenset(
+    {"mi", "mı", "mu", "mü", "de", "da", "ki", "ile", "bile", "ise"}
+)
 _MI_CLITIC = re.compile(
     r"^m[ıiuü]"
     r"(?:sin|sın|sun|sün|siniz|sınız|sunuz|sünüz|"
     r"yim|yım|yum|yüm|yiz|yız|yuz|yüz|"
     r"du|dı|di|dü|dur|dır|dir|dür|"
-    r"ydi|ydı|ydu|ydü|muş|mış|muş|müş)?$"
+    r"ydi|ydı|ydu|ydü|muş|mış|muş|müş|"
+    r"ymiş|ymış|ymuş|ymüş)?$"
 )
 
 
