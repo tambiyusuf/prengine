@@ -1,0 +1,417 @@
+"""Rakam ve sayı parçalarını okunuş yazısına çevirir."""
+
+from __future__ import annotations
+
+import re
+
+from prengine.text.tokens import Token, lower_tr
+
+_ONES = (
+    "sıfır",
+    "bir",
+    "iki",
+    "üç",
+    "dört",
+    "beş",
+    "altı",
+    "yedi",
+    "sekiz",
+    "dokuz",
+)
+_TENS = (
+    "",
+    "on",
+    "yirmi",
+    "otuz",
+    "kırk",
+    "elli",
+    "altmış",
+    "yetmiş",
+    "seksen",
+    "doksan",
+)
+_SCALES = (
+    (1_000_000_000_000, "trilyon"),
+    (1_000_000_000, "milyar"),
+    (1_000_000, "milyon"),
+    (1_000, "bin"),
+    (100, "yüz"),
+)
+
+_ORD_ONES = (
+    "sıfırıncı",
+    "birinci",
+    "ikinci",
+    "üçüncü",
+    "dorduncu",
+    "beşinci",
+    "altıncı",
+    "yedinci",
+    "sekizinci",
+    "dokuzuncu",
+)
+_ORD_TENS_PREFIX = _TENS
+_ORD_TENS_SPECIAL = {
+    "on": "onuncu",
+    "yirmi": "yirminci",
+    "otuz": "otuzuncu",
+    "kırk": "kırkıncı",
+    "elli": "ellinci",
+    "altmış": "altmışıncı",
+    "yetmiş": "yetmişinci",
+    "seksen": "sekseninci",
+    "doksan": "doksanıncı",
+}
+
+
+def _join_parts(parts: list[str]) -> str:
+    return " ".join(p for p in parts if p)
+
+
+def int_to_words(n: int) -> str:
+    if n < 0:
+        return "eksi " + int_to_words(-n)
+    if n < 10:
+        return _ONES[n]
+    if n < 100:
+        on, bir = divmod(n, 10)
+        if bir == 0:
+            return _TENS[on]
+        return f"{_TENS[on]} {_ONES[bir]}".strip()
+    if n < 1000:
+        yuz, rem = divmod(n, 100)
+        head = "yüz" if yuz == 1 else f"{_ONES[yuz]} yüz"
+        if rem == 0:
+            return head
+        return f"{head} {int_to_words(rem)}"
+    parts: list[str] = []
+    rest = n
+    for scale, name in _SCALES:
+        if rest < scale:
+            continue
+        count, rest = divmod(rest, scale)
+        if scale == 1000:
+            if count == 1:
+                parts.append("bin")
+            else:
+                parts.append(f"{int_to_words(count)} bin")
+        elif scale == 100:
+            if count == 1:
+                parts.append("yüz")
+            else:
+                parts.append(f"{int_to_words(count)} yüz")
+        else:
+            parts.append(f"{int_to_words(count)} {name}")
+    if rest:
+        parts.append(int_to_words(rest))
+    return _join_parts(parts)
+
+
+def _digit_sequence(s: str) -> str:
+    return " ".join(_ONES[int(ch)] for ch in s if ch.isdigit())
+
+
+def _parse_thousands_dots(body: str) -> int:
+    return int(body.replace(".", ""))
+
+
+def _decimal_read(int_part: str, frac: str) -> str:
+    left = int_to_words(int(int_part)) if int_part else "sıfır"
+    if frac == "5" and len(frac) == 1 and int_part != "0":
+        return f"{left} buçuk"
+    if int_part == "0" and frac == "5":
+        return f"{left} virgül beş"
+    if frac.startswith("0"):
+        right = " ".join(_ONES[int(ch)] for ch in frac)
+        return f"{left} virgül {right}"
+    if len(frac) <= 2:
+        return f"{left} virgül {int_to_words(int(frac))}"
+    right = " ".join(_ONES[int(ch)] for ch in frac)
+    return f"{left} virgül {right}"
+
+
+def _ordinal_words(n: int) -> str:
+    if n < 10:
+        return _ORD_ONES[n]
+    if n < 100:
+        on, bir = divmod(n, 10)
+        if bir == 0:
+            return _ORD_TENS_SPECIAL[_TENS[on]]
+        tens = _ORD_TENS_PREFIX[on]
+        return f"{tens} {_ORD_ONES[bir]}".strip()
+    cardinal = int_to_words(n)
+    for old, new in (
+        ("bir", "birinci"),
+        ("iki", "ikinci"),
+        ("üç", "üçüncü"),
+        ("dört", "dorduncu"),
+        ("beş", "beşinci"),
+        ("yedi", "yedinci"),
+        ("on", "onuncu"),
+    ):
+        if cardinal.endswith(old):
+            return cardinal[: -len(old)] + new
+    return cardinal + "ıncı"
+
+
+def _split_number_token(text: str) -> tuple[str, str]:
+    m = re.match(r"^([₺$€%]?[\d.,/:-]*\d[\d.,/:-]*)(.*)$", text)
+    if not m:
+        return text, ""
+    return m.group(1), m.group(2)
+
+
+def _spell_core(body: str) -> str:
+    if "/" in body and not body.startswith("/"):
+        a, b = body.split("/", 1)
+        return f"{int_to_words(int(a))} bölü {int_to_words(int(b))}"
+
+    if body.startswith("%"):
+        inner = body[1:]
+        if "," in inner:
+            left, right = inner.split(",", 1)
+            return f"yüzde {_decimal_read(left, right)}"
+        if "." in inner and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", inner):
+            inner = str(_parse_thousands_dots(inner))
+        return f"yüzde {int_to_words(int(inner))}"
+
+    if "," in body:
+        left, right = body.split(",", 1)
+        return _decimal_read(left, right)
+
+    if "." in body and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", body):
+        return int_to_words(_parse_thousands_dots(body))
+
+    if body.isdigit():
+        if len(body) >= 10 or (body.startswith("0") and len(body) > 1):
+            return _digit_sequence(body)
+        return int_to_words(int(body))
+
+    return body
+
+
+def _spell_number_body(body: str) -> str:
+    return _spell_core(body)
+
+
+def _ulestirme(body: str, tail: str) -> str | None:
+    if not tail.startswith(("'", "’")):
+        return None
+    suf = tail[1:]
+    if suf != "er" or not body.isdigit():
+        return None
+    if len(body) > 1:
+        cardinal = int_to_words(int(body))
+        if cardinal.endswith("yüz"):
+            return cardinal[:-3] + "yüzer"
+        return cardinal + "er"
+    n = int(body)
+    stem = _ONES[n]
+    if stem == "üç":
+        return "üçer"
+    if stem == "dört":
+        return "dörder"
+    if stem == "altı":
+        return "altışar"
+    return stem + "er"
+
+
+def _ordinal_suffix(tail: str) -> bool:
+    if not tail.startswith(("'", "’")):
+        return False
+    suf = lower_tr(tail[1:])
+    return bool(re.fullmatch(r"nc[ıiuü]|inci|ıncı|uncu|üncü", suf))
+
+
+def _sentence_final_number(tokens: list[Token], index: int, prepared: str) -> bool:
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt is None or nxt.kind != "punct" or nxt.text != ".":
+        return False
+    after = nxt.end
+    while after < len(prepared) and prepared[after].isspace():
+        after += 1
+    return after >= len(prepared)
+
+
+def _ordinal_context(tokens: list[Token], index: int, prepared: str) -> bool:
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt is None or nxt.kind != "punct" or nxt.text != ".":
+        return False
+    after = nxt.end
+    if after >= len(prepared):
+        return False
+    pos = after
+    while pos < len(prepared) and prepared[pos].isspace():
+        pos += 1
+    if pos >= len(prepared):
+        return False
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt2 is None or nxt2.kind != "word":
+        return False
+    ch = nxt2.text[0]
+    return ch == lower_tr(ch)
+
+
+def _range_spelled(tokens: list[Token], index: int, left_body: str) -> str | None:
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt is None or nxt.kind != "punct" or nxt.text != "-":
+        return None
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt2 is None or nxt2.kind != "number":
+        return None
+    right_body, _right_tail = _split_number_token(nxt2.text)
+    if "'" in nxt2.text:
+        return None
+    return f"{_spell_number_body(left_body)} {_spell_number_body(right_body)}"
+
+
+def _leading_minus(tokens: list[Token], index: int, prepared: str) -> bool:
+    if index == 0:
+        return True
+    prev = tokens[index - 1]
+    return all(prepared[i].isspace() for i in range(prev.end, tokens[index].start))
+
+
+def _attach_suffix(spelled: str, suffix: str) -> str:
+    if not suffix:
+        return spelled
+    if not suffix.startswith(("'", "’")):
+        return f"{spelled}{suffix}"
+    suf_body = suffix[1:]
+    last_word = spelled.rsplit(" ", 1)[-1]
+    first = lower_tr(suf_body)[:1]
+    if last_word == "dört" and first in "aeıioöuü":
+        prefix = spelled[: spelled.rfind("dört")]
+        return f"{prefix}dörd{suf_body}"
+    return spelled + suf_body
+
+
+def spell_number_token(
+    token: Token,
+    tokens: list[Token],
+    index: int,
+    prepared: str,
+) -> str:
+    body, tail = _split_number_token(token.text)
+
+    ule = _ulestirme(body, tail)
+    if ule is not None:
+        return ule
+
+    if _ordinal_suffix(tail):
+        n = _parse_thousands_dots(body) if "." in body else int(body)
+        return _ordinal_words(n)
+
+    if body.isdigit() and _ordinal_context(tokens, index, prepared):
+        return _ordinal_words(int(body))
+
+    ranged = _range_spelled(tokens, index, body)
+    if ranged is not None:
+        return _attach_suffix(ranged, tail)
+
+    spelled = _spell_number_body(body)
+    return _attach_suffix(spelled, tail)
+
+
+def ordinal_dot_index(tokens: list[Token], index: int, prepared: str) -> int | None:
+    if not tokens[index].text.isdigit():
+        return None
+    if not _ordinal_context(tokens, index, prepared):
+        return None
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt and nxt.kind == "punct" and nxt.text == ".":
+        return index + 1
+    return None
+
+
+def range_extra_indices(tokens: list[Token], index: int) -> set[int]:
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt is None or nxt.kind != "punct" or nxt.text != "-":
+        return set()
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt2 is None or nxt2.kind != "number":
+        return set()
+    if "'" in nxt2.text:
+        return set()
+    return {index + 1, index + 2}
+
+
+def normalize_numbers_in_text(text: str) -> str:
+    if not text:
+        return text
+    from prengine.text.tokens import prepare_text, tokenize
+
+    prepared = prepare_text(text)
+    tokens = tokenize(text)
+    if not tokens:
+        return text
+
+    skip: set[int] = set()
+    parts: list[str] = []
+    pos = 0
+    i = 0
+    while i < len(tokens):
+        if i in skip:
+            i += 1
+            continue
+        tok = tokens[i]
+        parts.append(prepared[pos : tok.start])
+
+        if (
+            tok.kind == "punct"
+            and tok.text == "-"
+            and i + 1 < len(tokens)
+            and tokens[i + 1].kind == "number"
+            and _leading_minus(tokens, i, prepared)
+        ):
+            num = tokens[i + 1]
+            body, tail = _split_number_token(num.text)
+            parts.append("eksi " + _attach_suffix(_spell_number_body(body), tail))
+            pos = num.end
+            skip.add(i + 1)
+            i += 2
+            continue
+
+        if (
+            tok.kind == "number"
+            and i + 2 < len(tokens)
+            and tokens[i + 1].kind in ("symbol", "punct")
+            and tokens[i + 1].text == "/"
+            and tokens[i + 2].kind == "number"
+        ):
+            left = _spell_number_body(_split_number_token(tok.text)[0])
+            right = _spell_number_body(_split_number_token(tokens[i + 2].text)[0])
+            parts.append(f"{left} bölü {right}")
+            skip.add(i + 1)
+            skip.add(i + 2)
+            pos = tokens[i + 2].end
+            i += 3
+            continue
+
+        if tok.kind == "number":
+            if _sentence_final_number(tokens, i, prepared):
+                parts.append(tok.text)
+                pos = tok.end
+                i += 1
+                continue
+            parts.append(spell_number_token(tok, tokens, i, prepared))
+            extra = range_extra_indices(tokens, i)
+            skip |= extra
+            if extra:
+                pos = tokens[i + 2].end
+            else:
+                dot_idx = ordinal_dot_index(tokens, i, prepared)
+                if dot_idx is not None:
+                    skip.add(dot_idx)
+                    pos = tokens[dot_idx].end
+                else:
+                    pos = tok.end
+            i += 1
+            continue
+
+        parts.append(tok.text)
+        pos = tok.end
+        i += 1
+
+    parts.append(prepared[pos:])
+    return "".join(parts)
