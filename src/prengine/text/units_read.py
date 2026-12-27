@@ -6,7 +6,7 @@ import csv
 import re
 from importlib.resources import files
 
-from prengine.text.numbers import _attach_suffix, _decimal_read, int_to_words
+from prengine.text.numbers import _attach_suffix, int_to_words, spell_digit_body
 from prengine.text.tokens import Token, lower_tr
 
 _UNITS: dict[str, tuple[str, str]] | None = None
@@ -59,21 +59,15 @@ def _split_unit_word(text: str) -> tuple[str, str]:
 
 def _amount_words(body: str) -> str:
     if body.startswith("%"):
-        inner = body[1:]
-        if "," in inner:
-            left, right = inner.split(",", 1)
-            core = _decimal_read(left, right)
-        else:
-            core = int_to_words(int(inner))
-        return core
+        return spell_digit_body(body[1:])
 
     if "," in body:
         left, right = body.split(",", 1)
         if right == "5" and len(right) == 1 and left:
-            return f"{int_to_words(int(left))} buçuk"
-        return _decimal_read(left, right)
+            return f"{spell_digit_body(left)} buçuk"
+        return spell_digit_body(body)
 
-    return int_to_words(int(body))
+    return spell_digit_body(body)
 
 
 def _lira_phrase(body: str) -> str:
@@ -81,13 +75,13 @@ def _lira_phrase(body: str) -> str:
         left, right = body.split(",", 1)
         if len(right) == 2 and right.isdigit():
             return (
-                f"{int_to_words(int(left))} lira {int_to_words(int(right))} kuruş"
+                f"{spell_digit_body(left)} lira {int_to_words(int(right))} kuruş"
             )
         if right == "00":
-            return f"{int_to_words(int(left))} lira"
+            return f"{spell_digit_body(left)} lira"
         if right == "5" and len(right) == 1:
-            return f"{int_to_words(int(left))} buçuk lira"
-    return f"{int_to_words(int(body))} lira"
+            return f"{spell_digit_body(left)} buçuk lira"
+    return f"{spell_digit_body(body)} lira"
 
 
 def _apply_unit_suffix(stem: str, unit_tail: str) -> str:
@@ -139,7 +133,7 @@ def try_read_money_unit(
         if deg is not None:
             unit_tail, extra = deg
             skip |= extra
-            amt = int_to_words(int(body))
+            amt = spell_digit_body(body)
             spoken = _attach_suffix(f"eksi {amt} derece", unit_tail)
             return spoken, skip
 

@@ -115,6 +115,38 @@ def _parse_thousands_dots(body: str) -> int:
     return int(body.replace(".", ""))
 
 
+def _thousands_dot_pattern(body: str) -> bool:
+    return bool(re.fullmatch(r"\d{1,3}(?:\.\d{3})+", body))
+
+
+def spell_digit_body(body: str) -> str:
+    """Sayı gövdesini okunuş yazar; tanınmaz biçimde rakamları tek tek okur."""
+    if not body:
+        return "sıfır"
+    if _thousands_dot_pattern(body):
+        return int_to_words(_parse_thousands_dots(body))
+    if "," in body:
+        left, right = body.split(",", 1)
+        return _decimal_read(left, right)
+    if body.isdigit():
+        if len(body) >= 10 or (body.startswith("0") and len(body) > 1):
+            return _digit_sequence(body)
+        return int_to_words(int(body))
+    if "." in body:
+        parts = [p for p in body.split(".") if p]
+        if parts and all(p.isdigit() for p in parts):
+            if all(len(p) == 3 for p in parts[1:]):
+                return int_to_words(int("".join(parts)))
+            if len(parts) == 2 and len(parts[1]) <= 2:
+                return _decimal_read(parts[0], parts[1])
+    digits = "".join(ch for ch in body if ch.isdigit())
+    if not digits:
+        return body
+    if len(digits) >= 10 or (digits.startswith("0") and len(digits) > 1):
+        return _digit_sequence(digits)
+    return int_to_words(int(digits))
+
+
 def _decimal_read(int_part: str, frac: str) -> str:
     left = int_to_words(int(int_part)) if int_part else "sıfır"
     if frac == "5" and len(frac) == 1 and int_part != "0":
@@ -164,30 +196,12 @@ def _split_number_token(text: str) -> tuple[str, str]:
 def _spell_core(body: str) -> str:
     if "/" in body and not body.startswith("/"):
         a, b = body.split("/", 1)
-        return f"{int_to_words(int(a))} bölü {int_to_words(int(b))}"
+        return f"{spell_digit_body(a)} bölü {spell_digit_body(b)}"
 
     if body.startswith("%"):
-        inner = body[1:]
-        if "," in inner:
-            left, right = inner.split(",", 1)
-            return f"yüzde {_decimal_read(left, right)}"
-        if "." in inner and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", inner):
-            inner = str(_parse_thousands_dots(inner))
-        return f"yüzde {int_to_words(int(inner))}"
+        return f"yüzde {spell_digit_body(body[1:])}"
 
-    if "," in body:
-        left, right = body.split(",", 1)
-        return _decimal_read(left, right)
-
-    if "." in body and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", body):
-        return int_to_words(_parse_thousands_dots(body))
-
-    if body.isdigit():
-        if len(body) >= 10 or (body.startswith("0") and len(body) > 1):
-            return _digit_sequence(body)
-        return int_to_words(int(body))
-
-    return body
+    return spell_digit_body(body)
 
 
 def _spell_number_body(body: str) -> str:

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from prengine.text import normalize_text
+import random
+
+from prengine import normalize_text, to_ipa
 
 
 def test_tarih_gecerli_ve_gecersiz():
@@ -66,6 +68,36 @@ def test_kisaltma_kesme_ve_sicaklik():
 def test_buyuk_harf_cumle_istisnasi():
     assert normalize_text("ANKARA") == "ANKARA"
     assert normalize_text("EFENDİM DİKKAT") == "EFENDİM DİKKAT"
+
+
+def test_sinavda_coken_yuzde_binlik_nokta():
+    assert normalize_text("%1.250 arttı") == "yüzde bin iki yüz elli arttı"
+
+
+def test_normalize_sayilarda_5000_tohum():
+    pieces = [
+        "5",
+        "12",
+        "0",
+        "1.234",
+        "12,5",
+        "%3",
+        "₺10",
+        "$5",
+        "25°C",
+        "1/2",
+        "3-5",
+        "5'er",
+        "a",
+        "",
+        "%1.250",
+    ]
+    rng = random.Random(0)
+    for _ in range(5000):
+        n = rng.randint(1, 8)
+        metin = "".join(rng.choice(pieces) for _ in range(n))
+        normalize_text(metin)
+        to_ipa(metin)
 
 
 def test_normalize_ikinci_kez_degismez():
