@@ -1,0 +1,44 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# yerelde kalanlar
+raporlar/
+gorevler/
+karalama/
+.cursor/
+.cursorignore
+AGENTS.md
+.env*
+.pypirc
+*.key
+*.pem
+*.log
+
+# ses, veri ve modeller
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.mp4
+ham_kayitlar/
+dataset/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+
+# işletim sistemi ve editör
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

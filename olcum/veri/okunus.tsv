@@ -1,0 +1,65 @@
+kategori	yazım	fonem	vurgu_sondan
+temel	masa	masa	1
+temel	kedi	cedi	1
+temel	kitap	citap	1
+temel	güzel	ɟyzel	1
+temel	araba	aɾaba	1
+temel	çocuk	tʃodʒuk	1
+temel	ekmek	ecmec	1
+temel	şeker	ʃeceɾ	1
+yumuşak g	dağ	daː	1
+yumuşak g	değil	deil|dejil	1
+yumuşak g	ağır	aɯɾ|aːɯɾ	1
+yumuşak g	soğuk	souk|soːuk	1
+yumuşak g	yağmur	jaːmuɾ	1
+yumuşak g	eğlence	ejlendʒe|eːlendʒe	1
+yumuşak g	öğretmen	œːɾetmen|œjɾetmen	1
+yumuşak g	iğne	iːne|ijne	1
+alıntı ses	kar	kaɾ	1
+alıntı ses	kâr	caɾ|caːɾ	1
+alıntı ses	kâğıt	caɯt|caːɯt	1
+alıntı ses	rüzgâr	ɾyzɟaɾ|ɾyzɟaːɾ	1
+alıntı ses	mahkûm	mahcum|mahcuːm	1
+alıntı ses	lale	laːle	1
+alıntı ses	hâlâ	haːlaː|haːla	-
+alıntı ses	saat	saat	1
+alıntı ses	hakikat	hacikat|haciːkat	1
+alıntı ses	zaman	zaman	1
+alıntı ses	zamanı	zamaːnɯ	1
+alıntı ses	hukuku	hukuːku	1
+ek vurgusu	geldim	ɟeldim	1
+ek vurgusu	okulda	okulda	1
+ek vurgusu	gelmedi	ɟelmedi	3
+ek vurgusu	gitmiyor	ɟitmijoɾ	3
+ek vurgusu	geliyor	ɟelijoɾ	2
+ek vurgusu	kitapla	citapla	2
+ek vurgusu	hastaydı	hastajdɯ	2
+ek vurgusu	Türkçe	tyɾctʃe	2
+ek vurgusu	yaparken	japaɾcen	2
+ek vurgusu	akşamleyin	akʃamlejin	3
+ek vurgusu	bulurum	buluɾum	2
+ek vurgusu	gelince	ɟelindʒe	2
+özel ad	İstanbul	istanbul	2
+özel ad	Ankara	ankaɾa|aŋkaɾa	3
+özel ad	İzmir	izmiɾ	2
+özel ad	Antalya	antalja	2
+özel ad	Konya	konja	2
+özel ad	Edirne	ediɾne	2
+özel ad	Türkiye	tyɾcije	3
+özel ad	Avrupa	avɾupa	2
+özel ad	Hindistan	hindistan	1
+özel ad	Ahmet	ahmet	1
+kökten istisna	lokanta	lokanta	2
+kökten istisna	banka	banka|baŋka	2
+kökten istisna	radyo	ɾadjo	2
+kökten istisna	sinema	sinema	2
+kökten istisna	gazete	ɡazete	2
+kökten istisna	tiyatro	tijatɾo	2
+kökten istisna	anne	anne	2
+kökten istisna	abla	abla	2
+kökten istisna	belki	belci	2
+kökten istisna	nasıl	nasɯl	2
+kökten istisna	hangi	hanɟi|haŋɟi	2
+kökten istisna	şimdi	ʃimdi	2
+kökten istisna	çünkü	tʃyncy|tʃyɲcy	2
+kökten istisna	yalnız	jalnɯz	2

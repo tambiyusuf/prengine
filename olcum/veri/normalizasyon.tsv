@@ -1,0 +1,28 @@
+kategori	girdi	beklenen
+sayı	3,5	üç buçuk|üç virgül beş
+sayı	0,75	sıfır virgül yetmiş beş
+sayı	1.250.000	bir milyon iki yüz elli bin
+sayı	1/2	bir bölü iki|yarım|ikide bir
+sayı	10-15 kişi	on on beş kişi|on ila on beş kişi
+ekli sayı	1923'te	bin dokuz yüz yirmi üçte
+ekli sayı	%10'u	yüzde onu
+ekli sayı	1990'lar	bin dokuz yüz doksanlar
+ekli sayı	5'er	beşer
+ekli sayı	2'nci	ikinci
+ekli sayı	14:30'da	on dört otuzda
+tarih ve saat	15.03.2024	on beş mart iki bin yirmi dört
+tarih ve saat	14:30	on dört otuz
+sıra	3. kat	üçüncü kat
+sıra	II. Mehmet	ikinci mehmet
+birim ve para	%25	yüzde yirmi beş
+birim ve para	₺250	iki yüz elli lira|iki yüz elli türk lirası
+birim ve para	100 TL	yüz lira|yüz türk lirası|yüz te le
+birim ve para	5 km	beş kilometre
+birim ve para	-5°C	eksi beş derece|eksi beş santigrat derece|eksi beş derece santigrat
+kısaltma	TBMM	te be me me
+kısaltma	NATO	nato
+kısaltma	TDK'nin	te de ke nin
+kısaltma	Dr. Ayşe	doktor ayşe
+kısaltma	vb.	ve benzeri
+büyük harf	ISPARTA	ısparta
+büyük harf	İZMİR	izmir
