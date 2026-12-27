@@ -208,6 +208,12 @@ def expand_abbrev_word(
 
     if "'" in word:
         head, _, tail = word.partition("'")
+        if (
+            _word_all_upper(head)
+            and len(head) >= 3
+            and _word_like_acronym(head)
+        ):
+            return word
         inner = expand_abbrev_word(
             head,
             sentence_all_upper=sentence_all_upper,
@@ -215,13 +221,15 @@ def expand_abbrev_word(
             mixed_case=mixed_case,
         )
         if inner is None and _word_all_upper(head) and len(head) >= 2:
-            if len(head) >= 3 and _word_like_acronym(head):
-                inner = lower_tr(head)
-            elif _vowelless(head) or len(head) <= 5:
+            if _vowelless(head) or not (
+                len(head) >= 3 and _word_like_acronym(head)
+            ):
                 inner = _letter_by_letter(head)
         if inner is None:
             return None
-        return inner + (tail[1:] if tail.startswith("'") else tail)
+        if _word_all_upper(head) and inner == _letter_by_letter(head):
+            return f"{inner} {tail}" if tail else inner
+        return inner + tail
 
     expansions = _load_expansions()
     if has_following_dot:
@@ -242,9 +250,6 @@ def expand_abbrev_word(
     if not _word_all_upper(word) or len(word) < 2:
         return None
 
-    if _vowelless(word):
-        return _letter_by_letter(word)
-
     if sentence_all_upper or mixed_case:
         if sentence_all_upper:
             return None
@@ -252,30 +257,20 @@ def expand_abbrev_word(
             return _letter_by_letter(word)
         return None
 
-    if (
-        has_following_dot
-        and re.fullmatch(r"[IVXLCDM]+", word, re.IGNORECASE)
-    ):
+    if has_following_dot and re.fullmatch(r"[IVX]+", word, re.IGNORECASE):
         return None
 
-    if _vowelless(word) and len(word) >= 3:
+    if _vowelless(word):
         return _letter_by_letter(word)
 
-    if len(word) > 5:
-        if _word_like_acronym(word):
-            return lower_tr(word)
-        return None
-
     if len(word) >= 3 and _word_like_acronym(word):
-        return lower_tr(word)
+        return word
 
     if not _word_all_upper(word):
         return None
 
     if 2 <= len(word) <= 4:
         return _letter_by_letter(word)
-    if len(word) == 5:
-        return lower_tr(word)
     return None
 
 

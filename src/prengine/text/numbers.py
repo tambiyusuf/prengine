@@ -43,7 +43,7 @@ _ORD_ONES = (
     "birinci",
     "ikinci",
     "üçüncü",
-    "dorduncu",
+    "dördüncü",
     "beşinci",
     "altıncı",
     "yedinci",
@@ -130,7 +130,7 @@ def _decimal_read(int_part: str, frac: str) -> str:
     return f"{left} virgül {right}"
 
 
-def _ordinal_words(n: int) -> str:
+def ordinal_to_words(n: int) -> str:
     if n < 10:
         return _ORD_ONES[n]
     if n < 100:
@@ -144,7 +144,7 @@ def _ordinal_words(n: int) -> str:
         ("bir", "birinci"),
         ("iki", "ikinci"),
         ("üç", "üçüncü"),
-        ("dört", "dorduncu"),
+        ("dört", "dördüncü"),
         ("beş", "beşinci"),
         ("yedi", "yedinci"),
         ("on", "onuncu"),
@@ -290,10 +290,10 @@ def spell_number_token(
 
     if _ordinal_suffix(tail):
         n = _parse_thousands_dots(body) if "." in body else int(body)
-        return _ordinal_words(n)
+        return ordinal_to_words(n)
 
     if body.isdigit() and _ordinal_context(tokens, index, prepared):
-        return _ordinal_words(int(body))
+        return ordinal_to_words(int(body))
 
     ranged = _range_spelled(tokens, index, body)
     if ranged is not None:

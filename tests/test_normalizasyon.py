@@ -41,6 +41,22 @@ def test_kisaltma_ve_tek_harf():
 def test_roma_ve_sira():
     assert normalize_text("III. Selim") == "üçüncü Selim"
     assert normalize_text("IV. sıra") == "IV. sıra"
+    assert normalize_text("I. Murat") == "birinci Murat"
+    assert normalize_text("XXIV.") == "yirmi dördüncü"
+
+
+def test_roma_ivx_degil_veya_kisaltma():
+    assert normalize_text("Cevap C.") == "Cevap C."
+    assert normalize_text("M. Kemal") == "M. Kemal"
+    assert normalize_text("C. Ronaldo") == "C. Ronaldo"
+    assert normalize_text("Yeni CD.") == "Yeni CD."
+
+
+def test_kisaltma_kesme_ve_sicaklik():
+    assert normalize_text("NATO'ya") == "NATO'ya"
+    assert normalize_text("TDK'nin") == "te de ke nin"
+    assert normalize_text("20°C") == "yirmi derece"
+    assert normalize_text("İZMİR") == "İZMİR"
 
 
 def test_buyuk_harf_cumle_istisnasi():

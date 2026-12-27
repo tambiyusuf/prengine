@@ -140,7 +140,7 @@ def try_read_money_unit(
             unit_tail, extra = deg
             skip |= extra
             amt = int_to_words(int(body))
-            spoken = _attach_suffix(f"eksi {amt} derece santigrat", unit_tail)
+            spoken = _attach_suffix(f"eksi {amt} derece", unit_tail)
             return spoken, skip
 
     core_body = body.lstrip("₺$€%")
@@ -197,7 +197,7 @@ def try_read_money_unit(
         unit_tail, extra = deg
         skip |= extra
         amt = _amount_words(core_body)
-        spoken = f"{amt} derece santigrat"
+        spoken = f"{amt} derece"
         return _attach_suffix(spoken, unit_tail or num_tail), skip
 
     return None
