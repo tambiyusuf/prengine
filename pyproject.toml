@@ -23,7 +23,7 @@ dev = ["pytest"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"prengine.text" = ["data/*.tsv"]
+"prengine.text" = ["data/*.tsv", "data/*.txt"]
 
 [tool.setuptools.dynamic]
 version = { attr = "prengine.__version__" }

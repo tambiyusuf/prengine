@@ -1,0 +1,268 @@
+form	name	type	stress
+dim	gorulen_gecmis_1_tekil_birlesik	birlesik_ekler	copula
+dum	gorulen_gecmis_1_tekil_birlesik	birlesik_ekler	copula
+düm	gorulen_gecmis_1_tekil_birlesik	birlesik_ekler	copula
+dım	gorulen_gecmis_1_tekil_birlesik	birlesik_ekler	copula
+miş	duyulan_gecmis	fiil_cekim_ekleri	copula
+muş	duyulan_gecmis	fiil_cekim_ekleri	copula
+müş	duyulan_gecmis	fiil_cekim_ekleri	copula
+mış	duyulan_gecmis	fiil_cekim_ekleri	copula
+dik	gecmis_kisi	fiil_cekim_ekleri	copula
+din	gecmis_kisi	fiil_cekim_ekleri	copula
+duk	gecmis_kisi	fiil_cekim_ekleri	copula
+dun	gecmis_kisi	fiil_cekim_ekleri	copula
+dük	gecmis_kisi	fiil_cekim_ekleri	copula
+dün	gecmis_kisi	fiil_cekim_ekleri	copula
+dık	gecmis_kisi	fiil_cekim_ekleri	copula
+dın	gecmis_kisi	fiil_cekim_ekleri	copula
+tik	gecmis_kisi	fiil_cekim_ekleri	copula
+tim	gecmis_kisi	fiil_cekim_ekleri	copula
+tin	gecmis_kisi	fiil_cekim_ekleri	copula
+tuk	gecmis_kisi	fiil_cekim_ekleri	copula
+tum	gecmis_kisi	fiil_cekim_ekleri	copula
+tun	gecmis_kisi	fiil_cekim_ekleri	copula
+tük	gecmis_kisi	fiil_cekim_ekleri	copula
+tüm	gecmis_kisi	fiil_cekim_ekleri	copula
+tün	gecmis_kisi	fiil_cekim_ekleri	copula
+tık	gecmis_kisi	fiil_cekim_ekleri	copula
+tım	gecmis_kisi	fiil_cekim_ekleri	copula
+tın	gecmis_kisi	fiil_cekim_ekleri	copula
+acak	gelecek_zaman	fiil_cekim_ekleri	
+ecek	gelecek_zaman	fiil_cekim_ekleri	
+yacak	gelecek_zaman	fiil_cekim_ekleri	
+yecek	gelecek_zaman	fiil_cekim_ekleri	
+ar	genis_zaman	fiil_cekim_ekleri	
+er	genis_zaman	fiil_cekim_ekleri	
+ir	genis_zaman	fiil_cekim_ekleri	
+r	genis_zaman	fiil_cekim_ekleri	
+ur	genis_zaman	fiil_cekim_ekleri	
+ür	genis_zaman	fiil_cekim_ekleri	
+ır	genis_zaman	fiil_cekim_ekleri	
+malı	gereklilik	fiil_cekim_ekleri	
+meli	gereklilik	fiil_cekim_ekleri	
+di	gorulen_gecmis	fiil_cekim_ekleri	copula
+du	gorulen_gecmis	fiil_cekim_ekleri	copula
+dü	gorulen_gecmis	fiil_cekim_ekleri	copula
+dı	gorulen_gecmis	fiil_cekim_ekleri	copula
+ti	gorulen_gecmis	fiil_cekim_ekleri	copula
+tu	gorulen_gecmis	fiil_cekim_ekleri	copula
+tü	gorulen_gecmis	fiil_cekim_ekleri	copula
+tı	gorulen_gecmis	fiil_cekim_ekleri	copula
+k	kisi_iyelik_1_cogul	fiil_cekim_ekleri	
+iz	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+uz	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+yiz	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+yuz	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+yüz	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+yız	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+üz	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+ız	kisi_zamir_1_cogul	fiil_cekim_ekleri	before
+yim	kisi_zamir_1_tekil	fiil_cekim_ekleri	before
+yum	kisi_zamir_1_tekil	fiil_cekim_ekleri	before
+yüm	kisi_zamir_1_tekil	fiil_cekim_ekleri	before
+yım	kisi_zamir_1_tekil	fiil_cekim_ekleri	before
+siniz	kisi_zamir_2_cogul	fiil_cekim_ekleri	before
+sunuz	kisi_zamir_2_cogul	fiil_cekim_ekleri	before
+sünüz	kisi_zamir_2_cogul	fiil_cekim_ekleri	before
+sınız	kisi_zamir_2_cogul	fiil_cekim_ekleri	before
+sin	kisi_zamir_2_tekil	fiil_cekim_ekleri	before
+sun	kisi_zamir_2_tekil	fiil_cekim_ekleri	before
+sün	kisi_zamir_2_tekil	fiil_cekim_ekleri	before
+sın	kisi_zamir_2_tekil	fiil_cekim_ekleri	before
+ymiş	kop_duyulan	fiil_cekim_ekleri	before
+ymuş	kop_duyulan	fiil_cekim_ekleri	before
+ymüş	kop_duyulan	fiil_cekim_ekleri	before
+ymış	kop_duyulan	fiil_cekim_ekleri	before
+ydi	kop_gecmis	fiil_cekim_ekleri	before
+ydu	kop_gecmis	fiil_cekim_ekleri	before
+ydü	kop_gecmis	fiil_cekim_ekleri	before
+ydı	kop_gecmis	fiil_cekim_ekleri	before
+ysa	kop_sart	fiil_cekim_ekleri	before
+yse	kop_sart	fiil_cekim_ekleri	before
+ma	olumsuzluk_eki	fiil_cekim_ekleri	before
+me	olumsuzluk_eki	fiil_cekim_ekleri	before
+sa	sart	fiil_cekim_ekleri	before
+se	sart	fiil_cekim_ekleri	before
+iyor	simdiki	fiil_cekim_ekleri	first
+uyor	simdiki	fiil_cekim_ekleri	first
+üyor	simdiki	fiil_cekim_ekleri	first
+ıyor	simdiki	fiil_cekim_ekleri	first
+yor	simdiki_zaman	fiil_cekim_ekleri	before
+iver	tezlik	fiil_cekim_ekleri	first
+uver	tezlik	fiil_cekim_ekleri	first
+yiver	tezlik	fiil_cekim_ekleri	first
+yuver	tezlik	fiil_cekim_ekleri	first
+yüver	tezlik	fiil_cekim_ekleri	first
+yıver	tezlik	fiil_cekim_ekleri	first
+üver	tezlik	fiil_cekim_ekleri	first
+ıver	tezlik	fiil_cekim_ekleri	first
+alı	bag_fiil_ali	fiilimsi_ekleri	
+eli	bag_fiil_ali	fiilimsi_ekleri	
+arak	bag_fiil_arak	fiilimsi_ekleri	first
+erek	bag_fiil_arak	fiilimsi_ekleri	first
+yarak	bag_fiil_arak	fiilimsi_ekleri	first
+yerek	bag_fiil_arak	fiilimsi_ekleri	first
+casına	bag_fiil_casina	fiilimsi_ekleri	before
+cesine	bag_fiil_casina	fiilimsi_ekleri	before
+çasına	bag_fiil_casina	fiilimsi_ekleri	before
+çesine	bag_fiil_casina	fiilimsi_ekleri	before
+dikçe	bag_fiil_dikca	fiilimsi_ekleri	
+dukça	bag_fiil_dikca	fiilimsi_ekleri	
+dükçe	bag_fiil_dikca	fiilimsi_ekleri	
+dıkça	bag_fiil_dikca	fiilimsi_ekleri	
+tikçe	bag_fiil_dikca	fiilimsi_ekleri	
+tukça	bag_fiil_dikca	fiilimsi_ekleri	
+tükçe	bag_fiil_dikca	fiilimsi_ekleri	
+tıkça	bag_fiil_dikca	fiilimsi_ekleri	
+iken	bag_fiil_iken_analitik	fiilimsi_ekleri	before
+ince	bag_fiil_inca	fiilimsi_ekleri	first
+unca	bag_fiil_inca	fiilimsi_ekleri	first
+yince	bag_fiil_inca	fiilimsi_ekleri	first
+yunca	bag_fiil_inca	fiilimsi_ekleri	first
+yünce	bag_fiil_inca	fiilimsi_ekleri	first
+yınca	bag_fiil_inca	fiilimsi_ekleri	first
+ünce	bag_fiil_inca	fiilimsi_ekleri	first
+ınca	bag_fiil_inca	fiilimsi_ekleri	first
+ip	bag_fiil_ip	fiilimsi_ekleri	
+up	bag_fiil_ip	fiilimsi_ekleri	
+yip	bag_fiil_ip	fiilimsi_ekleri	
+yup	bag_fiil_ip	fiilimsi_ekleri	
+yüp	bag_fiil_ip	fiilimsi_ekleri	
+yıp	bag_fiil_ip	fiilimsi_ekleri	
+üp	bag_fiil_ip	fiilimsi_ekleri	
+ıp	bag_fiil_ip	fiilimsi_ekleri	
+ken	bag_fiil_ken	fiilimsi_ekleri	before
+madan	bag_fiil_madan	fiilimsi_ekleri	before
+meden	bag_fiil_madan	fiilimsi_ekleri	before
+mak	isim_fiil_mak	fiilimsi_ekleri	
+mek	isim_fiil_mak	fiilimsi_ekleri	
+maksızın	maksizin	fiilimsi_ekleri	first
+meksizin	maksizin	fiilimsi_ekleri	first
+an	sifat_fiil_an	fiilimsi_ekleri	
+en	sifat_fiil_an	fiilimsi_ekleri	
+yan	sifat_fiil_an	fiilimsi_ekleri	
+yen	sifat_fiil_an	fiilimsi_ekleri	
+ası	sifat_fiil_asi	fiilimsi_ekleri	
+esi	sifat_fiil_asi	fiilimsi_ekleri	
+maz	sifat_fiil_maz	fiilimsi_ekleri	
+mez	sifat_fiil_maz	fiilimsi_ekleri	
+dan	ayrilma_hali	isim_cekim_ekleri	
+den	ayrilma_hali	isim_cekim_ekleri	
+tan	ayrilma_hali	isim_cekim_ekleri	
+ten	ayrilma_hali	isim_cekim_ekleri	
+yi	belirtme_hali	isim_cekim_ekleri	
+yu	belirtme_hali	isim_cekim_ekleri	
+yü	belirtme_hali	isim_cekim_ekleri	
+yı	belirtme_hali	isim_cekim_ekleri	
+dir	bildirme_eki	isim_cekim_ekleri	before
+dur	bildirme_eki	isim_cekim_ekleri	before
+dür	bildirme_eki	isim_cekim_ekleri	before
+dır	bildirme_eki	isim_cekim_ekleri	before
+tir	bildirme_eki	isim_cekim_ekleri	before
+tur	bildirme_eki	isim_cekim_ekleri	before
+tür	bildirme_eki	isim_cekim_ekleri	before
+tır	bildirme_eki	isim_cekim_ekleri	before
+da	bulunma_hali	isim_cekim_ekleri	
+de	bulunma_hali	isim_cekim_ekleri	
+ta	bulunma_hali	isim_cekim_ekleri	
+te	bulunma_hali	isim_cekim_ekleri	
+lar	cogul_eki	isim_cekim_ekleri	
+ler	cogul_eki	isim_cekim_ekleri	
+imiz	iyelik_1_cogul	isim_cekim_ekleri	
+miz	iyelik_1_cogul	isim_cekim_ekleri	
+muz	iyelik_1_cogul	isim_cekim_ekleri	
+müz	iyelik_1_cogul	isim_cekim_ekleri	
+mız	iyelik_1_cogul	isim_cekim_ekleri	
+umuz	iyelik_1_cogul	isim_cekim_ekleri	
+ümüz	iyelik_1_cogul	isim_cekim_ekleri	
+ımız	iyelik_1_cogul	isim_cekim_ekleri	
+im	iyelik_1_tekil	isim_cekim_ekleri	copula
+m	iyelik_1_tekil	isim_cekim_ekleri	copula
+um	iyelik_1_tekil	isim_cekim_ekleri	copula
+üm	iyelik_1_tekil	isim_cekim_ekleri	copula
+ım	iyelik_1_tekil	isim_cekim_ekleri	copula
+iniz	iyelik_2_cogul	isim_cekim_ekleri	
+niz	iyelik_2_cogul	isim_cekim_ekleri	
+nuz	iyelik_2_cogul	isim_cekim_ekleri	
+nüz	iyelik_2_cogul	isim_cekim_ekleri	
+nız	iyelik_2_cogul	isim_cekim_ekleri	
+unuz	iyelik_2_cogul	isim_cekim_ekleri	
+ünüz	iyelik_2_cogul	isim_cekim_ekleri	
+ınız	iyelik_2_cogul	isim_cekim_ekleri	
+in	iyelik_2_tekil	isim_cekim_ekleri	
+n	iyelik_2_tekil	isim_cekim_ekleri	
+un	iyelik_2_tekil	isim_cekim_ekleri	
+ün	iyelik_2_tekil	isim_cekim_ekleri	
+ın	iyelik_2_tekil	isim_cekim_ekleri	
+ları	iyelik_3_cogul	isim_cekim_ekleri	
+leri	iyelik_3_cogul	isim_cekim_ekleri	
+i	iyelik_3_tekil	isim_cekim_ekleri	
+si	iyelik_3_tekil	isim_cekim_ekleri	
+su	iyelik_3_tekil	isim_cekim_ekleri	
+sü	iyelik_3_tekil	isim_cekim_ekleri	
+sı	iyelik_3_tekil	isim_cekim_ekleri	
+u	iyelik_3_tekil	isim_cekim_ekleri	
+ü	iyelik_3_tekil	isim_cekim_ekleri	
+ı	iyelik_3_tekil	isim_cekim_ekleri	
+mi	soru_eki_isim	isim_cekim_ekleri	before
+mu	soru_eki_isim	isim_cekim_ekleri	before
+mü	soru_eki_isim	isim_cekim_ekleri	before
+mı	soru_eki_isim	isim_cekim_ekleri	before
+nin	tamlayan_hali	isim_cekim_ekleri	
+nun	tamlayan_hali	isim_cekim_ekleri	
+nün	tamlayan_hali	isim_cekim_ekleri	
+nın	tamlayan_hali	isim_cekim_ekleri	
+la	vasita_hali	isim_cekim_ekleri	before
+le	vasita_hali	isim_cekim_ekleri	before
+yla	vasita_hali	isim_cekim_ekleri	before
+yle	vasita_hali	isim_cekim_ekleri	before
+ya	yonelme_hali	isim_cekim_ekleri	
+ye	yonelme_hali	isim_cekim_ekleri	
+na	zamir_n_hal	isim_cekim_ekleri	
+nda	zamir_n_hal	isim_cekim_ekleri	
+ndan	zamir_n_hal	isim_cekim_ekleri	
+nde	zamir_n_hal	isim_cekim_ekleri	
+nden	zamir_n_hal	isim_cekim_ekleri	
+ne	zamir_n_hal	isim_cekim_ekleri	
+ni	zamir_n_hal	isim_cekim_ekleri	
+nu	zamir_n_hal	isim_cekim_ekleri	
+nü	zamir_n_hal	isim_cekim_ekleri	
+nı	zamir_n_hal	isim_cekim_ekleri	
+ki	ilgi_ki	yapim_ekleri	
+laş	isimden_fiil_las	yapim_ekleri	
+leş	isimden_fiil_las	yapim_ekleri	
+ca	isimden_isim_ce	yapim_ekleri	before
+ce	isimden_isim_ce	yapim_ekleri	before
+ça	isimden_isim_ce	yapim_ekleri	before
+çe	isimden_isim_ce	yapim_ekleri	before
+ci	isimden_isim_ci	yapim_ekleri	
+cu	isimden_isim_ci	yapim_ekleri	
+cü	isimden_isim_ci	yapim_ekleri	
+cı	isimden_isim_ci	yapim_ekleri	
+çi	isimden_isim_ci	yapim_ekleri	
+çu	isimden_isim_ci	yapim_ekleri	
+çü	isimden_isim_ci	yapim_ekleri	
+çı	isimden_isim_ci	yapim_ekleri	
+daş	isimden_isim_das	yapim_ekleri	
+deş	isimden_isim_das	yapim_ekleri	
+gil	isimden_isim_gil	yapim_ekleri	
+li	isimden_isim_li	yapim_ekleri	
+lu	isimden_isim_li	yapim_ekleri	
+lü	isimden_isim_li	yapim_ekleri	
+lı	isimden_isim_li	yapim_ekleri	
+lik	isimden_isim_lik	yapim_ekleri	
+luk	isimden_isim_lik	yapim_ekleri	
+lük	isimden_isim_lik	yapim_ekleri	
+lık	isimden_isim_lik	yapim_ekleri	
+msi	isimden_isim_msi	yapim_ekleri	
+msu	isimden_isim_msi	yapim_ekleri	
+msü	isimden_isim_msi	yapim_ekleri	
+msı	isimden_isim_msi	yapim_ekleri	
+siz	isimden_isim_siz	yapim_ekleri	
+suz	isimden_isim_siz	yapim_ekleri	
+süz	isimden_isim_siz	yapim_ekleri	
+sız	isimden_isim_siz	yapim_ekleri	
+cik	kucultme_eki	yapim_ekleri	
+cuk	kucultme_eki	yapim_ekleri	
+cük	kucultme_eki	yapim_ekleri	
+cık	kucultme_eki	yapim_ekleri	
