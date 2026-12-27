@@ -1,5 +1,15 @@
 """Ölçülecek motorlar. Her motor iki işlev verir: normallestir ve fonemle."""
 
+from prengine.text import normalize_text, to_ipa
+
+
+class Yerel:
+    def normallestir(self, metin):
+        return normalize_text(metin)
+
+    def fonemle(self, metin):
+        return to_ipa(metin)
+
 
 class Espeak:
     # normalizasyonu ayrı vermiyor, o yüzden sadece okunuşu ölçüyoruz
@@ -19,4 +29,4 @@ class Espeak:
         return self._arka.phonemize([metin], strip=True)[0].replace("ø", "y")
 
 
-MOTORLAR = {"espeak": Espeak}
+MOTORLAR = {"espeak": Espeak, "yerel": Yerel}
