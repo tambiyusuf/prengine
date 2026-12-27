@@ -7,6 +7,7 @@ from importlib.resources import files
 
 from prengine.text import to_ipa
 from prengine.text.lexicon import apply_spelling, find_root
+from prengine.text.tokens import lower_tr
 
 _DATA = files("prengine.text").joinpath("data")
 _STRESS = "\u02c8"
@@ -71,3 +72,54 @@ def test_to_ipa_yeni_kokler():
     assert to_ipa("kamera", stress=True) == "ka" + _STRESS + "meɾa"
     assert to_ipa("mavi", stress=True) == "ma" + _LENGTH + _STRESS + "vi"
     assert to_ipa("adalet", stress=True) == "ada" + _LENGTH + _STRESS + "let"
+
+
+def _bas_harf_buyuk(yazim: str) -> str:
+    lw = lower_tr(yazim)
+    if not lw:
+        return yazim
+    ilk = lw[0]
+    if ilk == "i":
+        buyuk = "İ"
+    elif ilk == "ı":
+        buyuk = "I"
+    else:
+        buyuk = ilk.upper()
+    return buyuk + lw[1:]
+
+
+def _yer_eki(yazim: str) -> str:
+    for ch in reversed(lower_tr(yazim)):
+        if ch in "aıou":
+            return "da"
+        if ch in "eiöü":
+            return "de"
+    return "da"
+
+
+def _unlu_ek(yazim: str) -> str:
+    for ch in reversed(lower_tr(yazim)):
+        if ch in "aıou":
+            return "ı"
+        if ch in "eiöü":
+            return "i"
+    return "ı"
+
+
+def test_spelling_tsv_to_ipa_parity():
+    for satir in _oku_spelling():
+        plain = satir["plain"].strip()
+        root = satir["root"].strip()
+        yer = _yer_eki(plain)
+        unlu = _unlu_ek(plain)
+        denemeler = (
+            (plain, root),
+            (_bas_harf_buyuk(plain), _bas_harf_buyuk(root)),
+            (plain + yer, root + yer),
+            (plain + unlu, root + unlu),
+        )
+        for bicim, kok in denemeler:
+            hedef = to_ipa(kok, stress=True)
+            assert to_ipa(bicim, stress=True) == hedef, (
+                f"plain={plain!r} bicim={bicim!r}"
+            )

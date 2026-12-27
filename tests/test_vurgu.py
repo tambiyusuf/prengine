@@ -156,7 +156,29 @@ def test_ek_fiil_vurgu_korunur():
     assert _sondan("hastaydı") == 2
     assert _sondan("gelmişti") == 2
     assert _sondan("gidecekti") == 2
-    assert _sondan("geliyordu") == 2
+    assert _sondan("geliyordu") == 3
+
+
+def test_iyor_oncesi_hece_vurgu():
+    assert add_stress("esiyordu") == "e" + _STRESS_MARK + "siyordu"
+    assert add_stress("okuyordum") == "o" + _STRESS_MARK + "kuyordum"
+    assert add_stress("gidiyorduk") == "gi" + _STRESS_MARK + "diyorduk"
+    assert add_stress("bekliyorlardı") == "bek" + _STRESS_MARK + "liyorlardı"
+    assert add_stress("geliyormuş") == "ge" + _STRESS_MARK + "liyormuş"
+    assert add_stress("geliyorsa") == "ge" + _STRESS_MARK + "liyorsa"
+    assert add_stress("yapmıyordu") == _STRESS_MARK + "yapmıyordu"
+    assert _sondan("bekliyorlardı") == 4
+
+
+def test_manner_ca_belirtec():
+    assert add_stress("sessizce") == "ses" + _STRESS_MARK + "sizce"
+    assert add_stress("akıllıca") == "akıl" + _STRESS_MARK + "lıca"
+    for w in ("düşünce", "eğlence", "bahçe", "gece", "parça"):
+        assert _sondan(w) == 1, w
+
+
+def test_geleceksiniz_vurgu():
+    assert add_stress("geleceksiniz") == "gele" + _STRESS_MARK + "ceksiniz"
 
 
 def test_tuzak_liste_ve_istisna_sondan():

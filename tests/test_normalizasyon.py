@@ -57,6 +57,10 @@ def test_kisaltma_kesme_ve_sicaklik():
     assert normalize_text("TDK'nin") == "te de ke nin"
     assert normalize_text("20°C") == "yirmi derece"
     assert normalize_text("İZMİR") == "İZMİR"
+    assert normalize_text("İZMİR'den") == "İZMİR'den"
+    assert normalize_text("TRABZON'a") == "TRABZON'a"
+    assert normalize_text("İSTANBUL'da") == "İSTANBUL'da"
+    assert normalize_text("TBMM'ye") == "te be me me ye"
 
 
 def test_buyuk_harf_cumle_istisnasi():

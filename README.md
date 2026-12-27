@@ -12,3 +12,7 @@ python olcum/olc.py --motor espeak --adim ilk-olcum
 
 Sonuç ekrana yazılır, ayrıntılı rapor yereldeki `raporlar/` klasörüne düşer.
 `espeak` motoru için `pip install phonemizer-fork espeakng-loader` gerekir.
+
+## Bilinen sınırlar
+
+`kapatma` gibi hem emir kipi hem ad olan sözcükler şimdilik ad gibi vurgulanır; bağlam ayrımı yok.

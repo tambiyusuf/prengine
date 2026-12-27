@@ -13,13 +13,13 @@ from prengine.text.suffixes import (
     COPULA_SUFFIXES,
     ERINC_SUFFIXES,
     INSTRUMENTAL_SUFFIXES,
-    IYOR_SUFFIXES,
     KEN_STEM_ENDINGS,
     MIS_SUFFIX_ENDINGS,
     NEGATIVE_SUFFIXES,
     PERSON_SUFFIXES,
     PLAIN_PAST_SUFFIXES,
     SHORT_COPULA_SUFFIXES,
+    is_valid_suffix_chain,
 )
 from prengine.text.syllables import syllabify, syllable_open
 from prengine.text.tokens import lower_tr
@@ -41,11 +41,11 @@ _NOMINAL_SHAPE_SUFFIXES: tuple[str, ...] = (
     "suz",
     "süz",
 )
-_IYOR_TAILS: tuple[str, ...] = ()
+_MANNER_SUFFIXES: tuple[str, ...] = ("ca", "ce", "ça", "çe")
 
 
 def _load_tsv() -> None:
-    global _PLACE_NAMES, _IYOR_TAILS
+    global _PLACE_NAMES
     if _STRESS_WORDS:
         return
     root = files("prengine.text").joinpath("data")
@@ -63,9 +63,6 @@ def _load_tsv() -> None:
             _PLACE_STRESS[lower_tr(name)] = val
             names.append(name)
     _PLACE_NAMES = tuple(sorted(set(names), key=len, reverse=True))
-    _IYOR_TAILS = tuple(
-        sorted((*PERSON_SUFFIXES, "lar", "ler"), key=len, reverse=True)
-    )
 
 
 def _load_nominal_stems() -> frozenset[str]:
@@ -240,32 +237,37 @@ def _stress_at_offset(word: str, suffix_start: int) -> int | None:
 
 
 def _rule_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
-    _load_tsv()
-    lw = lower_tr(word)
-    tails: list[str] = [""]
-    for tail in _IYOR_TAILS:
-        if tail and lw.endswith(tail) and len(lw) > len(tail):
-            tails.append(tail)
-    tried: set[str] = set()
-    for tail in tails:
-        base = lw[: -len(tail)] if tail else lw
-        if base in tried:
+    lw = lower_tr(word).replace("'", "")
+    parts = syllabify(lw)
+    for i, syl in enumerate(parts):
+        if syl != "yor":
             continue
-        tried.add(base)
-        for suf in IYOR_SUFFIXES:
-            if not base.endswith(suf):
-                continue
-            if vowel_count(base[: -len(suf)]) < 1:
-                continue
-            if suf.endswith("yordu"):
-                stem = base[:-2]
-                stem_syls = syllabify(stem)
-                if stem_syls:
-                    return len(stem_syls) - 1, "iyor"
-            suffix_start = len(lw) - len(tail) - len(suf)
-            idx = _stress_at_offset(word, suffix_start)
-            if idx is not None:
-                return idx, "iyor"
+        if i == 0:
+            continue
+        prev = parts[i - 1]
+        if not prev or prev[-1] not in "iıuü":
+            continue
+        return i - 1, "iyor"
+    return None
+
+
+def _rule_manner_ca(syls: list[str], word: str) -> tuple[int, str] | None:
+    lw = lower_tr(word).replace("'", "")
+    for suf in sorted(_MANNER_SUFFIXES, key=len, reverse=True):
+        if not lw.endswith(suf) or len(lw) <= len(suf) + 1:
+            continue
+        if not is_valid_suffix_chain(suf):
+            continue
+        stem = lw[: -len(suf)]
+        if not _is_nominal_stem(stem):
+            continue
+        stem_syls = syllabify(stem)
+        if not stem_syls:
+            continue
+        idx = _stress_with_rule(stem)[0]
+        if idx >= len(stem_syls):
+            idx = len(stem_syls) - 1
+        return idx, "manner_ca"
     return None
 
 
@@ -406,6 +408,7 @@ _RULES: tuple[Callable[[list[str], str], tuple[int, str] | None], ...] = (
     _rule_place,
     _rule_negative,
     _rule_iyor,
+    _rule_manner_ca,
     _rule_erinc,
     _rule_ken,
     _rule_copula,

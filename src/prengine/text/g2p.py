@@ -73,6 +73,9 @@ def _kg_phone(ch: str, syl_vowel: str | None, next_ch: str | None) -> str:
     if next_ch in ("â", "û"):
         return "c" if ch == "k" else "ɟ"
 
+    if syl_vowel in ("â", "î", "û"):
+        return "c" if ch == "k" else "ɟ"
+
     if syl_vowel is None or syl_vowel not in THIN_VOWELS:
         return "k" if ch == "k" else _HARD_G
 
@@ -143,6 +146,23 @@ def word_to_phones(word: str) -> list[str]:
     for chunk in syllable_phones(word):
         phones.extend(chunk)
     return phones
+
+
+_STRESS_MARK = "\u02c8"
+_OUTPUT_PUNCT = frozenset(",.?!…:;")
+
+
+def core_phoneme_tokens() -> frozenset[str]:
+    tokens: set[str] = set(VOWEL_PHONES.values())
+    tokens.update(CONSONANT_PHONES.values())
+    for part in FOREIGN_LETTERS.values():
+        tokens.update(part)
+    tokens.add(_HARD_G)
+    tokens.add(_LENGTH)
+    tokens.add(_STRESS_MARK)
+    tokens.add(" ")
+    tokens.update(_OUTPUT_PUNCT)
+    return frozenset(tokens)
 
 
 def phones_to_string(phones: list[str]) -> str:

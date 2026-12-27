@@ -11,6 +11,7 @@ from prengine.text.tokens import Token, lower_tr
 
 _EXPANSIONS: dict[str, str] | None = None
 _READINGS: dict[str, str] | None = None
+_PLACE_NAMES_LOWER: frozenset[str] | None = None
 
 _LETTER_NAMES: dict[str, str] = {
     "b": "be",
@@ -104,6 +105,33 @@ def _load_expansions() -> dict[str, str]:
             out[row["abbrev"].strip()] = row["expansion"].strip()
     _EXPANSIONS = out
     return _EXPANSIONS
+
+
+def _load_place_names_lower() -> frozenset[str]:
+    global _PLACE_NAMES_LOWER
+    if _PLACE_NAMES_LOWER is not None:
+        return _PLACE_NAMES_LOWER
+    path = files("prengine.text").joinpath("data/places.tsv")
+    out: set[str] = set()
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            out.add(lower_tr(row["name"].strip()))
+    _PLACE_NAMES_LOWER = frozenset(out)
+    return _PLACE_NAMES_LOWER
+
+
+def _has_vowel(word: str) -> bool:
+    return any(ch in _VOWELS for ch in word if ch.isalpha())
+
+
+def _preserve_as_word(word: str) -> bool:
+    if not _word_all_upper(word):
+        return False
+    lw = lower_tr(word)
+    if lw in _load_place_names_lower():
+        return True
+    alpha = [ch for ch in word if ch.isalpha()]
+    return len(alpha) >= 6 and _has_vowel(word)
 
 
 def _load_readings() -> dict[str, str]:
@@ -208,6 +236,8 @@ def expand_abbrev_word(
 
     if "'" in word:
         head, _, tail = word.partition("'")
+        if _preserve_as_word(head):
+            return None
         if (
             _word_all_upper(head)
             and len(head) >= 3
@@ -248,6 +278,9 @@ def expand_abbrev_word(
         return readings[word]
 
     if not _word_all_upper(word) or len(word) < 2:
+        return None
+
+    if _preserve_as_word(word):
         return None
 
     if sentence_all_upper or mixed_case:
