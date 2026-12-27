@@ -38,7 +38,9 @@ def test_normalize_sayilar_ve_ekler():
 
 def test_normalize_sira_ve_buyuk_harf():
     assert normalize_text("3. kat") == "üçüncü kat"
-    assert normalize_text("Toplam 25.") == "Toplam 25."
+    assert normalize_text("Toplam 25.") == "Toplam yirmi beş."
+    assert normalize_text("Sonuç 3,5.") == "Sonuç üç buçuk."
+    assert normalize_text("Yaşı 25. Sonra gitti.") == "Yaşı yirmi beş. Sonra gitti."
     assert normalize_text("Kitap") == "Kitap"
 
 

@@ -223,16 +223,6 @@ def _ordinal_suffix(tail: str) -> bool:
     return bool(re.fullmatch(r"nc[ıiuü]|inci|ıncı|uncu|üncü", suf))
 
 
-def _sentence_final_number(tokens: list[Token], index: int, prepared: str) -> bool:
-    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
-    if nxt is None or nxt.kind != "punct" or nxt.text != ".":
-        return False
-    after = nxt.end
-    while after < len(prepared) and prepared[after].isspace():
-        after += 1
-    return after >= len(prepared)
-
-
 def _ordinal_context(tokens: list[Token], index: int, prepared: str) -> bool:
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
     if nxt is None or nxt.kind != "punct" or nxt.text != ".":
@@ -389,11 +379,6 @@ def normalize_numbers_in_text(text: str) -> str:
             continue
 
         if tok.kind == "number":
-            if _sentence_final_number(tokens, i, prepared):
-                parts.append(tok.text)
-                pos = tok.end
-                i += 1
-                continue
             parts.append(spell_number_token(tok, tokens, i, prepared))
             extra = range_extra_indices(tokens, i)
             skip |= extra
