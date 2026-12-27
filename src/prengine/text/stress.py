@@ -126,6 +126,8 @@ def _place_stress_index(head: str) -> int:
 
 def _is_nominal_stem(stem: str) -> bool:
     lw = lower_tr(stem)
+    if find_root(stem) is not None:
+        return True
     if lw in _load_nominal_stems():
         return True
     for suf in _NOMINAL_SHAPE_SUFFIXES:
@@ -326,8 +328,11 @@ def _rule_copula(syls: list[str], word: str) -> tuple[int, str] | None:
         if stem is None:
             continue
         stem_syls = syllabify(stem)
-        if stem_syls:
-            return len(stem_syls) - 1, "copula"
+        if not stem_syls:
+            continue
+        if _is_nominal_stem(stem):
+            return _stress_with_rule(stem)[0], "copula"
+        return len(stem_syls) - 1, "copula"
     return None
 
 
@@ -377,9 +382,7 @@ def _rule_plain_past(syls: list[str], word: str) -> tuple[int, str] | None:
         if is_aorist_stem(stem) and vowel_count(stem) >= 2:
             continue
         if _is_nominal_stem(stem):
-            stem_syls = syllabify(stem)
-            if stem_syls:
-                return len(stem_syls) - 1, "plain_past_nominal"
+            return _stress_with_rule(stem)[0], "plain_past_nominal"
         return len(syls) - 1, "plain_past_verb"
     return None
 

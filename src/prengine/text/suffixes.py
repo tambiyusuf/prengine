@@ -227,6 +227,9 @@ CAUSATIVE_STEM_ENDINGS: tuple[str, ...] = (
 
 MIS_SUFFIX_ENDINGS: tuple[str, ...] = ("miş", "mış", "muş", "müş")
 
+# Ünlü sonrası 3. tekil iyelik; ünsüz sonunda -ı/-i gelir, bunlar değil
+THIRD_POSSESSIVE_SUFFIXES: tuple[str, ...] = ("sı", "si", "su", "sü")
+
 
 def strip_longest_suffix(word: str, suffixes: tuple[str, ...]) -> str | None:
     lw = lower_tr(word)
@@ -256,6 +259,10 @@ LEXICON_SUFFIXES: tuple[str, ...] = (
     "larım",
     "lerin",
     "ların",
+    "sı",
+    "si",
+    "su",
+    "sü",
     "siniz",
     "sınız",
     "sunuz",

@@ -236,6 +236,27 @@ def test_yer_adi_kesme_ve_li():
     assert add_stress("İzmirli") == _STRESS_MARK + "İzmirli"
 
 
+def test_iyelik_si_vurgusu():
+    assert add_stress("annesi") == _STRESS_MARK + "annesi"
+    assert add_stress("ablasının") == _STRESS_MARK + "ablasının"
+    assert add_stress("lokantası") == "lo" + _STRESS_MARK + "kantası"
+    assert add_stress("radyosunda") == _STRESS_MARK + "radyosunda"
+    for w in ("arabası", "kapısı", "odası", "babası"):
+        assert _sondan(w) == 1, w
+
+
+def test_nominal_ek_fiil_govde_vurgusu():
+    assert add_stress("yoktu") == _STRESS_MARK + "yoktu"
+    assert add_stress("vardı") == _STRESS_MARK + "vardı"
+    assert add_stress("değildi") == "de" + _STRESS_MARK + "ğildi"
+    assert add_stress("kimdi") == _STRESS_MARK + "kimdi"
+    assert add_stress("annemdi") == _STRESS_MARK + "annemdi"
+    assert add_stress("zamandı") == "za" + _STRESS_MARK + "mandı"
+    assert add_stress("anneydi") == _STRESS_MARK + "anneydi"
+    assert add_stress("lokantaydı") == "lo" + _STRESS_MARK + "kantaydı"
+    assert add_stress("arabaydı") == "ara" + _STRESS_MARK + "baydı"
+
+
 def test_ek_fiil_ad_sifat_ve_fiil():
     assert add_stress("uzundu") == "u" + _STRESS_MARK + "zundu"
     assert add_stress("kadındı") == "ka" + _STRESS_MARK + "dındı"

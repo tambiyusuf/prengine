@@ -80,3 +80,15 @@ def test_yumusama_ve_ek_zinciri():
     assert hit is not None
     assert hit[0] == "anne"
     assert hit[1] == "min"
+
+    hit = find_root("annesi")
+    assert hit is not None
+    assert hit[0] == "anne"
+    assert hit[1] == "si"
+
+    hit = find_root("radyosunda")
+    assert hit is not None
+    assert hit[0] == "radyo"
+    assert hit[1] == "sunda"
+
+    assert find_root("kitapsı") is None

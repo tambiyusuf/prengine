@@ -6,7 +6,11 @@ import csv
 from dataclasses import dataclass
 from importlib.resources import files
 
-from prengine.text.suffixes import is_valid_suffix_chain
+from prengine.text.suffixes import (
+    LEXICON_SUFFIXES,
+    THIRD_POSSESSIVE_SUFFIXES,
+    is_valid_suffix_chain,
+)
 from prengine.text.tokens import lower_tr
 
 _VOWELS = frozenset("aeıioöuüâîû")
@@ -89,6 +93,25 @@ def apply_spelling(word: str) -> str:
     return word
 
 
+def _first_lexicon_suffix(rest: str) -> str | None:
+    lw = lower_tr(rest)
+    for suf in sorted(LEXICON_SUFFIXES, key=len, reverse=True):
+        if lw == suf:
+            return suf
+        if lw.startswith(suf) and len(lw) > len(suf):
+            return suf
+    return None
+
+
+def _rest_ok_for_root(prefix: str, rest: str) -> bool:
+    if not is_valid_suffix_chain(rest):
+        return False
+    first = _first_lexicon_suffix(rest)
+    if first not in THIRD_POSSESSIVE_SUFFIXES:
+        return True
+    return lower_tr(prefix)[-1] in _VOWELS
+
+
 def _root_prefixes(root: str) -> list[str]:
     lw = lower_tr(root)
     forms = {lw}
@@ -107,7 +130,7 @@ def find_root(word: str) -> tuple[str, str, LexEntry] | None:
             if not lw.startswith(prefix):
                 continue
             rest = lw[len(prefix) :]
-            if rest and not is_valid_suffix_chain(rest):
+            if rest and not _rest_ok_for_root(prefix, rest):
                 continue
             return root, rest, entry
     return None
