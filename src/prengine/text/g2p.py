@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from prengine.text.lexicon import find_root
 from prengine.text.syllables import syllabify
 from prengine.text.tokens import lower_tr
+
+_LENGTH = "\N{MODIFIER LETTER TRIANGULAR COLON}"
 
 VOWEL_PHONES: dict[str, str] = {
     "a": "a",
@@ -47,6 +50,8 @@ FOREIGN_LETTERS: dict[str, list[str]] = {
 }
 
 THIN_VOWELS = frozenset("eiöüî")
+_VOWEL_CHARS = frozenset(VOWEL_PHONES) | frozenset("aeıioöuüâîû")
+_VOWEL_PHONE_SET = frozenset("aeɯioœuy")
 
 LATIN_G = "\N{LATIN SMALL LETTER G}"
 
@@ -106,9 +111,31 @@ def _phones_for_syllable(syl: str) -> list[str]:
     return out
 
 
+def _apply_length_to_syllable(phones: list[str]) -> None:
+    for i in range(len(phones) - 1, -1, -1):
+        ph = phones[i]
+        if ph.endswith(_LENGTH):
+            return
+        if ph and ph[0] in _VOWEL_PHONE_SET:
+            phones[i] = ph + _LENGTH
+            return
+
+
 def syllable_phones(word: str) -> list[list[str]]:
     metin = lower_tr(word).replace("'", "")
-    return [_phones_for_syllable(syl) for syl in syllabify(metin)]
+    syls = syllabify(metin)
+    chunks = [_phones_for_syllable(syl) for syl in syls]
+    hit = find_root(word)
+    if hit is None:
+        return chunks
+    root, rest, entry = hit
+    n_root = len(syllabify(lower_tr(root)))
+    for idx in entry.long_syllables:
+        if 0 <= idx < len(chunks):
+            _apply_length_to_syllable(chunks[idx])
+    if entry.lengthen and rest and rest[0] in _VOWEL_CHARS and n_root > 0:
+        _apply_length_to_syllable(chunks[n_root - 1])
+    return chunks
 
 
 def word_to_phones(word: str) -> list[str]:

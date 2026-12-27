@@ -6,6 +6,7 @@ import csv
 from importlib.resources import files
 from typing import Callable
 
+from prengine.text.lexicon import find_root
 from prengine.text.stress_aorist import is_aorist_stem, vowel_count
 from prengine.text.suffixes import (
     COMPOSITE_COPULA_SUFFIXES,
@@ -75,6 +76,16 @@ def _rule_stress_words(syls: list[str], word: str) -> tuple[int, str] | None:
     if hit is None:
         return None
     return hit, "stress_words"
+
+
+def _rule_exception(syls: list[str], word: str) -> tuple[int, str] | None:
+    hit = find_root(word)
+    if hit is None:
+        return None
+    _root, _rest, entry = hit
+    if entry.stress is None:
+        return None
+    return entry.stress, "exception"
 
 
 def _rule_place(syls: list[str], word: str) -> tuple[int, str] | None:
@@ -270,6 +281,7 @@ def _rule_final(syls: list[str], word: str) -> tuple[int, str]:
 
 _RULES: tuple[Callable[[list[str], str], tuple[int, str] | None], ...] = (
     _rule_stress_words,
+    _rule_exception,
     _rule_place,
     _rule_negative,
     _rule_iyor,
