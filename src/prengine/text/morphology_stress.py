@@ -12,6 +12,20 @@ from prengine.text.syllables import syllabify
 from prengine.text.tokens import lower_tr
 
 _VOWELS = frozenset("aeıioöuüâîû")
+_Y_PERSON_FORMS = frozenset(
+    {"yim", "yım", "yum", "yüm", "yiz", "yız", "yuz", "yüz"}
+)
+_ROOTS: frozenset[str] | None = None
+
+
+def _load_roots() -> frozenset[str]:
+    global _ROOTS
+    if _ROOTS is not None:
+        return _ROOTS
+    path = files("prengine.text").joinpath("data/roots.txt")
+    with path.open(encoding="utf-8") as f:
+        _ROOTS = frozenset(line.strip() for line in f if line.strip())
+    return _ROOTS
 
 
 def _last_vowel(text: str) -> str | None:
@@ -184,6 +198,8 @@ def _before_applies(seg: MorphSegment, analysis: Analysis) -> bool:
         )
     if seg.name.startswith("kisi_zamir"):
         idx = analysis.segments.index(seg)
+        if analysis.is_nominal and idx == 0:
+            return True
         if idx == 0:
             return False
         prev = analysis.segments[idx - 1]
@@ -193,6 +209,8 @@ def _before_applies(seg: MorphSegment, analysis: Analysis) -> bool:
             "gelecek_zaman",
             "genis_zaman",
         )
+    if seg.name == "gorulen_gecmis" and analysis.is_nominal:
+        return analysis.segments.index(seg) == 0
     if seg.name in _AD_CASE_NAMES or seg.name == "cogul_eki":
         return analysis.is_nominal
     if seg.name in _YAPIM_STRESS_NAMES:
@@ -211,7 +229,54 @@ def stress_candidates(word: str, analysis: Analysis) -> list[int]:
     if analysis.root_stress is not None:
         cands.append(analysis.root_stress)
     segs = analysis.segments
+    roots = _load_roots()
     for i, seg in enumerate(segs):
+        if seg.name.startswith("kisi_zamir"):
+            stem = lw[: seg.start]
+            root_lw = lower_tr(analysis.root)
+            vowel_person = (
+                seg.form in _Y_PERSON_FORMS
+                and stem
+                and stem[-1] in _VOWELS
+                and (
+                    lower_tr(stem) in roots
+                    or (
+                        len(stem) > len(analysis.root)
+                        and root_lw in roots
+                        and lower_tr(stem).startswith(root_lw)
+                    )
+                )
+            )
+            if vowel_person or _before_applies(seg, analysis):
+                hit = _stem_last_vowel_syllable(syls, lw, seg.start)
+                if hit is not None:
+                    cands.append(hit)
+            if vowel_person:
+                continue
+        if (
+            seg.name == "gorulen_gecmis"
+            and i > 0
+            and segs[i - 1].name == "gelecek_zaman"
+        ):
+            prev = segs[i - 1]
+            chunk_syls = syllabify(lw[prev.start : prev.end])
+            if chunk_syls:
+                pos = prev.start
+                for j, cs in enumerate(chunk_syls):
+                    if j == len(chunk_syls) - 1:
+                        hit = _syl_index_at(syls, pos, lw)
+                        if hit is not None:
+                            cands.append(hit)
+                        break
+                    pos += len(cs)
+        if (
+            seg.name == "gorulen_gecmis"
+            and i > 0
+            and segs[i - 1].name.startswith("sifat_fiil_maz")
+        ):
+            hit = _syl_index_at(syls, segs[i - 1].start, lw)
+            if hit is not None:
+                cands.append(hit)
         if seg.name == "olumsuzluk_eki":
             if (
                 seg.form in ("ma", "me")
@@ -251,6 +316,9 @@ def stress_candidates(word: str, analysis: Analysis) -> list[int]:
                     cands.append(hit)
             continue
         if seg.name.startswith("iyelik") and seg.stress == "copula" and analysis.is_nominal:
+            if lower_tr(analysis.root) in _nominal_stems():
+                cands.append(len(syls) - 1)
+                continue
             stem = lw[: seg.start]
             stem_syls = syllabify(stem)
             if len(stem_syls) >= 3:
@@ -321,6 +389,7 @@ def stress_candidates(word: str, analysis: Analysis) -> list[int]:
                     "genis_zaman",
                     "duyulan_gecmis",
                     "gorulen_gecmis",
+                    "sifat_fiil_maz",
                 ):
                     hit = _syl_index_at(syls, prev.start, lw)
                     if hit is not None:

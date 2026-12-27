@@ -49,7 +49,23 @@ _K_AFTER_NAMES = frozenset(
 _SUFFIX_FORMS: list[tuple[str, str, str, str]] | None = None
 _ROOTS: frozenset[str] | None = None
 _NOMINAL_STEMS: frozenset[str] | None = None
+_NOT_AORIST: frozenset[str] | None = None
 _NOMINAL_SHAPE = ("lık", "lik", "luk", "lük", "sız", "siz", "suz", "süz")
+_AORIST_FORMS = ("ır", "ir", "ur", "ür", "ar", "er")
+_VERB_AFTER_AORIST_NAMES = frozenset(
+    {
+        "gorulen_gecmis",
+        "duyulan_gecmis",
+        "kop_gecmis",
+        "kisi_zamir_1_tekil",
+        "kisi_zamir_2_tekil",
+        "kisi_zamir_1_cogul",
+        "kisi_zamir_2_cogul",
+        "sart",
+        "kop_sart",
+    }
+)
+_OLUMSUZ_YOR = ("mı", "mi", "mu", "mü")
 
 
 @dataclass(frozen=True)
@@ -100,6 +116,59 @@ def _load_roots() -> frozenset[str]:
     with path.open(encoding="utf-8") as f:
         _ROOTS = frozenset(line.strip() for line in f if line.strip())
     return _ROOTS
+
+
+def _load_not_aorist() -> frozenset[str]:
+    global _NOT_AORIST
+    if _NOT_AORIST is not None:
+        return _NOT_AORIST
+    path = files("prengine.text").joinpath("data/not_aorist_r_stems.tsv")
+    with path.open(encoding="utf-8", newline="") as f:
+        _NOT_AORIST = frozenset(
+            row["stem"].strip() for row in csv.DictReader(f, delimiter="\t")
+        )
+    return _NOT_AORIST
+
+
+def _undo_soft_d(base: str, roots: frozenset[str]) -> str:
+    if base.endswith("d") and len(base) > 1:
+        alt = base[:-1] + "t"
+        if alt in roots:
+            return alt
+    return base
+
+
+def _aorist_split(surface: str) -> tuple[str, str] | None:
+    lw = lower_tr(surface)
+    if lw in _load_not_aorist():
+        return None
+    roots = _load_roots()
+    for sfx in _AORIST_FORMS:
+        if not lw.endswith(sfx) or len(lw) <= len(sfx):
+            continue
+        base = _undo_soft_d(lw[: -len(sfx)], roots)
+        if base in roots:
+            return base, sfx
+    return None
+
+
+def _aorist_blocks_whole_root(
+    surface: str, segments: tuple[MorphSegment, ...]
+) -> bool:
+    if not segments:
+        return False
+    if not any(
+        s.name in _VERB_AFTER_AORIST_NAMES
+        or (
+            s.name.startswith("iyelik")
+            and s.form in ("im", "ım", "um", "üm", "uz", "üz", "ız", "iz")
+        )
+        for s in segments
+    ):
+        return False
+    if lower_tr(surface) in _load_nominal_stems():
+        return False
+    return _aorist_split(surface) is not None
 
 
 def _load_nominal_stems() -> frozenset[str]:
@@ -224,9 +293,13 @@ def _stem_candidates(surface: str) -> list[str]:
     return out
 
 
-def _lookup_root(surface: str) -> tuple[str, int | None] | None:
+def _lookup_root(
+    surface: str, segments: tuple[MorphSegment, ...] = ()
+) -> tuple[str, int | None] | None:
     roots = _load_roots()
     lw = lower_tr(surface)
+    if lw in roots and _aorist_blocks_whole_root(lw, segments):
+        return None
     for narrow, wide in (("eceğ", "ecek"), ("acağ", "acak")):
         if lw.endswith(narrow):
             stem = lw[: -len(narrow)]
@@ -287,6 +360,19 @@ def _is_nominal_root(root: str, segments: tuple[MorphSegment, ...]) -> bool:
         and segments[0].form in ("ma", "me")
     ):
         return True
+    if any(s.name.startswith("sifat_fiil_maz") for s in segments) and any(
+        s.name
+        in (
+            "gorulen_gecmis",
+            "duyulan_gecmis",
+            "kisi_zamir_1_tekil",
+            "kisi_zamir_2_tekil",
+            "kisi_zamir_1_cogul",
+            "kisi_zamir_2_cogul",
+        )
+        for s in segments
+    ):
+        return False
     if any(s.name in _VERBAL_SEGMENT_NAMES for s in segments):
         if not any(
             s.name in ("gorulen_gecmis", "duyulan_gecmis", "kop_gecmis")
@@ -335,15 +421,15 @@ def _k_valid(prev_name: str | None) -> bool:
 def _accept_analysis(stem_surface: str, segs: list[MorphSegment]) -> Analysis | None:
     if not stem_surface:
         return None
-    hit = _lookup_root(stem_surface)
+    ordered_tuple = tuple(segs)
+    hit = _lookup_root(stem_surface, ordered_tuple)
     if hit is None:
         return None
     root, root_stress = hit
-    ordered = tuple(segs)
-    nominal = _is_nominal_root(root, ordered)
+    nominal = _is_nominal_root(root, ordered_tuple)
     return Analysis(
         root=root,
-        segments=ordered,
+        segments=ordered_tuple,
         stem_surface=stem_surface,
         is_nominal=nominal,
         root_stress=root_stress,
@@ -366,7 +452,8 @@ def _rec(
             if hit:
                 return [hit]
     if not remaining:
-        hit = _accept_analysis(lw[:offset], segs)
+        stem_stop = segs[0].start if segs else offset
+        hit = _accept_analysis(lw[:stem_stop], segs)
         if hit:
             results.append(hit)
         return results
@@ -383,6 +470,41 @@ def _rec(
             return (form, form[:-1] + "ğ")
         return (form,)
 
+    if "yor" in remaining:
+        yor_idx = remaining.rfind("yor")
+        if yor_idx >= 2:
+            stem_before = remaining[:yor_idx]
+            for neg in _OLUMSUZ_YOR:
+                if not stem_before.endswith(neg):
+                    continue
+                base = stem_before[: -len(neg)]
+                if not base:
+                    continue
+                tail = remaining[yor_idx + 3 :]
+                abs_yor = offset + yor_idx
+                neg_seg = MorphSegment(
+                    form=neg,
+                    name="olumsuzluk_eki",
+                    kind="fiil_cekim_ekleri",
+                    stress="before",
+                    start=abs_yor - len(neg),
+                    end=abs_yor,
+                )
+                yor_seg = MorphSegment(
+                    form="yor",
+                    name="simdiki_zaman",
+                    kind="fiil_cekim_ekleri",
+                    stress="before",
+                    start=abs_yor,
+                    end=abs_yor + 3,
+                )
+                tail_offset = offset + len(remaining) - len(tail)
+                miyor_hits = _rec(
+                    lw, tail, tail_offset, segs + [neg_seg, yor_seg]
+                )
+                if miyor_hits:
+                    return miyor_hits
+
     for form, name, kind, stress in _load_suffixes():
         matched: str | None = None
         for surf in _surface_forms(form, name):
@@ -391,6 +513,46 @@ def _rec(
                 break
         if matched is None:
             continue
+        if name == "simdiki" and matched in ("ıyor", "iyor", "uyor", "üyor"):
+            stem_try = remaining[: -len(matched)]
+            if any(stem_try.endswith(neg) for neg in _OLUMSUZ_YOR):
+                continue
+        if form == "si" and name == "iyelik_3_tekil" and remaining.endswith("sin"):
+            continue
+        if form == "n" and name == "iyelik_2_tekil" and len(remaining) > 1:
+            stem_try = remaining[:-1]
+            if stem_try.endswith("si") and _harmony_ok(stem_try[:-2], "sin", "kisi_zamir_2_tekil"):
+                continue
+        eff_name, eff_kind, eff_stress = name, kind, stress
+        if name.startswith("iyelik") and segs:
+            prev = segs[-1]
+            if prev.kind == "fiil_cekim_ekleri" and prev.name in (
+                "genis_zaman",
+                "simdiki_zaman",
+                "simdiki",
+                "gorulen_gecmis",
+                "gelecek_zaman",
+                "sifat_fiil_maz",
+            ):
+                _map = {
+                    "iyelik_1_tekil": "kisi_zamir_1_tekil",
+                    "iyelik_1_cogul": "kisi_zamir_1_cogul",
+                    "iyelik_2_tekil": "kisi_zamir_2_tekil",
+                    "iyelik_2_cogul": "kisi_zamir_2_cogul",
+                }
+                if name in _map:
+                    eff_name = _map[name]
+                    eff_kind = "fiil_cekim_ekleri"
+                    eff_stress = "before"
+        if (
+            form == "um"
+            and name == "iyelik_1_tekil"
+            and segs
+            and any(s.kind == "fiil_cekim_ekleri" for s in segs)
+        ):
+            eff_name = "kisi_zamir_1_tekil"
+            eff_kind = "fiil_cekim_ekleri"
+            eff_stress = "before"
         stem_part = remaining[: -len(matched)]
         stem = lw[: offset + len(stem_part)]
         if not stem and form:
@@ -415,6 +577,15 @@ def _rec(
             continue
         if name == "genis_zaman" and matched == "r":
             continue
+        if name == "bag_fiil_ken" and matched == "ken":
+            whole_stem = lower_tr(stem + matched)
+            if whole_stem in _load_roots():
+                continue
+        if name == "yonelme_hali" and matched in ("ya", "ye"):
+            if remaining.endswith(("yım", "yim", "yum", "yüm")):
+                continue
+            if segs and segs[0].name.startswith("kisi_zamir"):
+                continue
         if (
             name == "bildirme_eki"
             and matched in ("tır", "dır", "tir", "dir")
@@ -425,22 +596,37 @@ def _rec(
             continue
         if segs:
             prev = segs[-1]
-            if not _type_order_ok(prev.name, prev.kind, name, kind):
+            order_ok = _type_order_ok(prev.name, prev.kind, eff_name, eff_kind)
+            if (
+                not order_ok
+                and eff_kind == "fiilimsi_ekleri"
+                and prev.kind == "fiil_cekim_ekleri"
+            ):
+                order_ok = _type_order_ok(eff_name, eff_kind, prev.name, prev.kind)
+            if not order_ok:
                 continue
-            if name == "kisi_iyelik_1_cogul" and form == "k":
+            if eff_name == "kisi_iyelik_1_cogul" and form == "k":
                 if not _k_valid(prev.name):
                     continue
         start = offset + len(stem_part)
         end = start + len(matched)
         seg = MorphSegment(
             form=matched,
-            name=name,
-            kind=kind,
-            stress=stress,
+            name=eff_name,
+            kind=eff_kind,
+            stress=eff_stress,
             start=start,
             end=end,
         )
-        results.extend(_rec(lw, stem_part, offset, [seg] + segs))
+        if (
+            not stem_part
+            and segs
+            and offset + len(matched) == len(lw)
+        ):
+            new_segs = segs + [seg]
+        else:
+            new_segs = [seg] + segs
+        results.extend(_rec(lw, stem_part, offset, new_segs))
 
     if results:
         return results
@@ -465,69 +651,29 @@ def analyze(word: str) -> Analysis | None:
     if not lw:
         return None
     candidates = _rec(lw, lw, 0, [])
-    def _gelir_split(lw: str) -> Analysis | None:
-        if not lw.startswith("gelir"):
-            return None
-        tail = lw[5:]
-        if tail in ("di", "sin", "iz", "siniz"):
-            forms = {
-                "di": ("di", 7),
-                "sin": ("sin", 8),
-                "iz": ("iz", 7),
-                "siniz": ("siniz", 10),
-            }
-            form, end = forms[tail]
-            start = end - len(form)
-            ir_start = 3
-            return _accept_analysis(
-                "gel",
-                (
-                    MorphSegment(
-                        form="ir",
-                        name="genis_zaman",
-                        kind="fiil_cekim_ekleri",
-                        stress="",
-                        start=ir_start,
-                        end=ir_start + 2,
-                    ),
-                    MorphSegment(
-                        form=form,
-                        name="gorulen_gecmis"
-                        if form in ("di",)
-                        else "kisi_zamir_2_tekil"
-                        if form == "sin"
-                        else "kisi_zamir_1_cogul"
-                        if form == "iz"
-                        else "kisi_zamir_2_cogul",
-                        kind="fiil_cekim_ekleri",
-                        stress="copula" if form == "di" else "before",
-                        start=start,
-                        end=end,
-                    ),
-                ),
-            )
-        return None
-
-    if candidates and lw.startswith("gelir"):
-        alt = _gelir_split(lw)
-        if alt is not None and any(
-            a.root == "gelir" and len(a.segments) == 1 for a in candidates
-        ):
-            candidates.append(alt)
     if not candidates:
         return None
-    _genis = frozenset({"ar", "er", "ir", "ır", "ur", "ür"})
 
     def _score(a: Analysis) -> tuple:
-        names = [s.name for s in a.segments]
-        habitual = int(
+        has_genis = int(any(s.name == "genis_zaman" for s in a.segments))
+        miyor_ok = int(
             any(
-                s.name == "genis_zaman" and s.form in _genis for s in a.segments
+                s.name == "olumsuzluk_eki" and s.form in _OLUMSUZ_YOR
+                for s in a.segments
             )
-            and any(s.name == "gorulen_gecmis" for s in a.segments)
+            and any(
+                s.name in ("simdiki_zaman", "simdiki") and "yor" in s.form
+                for s in a.segments
+            )
+        )
+        bogus_m = int(
+            any(s.form == "m" and s.name.startswith("iyelik") for s in a.segments)
+            and any(s.name == "simdiki" for s in a.segments)
         )
         return (
-            habitual,
+            has_genis,
+            miyor_ok,
+            -bogus_m,
             lower_tr(a.stem_surface) == lower_tr(a.root),
             len(a.stem_surface),
             -len(a.segments),

@@ -15,7 +15,7 @@ _ANALYZE = {
     "kitabı": ("kitap", ["ı"]),
     "söylüyor": ("söyle", ["yor"]),
     "bekliyorlardı": ("bekle", ["yor", "lar", "dı"]),
-    "yapmıyordu": ("yap", ["m", "ıyor", "du"]),
+    "yapmıyordu": ("yap", ["mı", "yor", "du"]),
     "gelecekti": ("gel", ["ecek", "ti"]),
     "arabayla": ("araba", ["yla"]),
     "güzeldi": ("güzel", ["di"]),

@@ -278,6 +278,7 @@ armağan
 armut
 arnavutluk
 arora
+art
 arter
 arteriyol
 arteriyoskleroz
@@ -326,6 +327,7 @@ ateş
 atherom
 atina
 atiye
+atla
 atlantik
 atlas
 atletizm
@@ -383,6 +385,7 @@ ayşan
 ayşe
 ayşen
 az
+azal
 azer
 azerbaycan
 azeri
@@ -493,6 +496,7 @@ bazen
 bazı
 bağ
 bağdat
+bağla
 bağlama
 bağlan
 bağır
@@ -548,6 +552,7 @@ berlin
 berna
 berrak
 berrin
+besle
 beste
 bestegül
 beton
@@ -629,10 +634,12 @@ boy
 boya
 boyun
 boyut
+boz
 boza
 bozuk
 boğ
 boş
+boşalt
 bradikardi
 bradikinezi
 bradipne
@@ -661,6 +668,7 @@ bul
 bulgur
 bulun
 bulut
+buluş
 bundesliga
 bura
 burada
@@ -682,12 +690,15 @@ böl
 bölge
 böyle
 böğürtlen
+bük
 büklüm
 bükreş
 bülbül
 bülten
+büyü
 büyük
 büyükbaş
+büyüt
 büşra
 bırak
 bıyık
@@ -740,6 +751,7 @@ cesaret
 ceset
 cesur
 cevap
+cevapla
 ceviz
 ceyda
 ceyhan
@@ -819,6 +831,7 @@ demek
 demet
 demir
 demiyelinasyon
+dene
 deniz
 denizaltı
 denizli
@@ -858,6 +871,7 @@ değer
 değil
 değirmen
 değiş
+değiştir
 diatermi
 dicle
 didem
@@ -873,9 +887,12 @@ dilay
 dilber
 dilbeste
 dildar
+dile
 dilek
 dilmen
 dilşah
+dinle
+dinlen
 dipleji
 diplopi
 direk
@@ -913,12 +930,14 @@ doha
 doksan
 doktor
 doktora
+dokun
 dokuz
 dol
 dolap
 dolar
 dolaş
 dolaşım
+doldur
 dolma
 dolu
 dolunay
@@ -979,6 +998,7 @@ dün
 dünya
 dürtü
 düzce
+düzelt
 düzen
 düzgün
 düzlük
@@ -989,6 +1009,7 @@ düşkün
 düşman
 düşsel
 düşük
+düşün
 düşünce
 düşür
 dış
@@ -1017,7 +1038,6 @@ eczane
 eda
 edantulus
 edat
-ede
 edeb
 edebi
 edebiyat
@@ -1149,6 +1169,7 @@ erdem
 eren
 ergen
 ergül
+eri
 erik
 eritem
 eritematoz
@@ -1166,6 +1187,7 @@ erupsiyon
 erzincan
 erzurum
 erüktasyon
+es
 esen
 esengül
 esengün
@@ -1194,6 +1216,7 @@ eva
 evcil
 evin
 evla
+evlen
 evli
 evril
 evrim
@@ -1324,6 +1347,7 @@ fırat
 fırsat
 fırın
 fıstık
+fısılda
 gabon
 gaga
 galaksi
@@ -1377,9 +1401,11 @@ geril
 gerilim
 getir
 gevher
+gevşe
 gey
 gez
 gezegen
+geç
 geçen
 geçir
 geçmiş
@@ -1388,11 +1414,13 @@ gider
 gine
 gingivit
 ginseng
+gir
 giresun
 git
 gitar
 giy
 giyim
+giyin
 giz
 gizem
 gizli
@@ -1445,6 +1473,7 @@ görümce
 görün
 görüntü
 göstepe
+göster
 gösteri
 götür
 göz
@@ -1559,6 +1588,7 @@ hani
 hanife
 hançer
 hanım
+hapşır
 haram
 hare
 hareket
@@ -1572,6 +1602,7 @@ haset
 hasibe
 hasret
 hasta
+hastalan
 hastane
 hat
 hatay
@@ -1580,6 +1611,7 @@ hatta
 hattat
 hatun
 hatır
+hatırla
 hav
 hava
 havaalanı
@@ -1705,6 +1737,7 @@ hiporomi
 hipotiroidizm
 hipotrofi
 his
+hisset
 histerektomi
 histerosalpingektomi
 histerosalpingogram
@@ -1853,6 +1886,7 @@ istek
 istikbal
 isveç
 isviçre
+it
 itibar
 itiraf
 itiraz
@@ -1860,6 +1894,7 @@ ittifak
 ittihat
 ivme
 iyi
+iyileş
 iz
 izlanda
 izle
@@ -1936,6 +1971,7 @@ kalfa
 kalikeal
 kalite
 kaliyektaz
+kalk
 kalkaneal
 kalp
 kalın
@@ -1952,6 +1988,8 @@ kanat
 kanka
 kanun
 kap
+kapa
+kapat
 kapitis
 kaplan
 kaporta
@@ -1996,6 +2034,7 @@ kartonpiyer
 kartvizite
 karyola
 karı
+karıştır
 karışık
 karşı
 karşıyaka
@@ -2012,14 +2051,19 @@ kateterizasyon
 katip
 katmandu
 katrilyon
+katıl
 kavak
 kavite
 kavun
 kavurma
+kavuş
+kay
 kaya
 kayak
+kaybet
 kaykay
 kaymak
+kayna
 kaynak
 kaynana
 kayra
@@ -2083,6 +2127,7 @@ kifoz
 kil
 kilis
 kilit
+kilitle
 kilo
 kilometre
 kiloplasti
@@ -2109,6 +2154,7 @@ kocaeli
 kocaelispor
 kod
 kok
+kokla
 koklear
 koksigeal
 koku
@@ -2171,6 +2217,7 @@ koroner
 korporis
 kortikal
 kortikospinal
+koru
 kosova
 kostal
 kostofrenik
@@ -2182,6 +2229,7 @@ koyu
 kozan
 kozmetik
 kozmik
+koş
 kral
 kraliçe
 krampon
@@ -2202,12 +2250,15 @@ kudüs
 kulak
 kulaklık
 kuldoskopi
+kullan
 kullanmak
 kullanıcı
 kullanım
 kum
 kupa
 kur
+kurtar
+kurtul
 kuru
 kurul
 kuruş
@@ -2250,6 +2301,7 @@ kütahya
 kütle
 küçük
 küçükbaş
+küçül
 kıbrıs
 kıl
 kılıç
@@ -2735,7 +2787,9 @@ okaliptus
 oksipital
 oksitosin
 oktay
+oku
 okul
+ol
 olacak
 olarak
 olcay
@@ -2812,6 +2866,7 @@ ovaryen
 ovoid
 oy
 oya
+oyna
 oysa
 oysaki
 oyuncak
@@ -2933,6 +2988,7 @@ piyotoraks
 piyüri
 pizza
 piç
+pişir
 plaj
 plaka
 plaket
@@ -3113,6 +3169,7 @@ saint
 sakal
 sakarya
 sakin
+sakla
 sakral
 sakrokoksigeal
 sakın
@@ -3122,6 +3179,7 @@ salatalık
 saldır
 salivari
 salkım
+salla
 salon
 salpingooforektomi
 salpingopeksi
@@ -3152,18 +3210,21 @@ sar
 saraybosna
 sarma
 sarp
+sars
 sarı
 sarıl
 sarımsak
 sarıp
 sarıçam
 sarışın
+sat
 satürn
 satış
 sav
 savaş
 savcı
 savunma
+say
 sayı
 sayım
 saz
@@ -3238,6 +3299,7 @@ sevinç
 sevk
 seyahat
 seyhan
+seyret
 seyşeller
 seç
 seçim
@@ -3311,6 +3373,7 @@ sor
 soru
 sosyalist
 soy
+soyun
 soyut
 soğan
 soğuk
@@ -3358,6 +3421,7 @@ subuk
 sudan
 sude
 sudoriferoz
+sula
 sulh
 sultan
 sun
@@ -3367,6 +3431,8 @@ suudi
 suv
 suzuki
 suç
+sön
+söndür
 söyle
 söz
 sözlü
@@ -3377,6 +3443,7 @@ sün
 sünnet
 süper
 süperlig
+süpür
 sür
 sürat
 süre
@@ -3413,6 +3480,7 @@ tahran
 tahribat
 tahrip
 tahvil
+tak
 takip
 taklit
 taksi
@@ -3549,6 +3617,7 @@ tonsillit
 tonsilotom
 top
 topar
+topla
 toplan
 toplu
 toprak
@@ -3625,6 +3694,7 @@ türkmenistan
 türkçe
 tüy
 tüzel
+tırman
 tırnak
 ufak
 ufuk
@@ -3654,6 +3724,7 @@ uterovesikal
 utku
 utv
 uveit
+uyan
 uydu
 uyu
 uz
@@ -3735,11 +3806,13 @@ vız
 yaban
 yabancı
 yak
+yakala
 yakup
 yakut
 yakın
 yakınsamak
 yal
+yala
 yalan
 yalnız
 yalova
@@ -3758,6 +3831,7 @@ yap
 yapay
 yaprak
 yapı
+yapış
 yar
 yara
 yarat
@@ -3781,6 +3855,7 @@ yavuz
 yavşak
 yay
 yayın
+yaz
 yazmak
 yazı
 yazıl
@@ -3789,6 +3864,7 @@ yağ
 yağmur
 yağış
 yaş
+yaşa
 yaşam
 yaşlı
 ye
@@ -3807,6 +3883,7 @@ yer
 yet
 yeter
 yetim
+yetiş
 yetki
 yetmiş
 yeşil
@@ -3830,6 +3907,7 @@ yumurtalık
 yunanistan
 yurt
 yusuf
+yut
 yön
 yönel
 yönelim
@@ -3844,11 +3922,13 @@ yüreğir
 yürü
 yüz
 yık
+yıka
 yıkık
 yıl
 yılan
 yıldız
 yılmaz
+yırt
 zaafiyet
 zabıt
 zafer
@@ -3907,6 +3987,7 @@ zıvana
 çap
 çar
 çare
+çarp
 çarpıl
 çatı
 çay
@@ -3916,6 +3997,7 @@ zıvana
 çağatay
 çağla
 çağrı
+çağır
 çehre
 çek
 çekil
@@ -3944,6 +4026,7 @@ zıvana
 çizik
 çiçek
 çiğdem
+çiğne
 çocuk
 çok
 çorba
@@ -3952,6 +4035,7 @@ zıvana
 çukurova
 çök
 çöl
+çöz
 çünkü
 çık
 çıkar
@@ -3961,6 +4045,8 @@ zıvana
 çırak
 çırp
 çırpı
+öde
+öksür
 öl
 ölmek
 ölçek
@@ -3977,6 +4063,7 @@ zıvana
 ör
 ördek
 örgü
+ört
 östrojen
 öt
 öte
@@ -4060,6 +4147,7 @@ zıvana
 ıspanak
 ısparta
 ıstırap
+ısır
 ıtır
 ığdır
 ışkın
@@ -4088,6 +4176,7 @@ zıvana
 şark
 şarkı
 şart
+şaş
 şaşkın
 şebnem
 şeftali

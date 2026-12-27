@@ -125,7 +125,7 @@ def test_tuzak_ek_kurallari():
     assert _sondan("duydu") == 1
     assert _sondan("damadı") == 1
     assert _sondan("bulurum") == 2
-    assert _sondan("kararım") == 2
+    assert _sondan("kararım") == 1
     assert _sondan("erken") == 1
 
 
