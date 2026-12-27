@@ -73,9 +73,11 @@ def test_unicode_fonem_kodlari():
 
 
 def test_to_ipa_bosluk_ve_noktalama():
-    assert to_ipa("Kitap.") == "citap."
-    assert to_ipa("Saat 14:30.") == "saat 14:30."
+    assert to_ipa("Kitap.", stress=False) == "citap."
+    assert to_ipa("Saat 14:30.", stress=False) == "saat 14:30."
 
 
-def test_to_ipa_stress_henuz_etkisiz():
-    assert to_ipa("masa", stress=False) == to_ipa("masa", stress=True) == "masa"
+def test_to_ipa_stress_isareti():
+    stress = "\u02c8"
+    assert stress in to_ipa("masa", stress=True)
+    assert to_ipa("masa", stress=False) == "masa"

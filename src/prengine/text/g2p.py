@@ -106,11 +106,15 @@ def _phones_for_syllable(syl: str) -> list[str]:
     return out
 
 
-def word_to_phones(word: str) -> list[str]:
+def syllable_phones(word: str) -> list[list[str]]:
     metin = lower_tr(word).replace("'", "")
+    return [_phones_for_syllable(syl) for syl in syllabify(metin)]
+
+
+def word_to_phones(word: str) -> list[str]:
     phones: list[str] = []
-    for syl in syllabify(metin):
-        phones.extend(_phones_for_syllable(syl))
+    for chunk in syllable_phones(word):
+        phones.extend(chunk)
     return phones
 
 

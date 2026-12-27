@@ -5,6 +5,12 @@ from __future__ import annotations
 _VOWELS = frozenset("aeıioöuüâîûAEIİOÖUÜÂÎÛ")
 
 
+def syllable_open(syllable: str) -> bool:
+    if not syllable:
+        return False
+    return syllable[-1] in _VOWELS
+
+
 def _is_vowel(ch: str) -> bool:
     return ch in _VOWELS
 
