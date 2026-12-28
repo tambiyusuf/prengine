@@ -123,6 +123,10 @@ def spell_digit_body(body: str) -> str:
     """Sayı gövdesini okunuş yazar; tanınmaz biçimde rakamları tek tek okur."""
     if not body:
         return "sıfır"
+    body = body.lstrip("₺$€%").rstrip("₺$€")
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d+", body):
+        left, right = body.rsplit(",", 1)
+        return _decimal_read(left.replace(".", ""), right)
     if _thousands_dot_pattern(body):
         return int_to_words(_parse_thousands_dots(body))
     if "," in body:
@@ -187,10 +191,13 @@ def ordinal_to_words(n: int) -> str:
 
 
 def _split_number_token(text: str) -> tuple[str, str]:
-    m = re.match(r"^([₺$€%]?[\d.,/:-]*\d[\d.,/:-]*)(.*)$", text)
+    m = re.match(
+        r"^([₺$€%]?[\d.,/:-]*\d[\d.,/:-]*)([₺$€]?)(.*)$",
+        text,
+    )
     if not m:
         return text, ""
-    return m.group(1), m.group(2)
+    return m.group(1) + m.group(2), m.group(3)
 
 
 def _spell_core(body: str) -> str:
@@ -277,6 +284,19 @@ def _leading_minus(tokens: list[Token], index: int, prepared: str) -> bool:
         return True
     prev = tokens[index - 1]
     return all(prepared[i].isspace() for i in range(prev.end, tokens[index].start))
+
+
+def minus_at_dash(tokens: list[Token], dash_i: int, prepared: str) -> bool:
+    if dash_i + 1 >= len(tokens) or tokens[dash_i].kind != "punct":
+        return False
+    if tokens[dash_i].text != "-":
+        return False
+    num = tokens[dash_i + 1]
+    if num.kind != "number" or num.start != tokens[dash_i].end:
+        return False
+    if tokens[dash_i].start == 0:
+        return True
+    return prepared[tokens[dash_i].start - 1].isspace()
 
 
 def _attach_suffix(spelled: str, suffix: str) -> str:
@@ -493,7 +513,7 @@ def normalize_numbers_in_text(text: str) -> str:
             and tok.text == "-"
             and i + 1 < len(tokens)
             and tokens[i + 1].kind == "number"
-            and _leading_minus(tokens, i, prepared)
+            and minus_at_dash(tokens, i, prepared)
         ):
             num = tokens[i + 1]
             body, tail = _split_number_token(num.text)

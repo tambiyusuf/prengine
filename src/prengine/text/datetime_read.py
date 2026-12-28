@@ -7,10 +7,17 @@ import csv
 import re
 from importlib.resources import files
 
-from prengine.text.numbers import _attach_suffix, int_to_words
+from prengine.text.numbers import (
+    _attach_suffix,
+    _split_number_token,
+    int_to_words,
+)
+from prengine.text.tokens import Token
 
 _DATE_BODY = re.compile(r"^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$")
 _TIME_BODY = re.compile(r"^(\d{1,2}):(\d{2})$")
+_TIME_DOT = re.compile(r"^(\d{1,2})\.(\d{2})$")
+_RANGE_DASH = frozenset({"-", "\u2013", "\u2014"})
 
 _MONTHS: dict[int, str] | None = None
 
@@ -51,6 +58,62 @@ def _spell_time_parts(body: str) -> str:
     return f"{int_to_words(int(left))} {int_to_words(int(right))}"
 
 
+def _valid_clock_time(hour: int, minute: int) -> bool:
+    return 0 <= hour <= 23 and 0 <= minute <= 59
+
+
+def _spoken_clock(hour: int, minute: int, minute_text: str) -> str:
+    if minute == 0:
+        return int_to_words(hour)
+    if len(minute_text) == 2 and minute_text[0] == "0":
+        min_spoken = " ".join(int_to_words(int(ch)) for ch in minute_text)
+        return f"{int_to_words(hour)} {min_spoken}"
+    return f"{int_to_words(hour)} {int_to_words(minute)}"
+
+
+def _clock_body_spoken(body: str) -> str | None:
+    m = _TIME_BODY.fullmatch(body)
+    if m:
+        hour, minute = int(m.group(1)), int(m.group(2))
+        if _valid_clock_time(hour, minute):
+            return _spoken_clock(hour, minute, body.split(":", 1)[1])
+        return _spell_time_parts(body)
+    m = _TIME_DOT.fullmatch(body)
+    if m:
+        hour, minute = int(m.group(1)), int(m.group(2))
+        if _valid_clock_time(hour, minute):
+            return _spoken_clock(hour, minute, m.group(2))
+        return None
+    return None
+
+
+def try_read_time_range(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    left_body, left_tail = _split_number_token(tok.text)
+    if not _TIME_BODY.fullmatch(left_body):
+        return None
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt is None or nxt.kind != "punct" or nxt.text not in _RANGE_DASH:
+        return None
+    if nxt2 is None or nxt2.kind != "number":
+        return None
+    right_body, _ = _split_number_token(nxt2.text)
+    if not _TIME_BODY.fullmatch(right_body):
+        return None
+    left = _clock_body_spoken(left_body)
+    right = _clock_body_spoken(right_body)
+    if left is None or right is None:
+        return None
+    spoken = _attach_suffix(f"{left} {right}", left_tail)
+    return spoken, {index, index + 1, index + 2}
+
+
 def try_read_date_time(body: str, tail: str) -> str | None:
     m = _DATE_BODY.fullmatch(body)
     if m:
@@ -63,17 +126,8 @@ def try_read_date_time(body: str, tail: str) -> str | None:
 
     m = _TIME_BODY.fullmatch(body)
     if m:
-        hour, minute = int(m.group(1)), int(m.group(2))
-        min_text = body.split(":", 1)[1]
-        if 0 <= hour <= 23 and 0 <= minute <= 59:
-            if minute == 0:
-                spoken = int_to_words(hour)
-            elif len(min_text) == 2 and min_text[0] == "0":
-                min_spoken = " ".join(int_to_words(int(ch)) for ch in min_text)
-                spoken = f"{int_to_words(hour)} {min_spoken}"
-            else:
-                spoken = f"{int_to_words(hour)} {int_to_words(minute)}"
+        spoken = _clock_body_spoken(body)
+        if spoken is not None:
             return _attach_suffix(spoken, tail)
-        return _attach_suffix(_spell_time_parts(body), tail)
 
     return None

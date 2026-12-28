@@ -44,10 +44,13 @@ def _harmonize_lik(stem: str) -> str:
 
 
 def _split_number_token(text: str) -> tuple[str, str]:
-    m = re.match(r"^([₺$€%]?[\d.,]+)(.*)$", text)
+    m = re.match(r"^([₺$€%]?[\d.,]+[₺$€]?)(.*)$", text)
     if not m:
         return text, ""
     return m.group(1), m.group(2)
+
+
+_CURRENCY_AFTER = frozenset({"₺", "$", "€"})
 
 
 def _split_unit_word(text: str) -> tuple[str, str]:
@@ -98,14 +101,17 @@ def _apply_unit_suffix(stem: str, unit_tail: str) -> str:
 def _following_degree(tokens: list[Token], index: int) -> tuple[str, set[int]] | None:
     j = index + 1
     extra: set[int] = set()
-    if j < len(tokens) and tokens[j].kind == "symbol" and tokens[j].text == "°":
-        extra.add(j)
-        j += 1
-    if j < len(tokens) and tokens[j].kind == "word" and tokens[j].text[0] == "C":
-        _, tail = _split_unit_word(tokens[j].text)
-        extra.add(j)
-        return tail, extra
-    return None
+    if j >= len(tokens) or tokens[j].kind != "symbol" or tokens[j].text != "°":
+        return None
+    extra.add(j)
+    j += 1
+    if j >= len(tokens) or tokens[j].kind != "word":
+        return None
+    head, tail = _split_unit_word(tokens[j].text)
+    if head != "C":
+        return None
+    extra.add(j)
+    return tail, extra
 
 
 def try_read_money_unit(
@@ -137,12 +143,12 @@ def try_read_money_unit(
             spoken = _attach_suffix(f"eksi {amt} derece", unit_tail)
             return spoken, skip
 
-    core_body = body.lstrip("₺$€%")
-    if body.startswith("₺"):
+    core_body = body.lstrip("₺$€%").rstrip("₺$€")
+    if body.startswith("₺") or body.endswith("₺"):
         spoken = _lira_phrase(core_body)
         return _attach_suffix(spoken, num_tail), skip
 
-    if body.startswith("$"):
+    if body.startswith("$") or body.endswith("$"):
         spoken = f"{_amount_words(core_body)} dolar"
         return _attach_suffix(spoken, num_tail), skip
 
@@ -151,6 +157,20 @@ def try_read_money_unit(
         return _attach_suffix(spoken, num_tail), skip
 
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+
+    if (
+        nxt
+        and nxt.kind == "symbol"
+        and nxt.text in _CURRENCY_AFTER
+        and nxt.text != "€"
+    ):
+        sym = nxt.text
+        skip.add(index + 1)
+        if sym == "₺":
+            spoken = _lira_phrase(core_body)
+        else:
+            spoken = f"{_amount_words(core_body)} dolar"
+        return _attach_suffix(spoken, num_tail), skip
 
     if nxt and nxt.kind == "symbol" and nxt.text == "€":
         extra: set[int] = {index + 1}

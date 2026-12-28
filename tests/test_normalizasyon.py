@@ -58,6 +58,26 @@ def test_kisaltma_kesme_ve_sicaklik():
     assert normalize_text("NATO'ya") == "NATO'ya"
     assert normalize_text("TDK'nin") == "te de ke nin"
     assert normalize_text("20°C") == "yirmi derece"
+    assert normalize_text("25°C'de kaynar.") == "yirmi beş derecede kaynar."
+    assert normalize_text("25 C sınıfı") == "yirmi beş C sınıfı"
+    assert normalize_text("5 Cem geldi") == "beş Cem geldi"
+
+
+def test_gorev17a_saat_araligi_para_ve_eksi():
+    assert (
+        normalize_text("Toplantı 14:00-15:30 arası.")
+        == "Toplantı on dört on beş otuz arası."
+    )
+    assert (
+        normalize_text("Fiyat 1.299,99 TL.")
+        == "Fiyat bin iki yüz doksan dokuz lira doksan dokuz kuruş."
+    )
+    assert normalize_text("Fiyatı 250₺ oldu.") == "Fiyatı iki yüz elli lira oldu."
+    assert normalize_text("Bu 100$ eder.") == "Bu yüz dolar eder."
+    assert (
+        normalize_text("15 Mart 2024 Cuma günü geldi.")
+        == "on beş Mart iki bin yirmi dört Cuma günü geldi."
+    )
     assert normalize_text("İZMİR") == "İZMİR"
     assert normalize_text("İZMİR'den") == "İZMİR'den"
     assert normalize_text("TRABZON'a") == "TRABZON'a"

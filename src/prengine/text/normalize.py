@@ -9,13 +9,13 @@ from prengine.text.abbrev_read import (
     _sentence_all_upper,
     expand_abbrev_token,
 )
-from prengine.text.datetime_read import try_read_date_time
+from prengine.text.datetime_read import try_read_date_time, try_read_time_range
 from prengine.text.numbers import (
     _attach_suffix,
-    _leading_minus,
     _spell_number_body,
     _split_number_token,
     ordinal_dot_index,
+    minus_at_dash,
     range_extra_indices,
     spell_number_token,
     try_read_arithmetic,
@@ -102,7 +102,7 @@ def normalize_text(text: str) -> str:
             and tok.text == "-"
             and i + 1 < len(tokens)
             and tokens[i + 1].kind == "number"
-            and _leading_minus(tokens, i + 1, prepared)
+            and minus_at_dash(tokens, i, prepared)
         ):
             unit = try_read_money_unit(
                 tokens, i + 1, prepared, minus_index=i
@@ -116,6 +116,9 @@ def normalize_text(text: str) -> str:
                     _spell_number_body(body), tail
                 )
                 handled = spoken, {i, i + 1}
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_time_range(tokens, i)
 
         if handled is None and tok.kind == "number":
             body, tail = _split_number_token(tok.text)
