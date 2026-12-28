@@ -62,14 +62,12 @@ def _split_unit_word(text: str) -> tuple[str, str]:
     return text, ""
 
 
-def _amount_words(body: str, *, decimal_as_virgul: bool = False) -> str:
+def _amount_words(body: str) -> str:
     if body.startswith("%"):
         return spell_digit_body(body[1:])
 
     if "," in body:
         left, right = body.split(",", 1)
-        if decimal_as_virgul and right.isdigit():
-            return f"{spell_digit_body(left)} virgül {spell_digit_body(right)}"
         if right == "5" and len(right) == 1 and left and left != "0":
             return f"{spell_digit_body(left)} buçuk"
         return spell_digit_body(body)
@@ -90,8 +88,7 @@ def _leading_currency_with_scale(
     nxt0 = tokens[index + 1] if index + 1 < len(tokens) else None
     if nxt0 is None or nxt0.kind != "word" or nxt0.text not in _SCALE_WORDS:
         return None
-    virgul = nxt0.text in frozenset({"milyar", "trilyon"})
-    amt = _amount_words(core_body, decimal_as_virgul=virgul)
+    amt = _amount_words(core_body)
     skip.add(index + 1)
     return f"{amt} {nxt0.text} {unit}"
 
