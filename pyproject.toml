@@ -13,6 +13,9 @@ license-files = ["LICENSE"]
 authors = [{ name = "tambiyusuf" }]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/tambiyusuf/prengine"
+
 [project.scripts]
 prengine = "prengine.cli:main"
 

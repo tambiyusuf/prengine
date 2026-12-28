@@ -1,5 +1,7 @@
 # prengine
 
+**0.1.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Model eğitmez, ses üretmez.
 
 ## Kurulum
@@ -15,7 +17,7 @@ Geliştirme için: `pip install -e ".[dev]"`
 | İşlev | Açıklama |
 |---|---|
 | `normalize_text` | Yazıyı konuşulacak Türkçe metne çevirir |
-| `to_ipa` | Normalize edilmiş metinden IPA (vurgulu) üretir |
+| `to_ipa` | Metinden vurgulu IPA üretir; sayı ve kısaltmaları kendisi açar |
 | `syllabify` | Sözcüğü hecelere böler |
 | `add_stress` | Yazımda vurgulu heceyi `ˈ` ile işaretler |
 
@@ -42,7 +44,7 @@ prepare("Çok güzel…", "piper")
 # 'ˈtʃok ɟyˈzel.'
 
 prepare("İstanbul'da yaşıyoruz.", "kokoro")
-# 'isˈtanbulda jaˈʃɯjoɾuz.'
+# 'isˈstanbulda jaˈʃɯjoɾuz.'
 ```
 
 ## Komut satırı
@@ -83,18 +85,19 @@ Metin argümanı verilmezse komutlar standart girdiden satır satır okur.
 
 Komut: `python olcum/olc.py --motor yerel --adim 10`
 
-**Dış sınav:** `turkce-tts-sinav` 0.1.2 (2026-12-28). Vikisözlük ve üçüncü parti normalizasyon örnekleriyle karşılaştırma; rakipler aynı pakette.
+**Dış sınav:** `turkce-tts-sinav` 0.1.2 (2026-12-28). Vikisözlük ve üçüncü parti normalizasyon örnekleriyle karşılaştırma.
 
-| Ölçü | 0.1.0 (bu sürüm) | Önceki (09d sonrası, 2026-12-27) |
-|---|---:|---:|
-| Literatür vurgu (kural+sezer) | 73/123 | 54/123 |
-| Vikisözlük vurgu (kesin) | 241/1234 | 188/1234 |
-| Okunuş tam eşleşme | %62,2 | %62,2 |
-| Normalizasyon | 49/145 | 39/145 |
+| Ölçü | Sonuç |
+|---|---:|
+| Literatür vurgu (kural+sezer) | 73/123 |
+| Vikisözlük vurgu (kesin) | 241/1234 |
+| Okunuş tam eşleşme | %62,2 |
+| Okunuş (œ→ø) | %65,8 |
+| Normalizasyon | 49/145 |
 
-Literatür vurgu (türe göre, 0.1.0): belirsiz 0/8, kural 69/90, sezer 4/33, sözlük 21/43.
+Literatür vurgu (türe göre): belirsiz 0/8, kural 69/90, sezer 4/33, sözlük 21/43.
 
-Düşük kalan başlıklar bilinçli sınır: Vikisözlük kesin vurguda çoğunlukla son hece dışı beklenen özel adlar; okunuşta `œ→ø` dışı farklar; normalizasyonda IBAN, koordinat ve benzeri kapsam dışı türler.
+Vikisözlük ve okunuş başlıklarında listede olmayan özel adlar, yabancı kökenli sözcükler ve bazı sayı biçimleri henüz eksik; yalnızca IBAN, koordinat ve benzeri türler bilerek kapsam dışı bırakılır.
 
 ## Bilinen sınırlar
 
@@ -103,3 +106,7 @@ Listede olmayan yer adları ve yabancı kökenli sözcüklerde vurgu hatalı kal
 `kapatma` gibi iki okunuşlu sözcükler şimdilik tek vurgu kuralına bağlanır; bağlam ayrımı yok.
 
 E-posta, web adresi, coğrafi koordinat, IBAN ve harita ölçeği (ör. `1:1.000.000`) okunmaz; yazıldığı gibi kalır.
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) ile dağıtılır. Telif (c) prengine katkıcıları.
