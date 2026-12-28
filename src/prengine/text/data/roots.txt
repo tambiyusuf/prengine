@@ -112,6 +112,7 @@ aile
 aion
 aires
 ait
+ajans
 ajda
 ak
 akademi
@@ -159,18 +160,21 @@ albüm
 aldat
 alel
 alem
+alerji
 alet
 alev
 aleyna
 alfa
 alfabe
 algı
+algıla
 ali
 alime
 alisa
 alkol
 alkız
 alkış
+alkışla
 allah
 almanca
 almanya
@@ -179,6 +183,7 @@ alopesi
 alparslan
 alperen
 alt
+alternatif
 altmış
 altyapı
 altı
@@ -197,6 +202,7 @@ ama
 aman
 amasya
 amaç
+amaçla
 ambalaj
 ambliyopi
 ambulans
@@ -214,6 +220,7 @@ ana
 anadol
 anadolu
 anahtar
+analist
 analitik
 analiz
 analjezi
@@ -266,6 +273,7 @@ antrenör
 anüri
 anüs
 anı
+anımsa
 anır
 anıt
 aortostenoz
@@ -379,6 +387,7 @@ av
 avare
 avea
 averaj
+avla
 avlu
 avokado
 avrupa
@@ -391,6 +400,8 @@ ayak
 ayakkabı
 ayan
 ayar
+ayarla
+ayart
 ayaz
 aybars
 ayben
@@ -439,6 +450,7 @@ açacak
 açelya
 açı
 açık
+açıkla
 açıklama
 açıl
 açılay
@@ -449,6 +461,7 @@ açıölçer
 ağ
 ağa
 ağabey
+ağar
 ağaç
 ağla
 ağrı
@@ -459,9 +472,11 @@ ağırla
 ağız
 aş
 aşağı
+aşağıla
 aşiret
 aşk
 aşkabat
+aşı
 aşık
 baba
 babaanne
@@ -472,6 +487,7 @@ bacı
 bade
 badem
 badminton
+bagaj
 baha
 bahadır
 bahamalar
@@ -481,6 +497,7 @@ bahir
 bahis
 bahreyn
 bahri
+bahset
 baht
 bahtiyar
 bahçe
@@ -506,6 +523,7 @@ balkabağı
 balkon
 balkız
 balon
+balta
 balık
 balıkesir
 bambi
@@ -553,6 +571,7 @@ bazen
 bazı
 bağ
 bağdat
+bağdaş
 bağla
 bağlama
 bağlan
@@ -560,6 +579,7 @@ bağır
 bağırsak
 bağırtı
 bağış
+bağışla
 baş
 başak
 başakşehir
@@ -573,6 +593,9 @@ başlık
 başvur
 başvuru
 bebek
+becer
+beceri
+bedel
 beden
 bedrettin
 begüm
@@ -581,11 +604,13 @@ bek
 bekle
 bekâr
 belarus
+belediye
 belge
 belgin
 belgrad
 belinay
 belir
+belirle
 belirt
 belki
 bella
@@ -600,10 +625,12 @@ bengi
 beni
 benign
 benim
+benimse
 beniz
 bensu
 bentley
 benz
+benze
 benzer
 benzin
 bera
@@ -654,6 +681,7 @@ bilgi
 bilgisayar
 biliary
 bilim
+bilimsel
 bilinç
 bilir
 billur
@@ -679,6 +707,7 @@ birim
 birlik
 birsel
 bisiklet
+bisküvi
 bit
 bitir
 bitiş
@@ -701,12 +730,14 @@ bolu
 bono
 bonservis
 bornşiyektaz
+borsa
 borç
 bosna
 bostan
 bot
 boy
 boya
+boynuz
 boyun
 boyut
 boz
@@ -744,6 +775,7 @@ buick
 buket
 bukkal
 bul
+bula
 bulaş
 bulaşık
 bulgur
@@ -762,6 +794,7 @@ bursektomi
 bursitis
 burun
 burundi
+buruş
 burç
 burçak
 buse
@@ -783,12 +816,15 @@ bükreş
 bülbül
 bülten
 büro
+bürün
 bütçe
 bütün
 büyü
 büyük
 büyükbaş
+büyüle
 büyüt
+büz
 büşra
 bık
 bırak
@@ -873,6 +909,8 @@ ciğer
 com
 computer
 coğrafya
+coş
+coşku
 cristiano
 cruyff
 cubur
@@ -889,6 +927,7 @@ daihatsu
 daima
 daire
 dakar
+dakika
 dakka
 dakriyostenoz
 dal
@@ -905,6 +944,7 @@ danışma
 danışman
 dar
 dara
+daral
 darbe
 darı
 darıl
@@ -915,6 +955,7 @@ davetiye
 davran
 davranış
 daya
+dayak
 dayan
 dayı
 dağ
@@ -946,6 +987,8 @@ demokrasi
 dene
 denetle
 deney
+deneyim
+denge
 deniz
 denizaltı
 denizli
@@ -978,6 +1021,7 @@ desi
 despot
 destegül
 destek
+destekle
 detacment
 dev
 devam
@@ -986,11 +1030,13 @@ devin
 devir
 devlet
 devre
+devret
 devrim
 değ
 değer
 değerlendir
 değil
+değin
 değirmen
 değiş
 değişken
@@ -1014,6 +1060,7 @@ dilbeste
 dildar
 dile
 dilek
+dilekçe
 dilim
 dilmen
 dilşah
@@ -1027,6 +1074,7 @@ diplopi
 direk
 direkt
 direktör
+diren
 dirsek
 disease
 disfaji
@@ -1075,12 +1123,14 @@ dolaştır
 dolaşım
 doldur
 dolma
+dolmuş
 dolu
 dolunay
 domates
 dombra
 dominik
 don
+donanım
 donat
 dondurma
 donuk
@@ -1097,6 +1147,7 @@ doğalgaz
 doğan
 doğay
 doğmak
+doğra
 doğru
 doğrul
 doğrula
@@ -1147,6 +1198,7 @@ dürtü
 dürüst
 düz
 düzce
+düzel
 düzelt
 düzen
 düzenle
@@ -1164,6 +1216,7 @@ düşün
 düşünce
 düşür
 dış
+dışla
 ebabil
 ebat
 ebe
@@ -1241,6 +1294,7 @@ ekmek
 ekoensefalografi
 ekokardiyografi
 ekonomi
+ekonomik
 ekran
 eksik
 eksizyon
@@ -1296,6 +1350,7 @@ emir
 emmek
 emniyet
 emre
+emret
 en
 endarterektomi
 endişe
@@ -1312,6 +1367,7 @@ endotrakeal
 endüstri
 enerji
 enes
+enflasyon
 engel
 engelle
 engelli
@@ -1339,6 +1395,7 @@ ergen
 ergül
 eri
 erik
+erit
 eritem
 eritematoz
 eritremia
@@ -1364,6 +1421,7 @@ esengül
 esengün
 eser
 esin
+esir
 eski
 eskişehir
 eskrim
@@ -1375,6 +1433,7 @@ esne
 esra
 estonya
 et
+etek
 etimoloji
 etiyopya
 etken
@@ -1400,6 +1459,7 @@ evrim
 evrişim
 evvel
 ey
+eyalet
 eylem
 eylül
 eymen
@@ -1432,9 +1492,11 @@ eşya
 fabrika
 fadik
 fadime
+faiz
 fakat
 fakir
 fakomalazi
+faktör
 fakülte
 fantazi
 fare
@@ -1475,14 +1537,17 @@ feraye
 ferhan
 ferhat
 ferhunde
+feribot
 feride
 feriha
 ferit
 ferman
 ferrari
 fert
+feryat
 fesat
 fesleğen
+fethet
 feyza
 feza
 fiat
@@ -1519,6 +1584,7 @@ fiş
 flebotromboz
 flört
 follikulus
+fon
 fonksiyon
 ford
 form
@@ -1550,6 +1616,7 @@ fırlat
 fırsat
 fırtına
 fırça
+fırçala
 fırın
 fıstık
 fısılda
@@ -1566,7 +1633,9 @@ gamze
 gana
 gangren
 gar
+garanti
 garip
+garson
 gastrektomi
 gastroenterit
 gastroenteroloji
@@ -1608,8 +1677,10 @@ gençlik
 ger
 gerek
 gerekli
+gerekçe
 geri
 geril
+gerile
 gerilim
 gerçek
 gerçekleş
@@ -1618,6 +1689,7 @@ getir
 gevher
 gevşe
 gey
+geyik
 gez
 gezegen
 gezi
@@ -1661,8 +1733,10 @@ google
 grafting
 gramer
 gravidarum
+grev
 greyfurt
 gri
+grip
 grup
 guatemala
 gulet
@@ -1703,8 +1777,10 @@ göstepe
 göster
 gösteri
 götür
+gövde
 göz
 gözde
+gözet
 gözle
 gözlem
 gözlük
@@ -1752,6 +1828,7 @@ gümüş
 gümüşhane
 gün
 günah
+güncelle
 gündem
 gündüz
 güner
@@ -1766,8 +1843,10 @@ gürbüz
 gürcistan
 güreş
 gürkan
+gürle
 gürültü
 gürültülü
+güt
 güven
 güvenlik
 güvercin
@@ -1788,8 +1867,10 @@ haber
 hacer
 hacet
 hacim
+hadise
 hafif
 hafize
+hafta
 hafıza
 hain
 haiti
@@ -1840,6 +1921,7 @@ hançer
 hanım
 hap
 hapis
+hapset
 hapşır
 haram
 harca
@@ -1848,6 +1930,7 @@ hare
 hareket
 harf
 harika
+harp
 harun
 has
 hasan
@@ -1876,6 +1959,7 @@ hava
 havaalanı
 havalimanı
 havana
+havla
 havlu
 havuz
 havuç
@@ -1888,6 +1972,7 @@ hayalperest
 hayat
 haydi
 hayran
+hayranlık
 hayret
 hayriye
 hayrünnisa
@@ -1905,8 +1990,10 @@ hazirun
 hazım
 hazır
 hazırla
+haşla
 hece
 hedef
+hedefle
 hediye
 hekim
 helen
@@ -1948,6 +2035,7 @@ herif
 herkes
 hersek
 hesap
+hesapla
 heves
 heyecan
 heykel
@@ -2024,6 +2112,8 @@ homeostaz
 honda
 honduras
 hong
+hoparlör
+horla
 hortum
 host
 hotmail
@@ -2037,12 +2127,16 @@ humeral
 humor
 huni
 hurma
+husus
 huy
 huzur
 hyundai
 hâlâ
 hücre
+hükmet
+hüküm
 hükümdar
+hükümet
 hülya
 hüma
 hümeyra
@@ -2059,6 +2153,7 @@ hıyar
 hız
 hızlan
 hızlı
+hıçkır
 ibadet
 ibrahim
 ibret
@@ -2076,6 +2171,7 @@ ihlal
 ihmal
 ihraç
 ihsan
+ihtimal
 ihtiyar
 ihtiyaç
 ikea
@@ -2084,6 +2180,7 @@ iki
 iklim
 ikna
 ikra
+iktidar
 il
 ilan
 ilayda
@@ -2100,6 +2197,7 @@ ilgi
 ilgilen
 ilginç
 ilhan
+iliş
 ilişki
 ilk
 ilkay
@@ -2125,6 +2223,7 @@ immünoloji
 imparator
 imran
 imza
+imzala
 in
 inan
 inanç
@@ -2142,6 +2241,7 @@ inek
 infrapatellar
 ingilizce
 inkontinans
+inle
 inme
 insan
 instagram
@@ -2157,14 +2257,17 @@ inşaat
 ip
 ipek
 ipeksu
+ipotek
 iptal
 irade
 iran
+irdele
 irem
 iridektomi
 iridosiklit
 irit
 irlanda
+isabet
 ise
 isim
 iskeal
@@ -2182,6 +2285,7 @@ istasyon
 iste
 istek
 istikbal
+istisna
 isveç
 isviçre
 isyan
@@ -2204,6 +2308,7 @@ izlenim
 izmir
 iç
 içecek
+içer
 içeri
 içerik
 içim
@@ -2214,8 +2319,11 @@ içtenlik
 içtihat
 iğde
 iğne
+iğren
 iş
 işaret
+işgal
+işit
 işitsel
 işle
 işlem
@@ -2246,6 +2354,7 @@ jüpiter
 kaan
 kaba
 kabak
+kabar
 kabil
 kabiliyet
 kablo
@@ -2295,9 +2404,11 @@ kalıp
 kamboçya
 kamera
 kamerun
+kampanya
 kamyon
 kamyonet
 kan
+kana
 kanaat
 kanada
 kanat
@@ -2311,11 +2422,13 @@ kapa
 kapak
 kapalı
 kapan
+kapasite
 kapat
 kapitis
 kapla
 kaplan
 kaporta
+kapsa
 kapsül
 kaput
 kapı
@@ -2346,6 +2459,7 @@ karikatür
 kariyer
 kariyes
 karnabahar
+karne
 karniyoplasti
 karpal
 karpektomi
@@ -2384,6 +2498,7 @@ katar
 kateterizasyon
 katip
 katkı
+katla
 katmandu
 katrilyon
 katıl
@@ -2395,6 +2510,7 @@ kavram
 kavun
 kavurma
 kavuş
+kavşak
 kay
 kaya
 kayak
@@ -2423,6 +2539,7 @@ kaza
 kazak
 kazakistan
 kazan
+kazanç
 kazı
 kazım
 kaç
@@ -2430,6 +2547,7 @@ kaçak
 kaçır
 kağıt
 kaş
+kaşı
 kaşık
 kderoderma
 keder
@@ -2444,6 +2562,7 @@ kem
 kemal
 kemer
 kemik
+kemir
 kenan
 kenar
 kendi
@@ -2460,6 +2579,7 @@ kerem
 kereste
 kereviz
 kertekele
+kervan
 kes
 kese
 kesik
@@ -2468,7 +2588,9 @@ kesin
 keskin
 kestane
 kesten
+kestir
 kevser
+keyif
 keçiboynuzu
 keşfet
 keşke
@@ -2494,6 +2616,7 @@ kim
 kimlik
 kimse
 kimya
+kimyasal
 kinesimetre
 kinesyoloji
 kira
@@ -2508,6 +2631,8 @@ kivi
 kişi
 kişilik
 kişisel
+kişne
+klasör
 klavikular
 klavye
 klinik
@@ -2527,6 +2652,7 @@ kola
 kolanjiy
 kolay
 kolaylaş
+kolaylık
 koledokolityaz
 koledoktomi
 koleksiyon
@@ -2544,7 +2670,9 @@ koma
 komik
 komite
 kompleks
+komplo
 komşu
+kon
 konak
 kondroma
 kondromalazi
@@ -2577,6 +2705,7 @@ kopenhag
 kopilot
 kopuk
 kopya
+kopyala
 kor
 koray
 kore
@@ -2599,6 +2728,7 @@ kostofrenik
 kostokondral
 kostosternal
 kostovertebral
+kov
 koy
 koyu
 koyun
@@ -2638,12 +2768,15 @@ kullanıcı
 kullanım
 kulüp
 kum
+kumar
 kumaş
 kumbara
 kupa
 kur
 kural
 kuram
+kurban
+kurcala
 kurs
 kurt
 kurtar
@@ -2652,7 +2785,9 @@ kuru
 kurul
 kuruluş
 kurum
+kurumsal
 kuruş
+kurşun
 kus
 kusur
 kutla
@@ -2666,6 +2801,7 @@ kuzey
 kuzu
 kuş
 kuşak
+kuşan
 kuşburnu
 kuşkana
 kâbus
@@ -2696,11 +2832,13 @@ kümes
 küp
 küre
 küretaj
+kürk
 kürtaj
 küs
 küspe
 kütahya
 kütle
+kütüphane
 küçük
 küçükbaş
 küçül
@@ -2710,16 +2848,19 @@ kıla
 kılavuz
 kılık
 kılıç
+kımılda
 kır
 kıraat
 kırgızistan
 kırk
 kırklareli
 kırmızı
+kırp
 kırtasiye
 kırık
 kırıkkale
 kırıl
+kırış
 kırşehir
 kıs
 kısa
@@ -2728,11 +2869,14 @@ kıskan
 kıskanç
 kısmet
 kısım
+kısıtla
 kıta
 kıvılcım
+kıvır
 kıy
 kıyafet
 kıyamet
+kıyasla
 kıymet
 kıyı
 kız
@@ -2794,6 +2938,7 @@ leğen
 libero
 liberya
 libya
+lider
 lif
 lig
 ligasyon
@@ -2843,6 +2988,7 @@ maaş
 macaristan
 macera
 madagaskar
+madalya
 madam
 madde
 madrid
@@ -2852,12 +2998,16 @@ maharet
 mahkeme
 mahkûm
 mahmut
+mahvet
 mail
 makale
+makam
 makarna
 makas
+makbuz
 makedonya
 makine
+maksat
 maksillar
 makul
 makula
@@ -2873,6 +3023,7 @@ maliyet
 malleolar
 malta
 malum
+malzeme
 mama
 mammari
 mamografi
@@ -2918,6 +3069,7 @@ mazda
 mazeret
 mazot
 maç
+mağaza
 mclaren
 meatotomi
 mefruşat
@@ -2938,9 +3090,11 @@ melisa
 meltem
 memleket
 memnun
+memnuniyet
 memur
 menajer
 menarş
+mendil
 menenjiom
 menenjit
 meningoensefalit
@@ -2948,10 +3102,13 @@ meningosel
 menometroraj
 menoraj
 menore
+mensup
 merak
 meraklan
 mercedes
+mercimek
 mercury
+merdiven
 merhaba
 merhamet
 merkez
@@ -2972,7 +3129,9 @@ metanet
 metatarsofalangeal
 metehan
 metin
+metot
 metre
+metro
 metroptoz
 metroraj
 metruk
@@ -3006,6 +3165,7 @@ mikrop
 miktar
 milano
 milat
+militan
 millet
 milyar
 milyon
@@ -3015,6 +3175,7 @@ minare
 minber
 mine
 mini
+minibüs
 minik
 minivan
 minnet
@@ -3051,6 +3212,7 @@ miyotik
 miyotoni
 mobilya
 model
+modern
 mogadişu
 mol
 moldova
@@ -3072,6 +3234,7 @@ mu
 muammer
 muaşeret
 muhabbet
+muhalif
 muhammed
 muhammet
 muhasebe
@@ -3081,6 +3244,7 @@ mukolitik
 mukoza
 multigravida
 multipar
+mum
 murat
 muskloskelatal
 musküler
@@ -3101,6 +3265,7 @@ myoklanus
 myonevral
 mü
 mübarek
+mücadele
 mücevher
 mücevherat
 müdahale
@@ -3124,6 +3289,7 @@ müşrik
 müşterek
 müşteri
 mı
+mırıldan
 mısın
 mısır
 nadir
@@ -3171,6 +3337,7 @@ nergis
 nesil
 nesne
 net
+netice
 nevralji
 nevroz
 nevruz
@@ -3179,6 +3346,8 @@ nevzat
 nevşehir
 ney
 nezaket
+nezle
+neşe
 niamey
 nice
 nicel
@@ -3214,6 +3383,7 @@ numara
 numune
 nur
 nuri
+nutuk
 nvidia
 nörektemi
 nöroanastomoz
@@ -3246,6 +3416,7 @@ oku
 okul
 okun
 okut
+okşa
 ol
 olacak
 olarak
@@ -3325,12 +3496,14 @@ otit
 otlak
 otlan
 oto
+otobüs
 otoimmün
 otomobil
 otore
 otorinolarengeal
 otorinolaringoloji
 otoskop
+otoyol
 otseokondrit
 otur
 otuz
@@ -3339,6 +3512,8 @@ ovaryen
 ovoid
 oy
 oya
+oyala
+oyla
 oyna
 oysa
 oysaki
@@ -3353,6 +3528,7 @@ oğuz
 padişah
 pahalı
 paket
+paketle
 pakistan
 palau
 palto
@@ -3363,6 +3539,7 @@ panama
 pancar
 panelvan
 panhipopituitarizm
+panik
 pankardit
 pankart
 pankreatit
@@ -3370,6 +3547,7 @@ pankreatojenik
 pano
 pansinüzit
 pansitopeni
+pantolon
 papatya
 papilom
 papilödem
@@ -3392,10 +3570,12 @@ parlak
 parmak
 pars
 part
+parti
 paryetal
 parça
 parçala
 pas
+pasaport
 pasif
 pasta
 pastane
@@ -3408,6 +3588,7 @@ patent
 patla
 patlat
 patlıcan
+patron
 pay
 paydaş
 paye
@@ -3433,6 +3614,7 @@ pencere
 penis
 perakende
 perde
+performans
 peri
 perianal
 periartrit
@@ -3453,6 +3635,7 @@ petersburg
 peteşi
 petrol
 peugeot
+peynir
 pezevenk
 peçete
 peş
@@ -3469,6 +3652,7 @@ pirimar
 pirince
 pirinç
 piyano
+piyasa
 piyelogram
 piyoderm
 piyojenik
@@ -3479,6 +3663,7 @@ pizza
 piç
 piş
 pişir
+pişman
 plaj
 plaka
 plaket
@@ -3504,6 +3689,7 @@ polinevrit
 polip
 polis
 politelya
+politik
 politika
 poliyomyelit
 poliçe
@@ -3518,9 +3704,11 @@ portekiz
 pospartum
 post
 posta
+postala
 postane
 postnatal
 postprandial
+potansiyel
 poyraz
 pozantı
 poşet
@@ -3545,6 +3733,7 @@ prostatektomi
 prostatik
 prostatit
 proteinüri
+protesto
 proton
 pseudosis
 psikiyatri
@@ -3580,6 +3769,7 @@ rahman
 rahmet
 rakam
 rakip
+rakı
 ralli
 ramazan
 ramiz
@@ -3595,6 +3785,7 @@ rayiç
 rağbet
 raşit
 recep
+reddet
 reeder
 reflü
 regal
@@ -3603,6 +3794,7 @@ rehber
 rejim
 reklam
 rekolte
+rekor
 rektosel
 rektostenoz
 rektouterin
@@ -3623,6 +3815,7 @@ retrograd
 retroperitoneal
 rey
 reyhan
+reçete
 ribaund
 rica
 rinit
@@ -3689,6 +3882,7 @@ sakrokoksigeal
 saksı
 sakın
 sakız
+sal
 salata
 salatalık
 saldır
@@ -3724,8 +3918,10 @@ sanı
 sanık
 sap
 sapak
+sapta
 sapık
 sar
+sarar
 saray
 saraybosna
 sarkaç
@@ -3748,6 +3944,7 @@ savaş
 savcı
 savun
 savunma
+savur
 say
 sayfa
 saygı
@@ -3765,6 +3962,7 @@ scooter
 seat
 sebasöz
 sebat
+sebep
 seboreal
 seboreik
 sebum
@@ -3776,6 +3974,7 @@ sefer
 seiko
 sekiz
 seksen
+sektör
 sekundigravida
 sekundipar
 sel
@@ -3795,6 +3994,7 @@ sendika
 sene
 senegal
 senet
+senfoni
 seni
 senin
 senkop
@@ -3810,9 +4010,12 @@ serebral
 serebrospinal
 serebrovasküler
 sergi
+sergile
 seril
 serin
 serkan
+sermaye
+serp
 sert
 sertan
 serumen
@@ -3823,6 +4026,7 @@ servit
 ses
 seslen
 sessiz
+sessizlik
 seul
 sev
 sevap
@@ -3873,6 +4077,7 @@ sinop
 sinovektomi
 sinovit
 sinoviyal
+sinyal
 sinüsotomi
 sipariş
 sirkümsizyon
@@ -3906,6 +4111,7 @@ slovenya
 smart
 smear
 soba
+sofra
 sofya
 sohbet
 sok
@@ -3925,11 +4131,13 @@ soru
 sorumlu
 sorumluluk
 sorun
+sosyal
 sosyalist
 soy
 soyun
 soyut
 soğan
+soğu
 soğuk
 soğur
 spagetti
@@ -3960,6 +4168,7 @@ steotom
 sternal
 sternoklavikular
 stockholm
+stok
 stomatit
 strateji
 stratejik
@@ -3981,6 +4190,8 @@ sultan
 sulu
 sun
 sunum
+surat
+suret
 suriye
 sus
 sustur
@@ -3988,9 +4199,12 @@ suudi
 suv
 suzuki
 suç
+suçla
 suçlu
+sök
 sön
 söndür
+söv
 söyle
 söylen
 söz
@@ -4024,8 +4238,11 @@ sürüntü
 sürüş
 süs
 süsle
+süt
+süz
 sıcak
 sıfat
+sıfır
 sıhhat
 sık
 sıkıl
@@ -4033,22 +4250,33 @@ sıkım
 sıkıntı
 sıla
 sın
+sına
 sınav
 sınıf
 sınır
+sınırla
 sır
 sıra
+sırala
 sırbistan
 sırt
 sırça
+sırıt
 sıva
 sıvı
+sıyır
+sız
+sızla
+sıçra
 sığ
+sığın
 taahhüt
 tabak
 taban
+tabela
 tabiat
 tabip
+tablet
 tablo
 tabut
 tacikistan
@@ -4061,6 +4289,7 @@ tahrip
 tahta
 tahvil
 tak
+takdir
 takip
 taklit
 taksi
@@ -4071,6 +4300,7 @@ takım
 takın
 talamokortikal
 talan
+talebe
 talep
 talih
 tam
@@ -4108,6 +4338,7 @@ tarım
 tas
 tasa
 tasarla
+tasarruf
 tasarı
 tasarım
 tat
@@ -4124,6 +4355,7 @@ taylan
 tayland
 tayvan
 taze
+tazele
 tazminat
 taç
 taş
@@ -4136,6 +4368,8 @@ taşın
 taşıt
 tebriz
 tecrübe
+tedavi
+tedbir
 tehdit
 tehlike
 tehlikeli
@@ -4151,6 +4385,7 @@ teknolojik
 tekrar
 tekrarla
 tekstil
+telaş
 telefon
 telekom
 televizyon
@@ -4164,6 +4399,7 @@ temizle
 temmuz
 temporomandibular
 temsil
+tencere
 tendinit
 tendinus
 tengri
@@ -4186,6 +4422,7 @@ terk
 terle
 terlik
 tesadüf
+teselli
 tesis
 tesisat
 tesla
@@ -4216,6 +4453,7 @@ tiran
 tiroidit
 tirotomi
 tirotrofik
+titizlik
 titre
 titreşim
 tiyatro
@@ -4226,6 +4464,7 @@ tohum
 tok
 toka
 tokat
+tokatla
 tokyo
 tolga
 tomografi
@@ -4237,6 +4476,7 @@ tonsillit
 tonsilotom
 top
 topar
+toparla
 topla
 toplan
 toplantı
@@ -4261,6 +4501,7 @@ trakeotomi
 trakeoözefagal
 traktör
 trakya
+tramvay
 transfer
 transüretral
 treble
@@ -4285,6 +4526,7 @@ tuba
 tubal
 tuf
 tufanbeyli
+tuhaf
 tuna
 tuncay
 tunceli
@@ -4293,8 +4535,10 @@ tunç
 tur
 turgut
 turist
+turizm
 turkcell
 turkuaz
+turnuva
 turp
 turuncu
 turunç
@@ -4302,6 +4546,7 @@ turunçgil
 tut
 tutar
 tutku
+tutukla
 tutul
 tutun
 tutuş
@@ -4311,16 +4556,19 @@ tuz
 tuzak
 tuğla
 tuğçe
+tören
 tübitak
 tüken
 tüket
 tüketici
+tükür
 tülay
 tülin
 tüm
 tümleç
 tünel
 tür
+türe
 türk
 türkan
 türkiye
@@ -4328,6 +4576,7 @@ türkmenistan
 türkçe
 tüy
 tüzel
+tıka
 tıp
 tırman
 tırnak
@@ -4342,13 +4591,16 @@ ulnar
 ultrasonografi
 ulu
 ulus
+ulusal
 ulvi
 ulviye
+um
 umay
 umman
 umut
 un
 ungius
+unsur
 unut
 unutul
 ur
@@ -4369,6 +4621,7 @@ uyandır
 uyar
 uyarı
 uydu
+uydur
 uygula
 uygulama
 uygun
@@ -4376,6 +4629,7 @@ uyku
 uyu
 uyuş
 uz
+uza
 uzak
 uzaklaş
 uzan
@@ -4390,8 +4644,10 @@ uçak
 uçur
 uğra
 uğraş
+uğulda
 uğur
 uşak
+vade
 vadi
 vagon
 vahap
@@ -4400,11 +4656,14 @@ vajina
 vajinit
 vajinomikozis
 vak
+vaka
 vakit
 vali
+valiz
 valvuloplasti
 van
 vanilya
+vapur
 var
 varikosel
 varış
@@ -4416,6 +4675,7 @@ vasıta
 vatan
 vatikan
 vazektomi
+vazgeç
 vazo
 vazodilatasyon
 vazokonstriksiyon
@@ -4439,6 +4699,7 @@ veriş
 versatil
 vertebral
 vertebrofemoral
+vesile
 veya
 vezikosigmoidositomy
 vibrissa
@@ -4449,9 +4710,11 @@ vildan
 virüs
 viseroptoz
 viski
+vitamin
 vitreus
 viyadük
 viyana
+vize
 vişne
 vodafone
 voleybol
@@ -4464,12 +4727,15 @@ vulvorektal
 vur
 vural
 vurgu
+vurgula
 vurul
 vuslat
 vücut
 vız
 yaban
 yabancı
+yadsı
+yadırga
 yak
 yaka
 yakala
@@ -4490,6 +4756,7 @@ yalın
 yalıtım
 yan
 yanak
+yanaş
 yangın
 yani
 yankı
@@ -4517,6 +4784,7 @@ yaratıcı
 yardım
 yardımcı
 yaren
+yargıla
 yarık
 yarım
 yarın
@@ -4543,6 +4811,7 @@ yayınla
 yaz
 yazmak
 yazı
+yazıcı
 yazıl
 yazılı
 yazılım
@@ -4571,20 +4840,25 @@ yenidünya
 yenil
 yenile
 yer
+yerel
 yerleş
 yerleştir
 yet
 yetenek
 yeter
 yetim
+yetin
 yetiş
 yetişkin
 yetki
 yetmiş
+yeğle
 yeşil
 yeşim
 yine
+yinele
 yirmi
+yitir
 yiyecek
 yiğit
 yok
@@ -4606,9 +4880,11 @@ yozgat
 yoğun
 yoğurt
 yudum
+yudumla
 yukarı
 yuki
 yulaf
+yum
 yumruk
 yumurta
 yumurtalık
@@ -4628,6 +4904,7 @@ yönetim
 yöntem
 yörünge
 yük
+yükle
 yüklem
 yüksek
 yüksel
@@ -4636,6 +4913,7 @@ yün
 yürek
 yüreğir
 yürü
+yürüt
 yürüyüş
 yüz
 yüzyıl
@@ -4656,6 +4934,7 @@ zabıt
 zafer
 zagreb
 zahir
+zahmet
 zalim
 zam
 zaman
@@ -4663,12 +4942,15 @@ zamanla
 zambiye
 zamir
 zanaat
+zannet
 zar
 zara
 zarf
 zaten
+zavallı
 zayıf
 zayıfla
+zehir
 zehra
 zeka
 zekai
@@ -4691,6 +4973,7 @@ zeynep
 zeytin
 zigomatik
 zimbabve
+zincir
 ziraat
 ziya
 ziyafet
@@ -4737,6 +5020,7 @@ zıvana
 çarşı
 çat
 çatal
+çatla
 çatı
 çay
 çağ
@@ -4762,6 +5046,7 @@ zıvana
 çetin
 çevir
 çevre
+çeyrek
 çeşit
 çeşitli
 çeşme
@@ -4786,6 +5071,7 @@ zıvana
 çiçek
 çiğdem
 çiğne
+çoban
 çocuk
 çok
 çorap
@@ -4807,10 +5093,12 @@ zıvana
 çıkart
 çıkmaz
 çıkın
+çıldır
 çınar
 çırak
 çırp
 çırpı
+çığlık
 öde
 ödeme
 ödev
@@ -4818,6 +5106,7 @@ zıvana
 ödünç
 öfke
 öksür
+öksürük
 öl
 öldür
 ölmek
@@ -4836,6 +5125,7 @@ zıvana
 öner
 öneri
 önerme
+öngör
 önle
 önlem
 öp
@@ -4889,6 +5179,7 @@ zıvana
 öğretmen
 öğün
 ücret
+üfle
 ülger
 ülke
 ülker
@@ -4902,6 +5193,7 @@ zıvana
 üniversite
 ünzile
 ürdün
+üre
 üremi
 üret
 üreteraj
@@ -4916,8 +5208,10 @@ zıvana
 üretroplasti
 ürinalizis
 ürinary
+ürk
 ürogram
 üroloji
+ürper
 ürtiker
 ürün
 üsküp
@@ -4925,6 +5219,7 @@ zıvana
 üst
 üstel
 üstün
+ütüle
 üvez
 üye
 üz
@@ -4948,8 +5243,10 @@ zıvana
 ırmak
 ıslak
 ıslan
+ısmarla
 ıspanak
 ısparta
+ısrar
 ıstırap
 ısı
 ısın
@@ -4988,6 +5285,7 @@ zıvana
 şart
 şaş
 şaşkın
+şaşkınlık
 şaşır
 şaşırt
 şebnem
@@ -4995,6 +5293,7 @@ zıvana
 şehadet
 şehir
 şehit
+şeker
 şekil
 şema
 şems
@@ -5012,6 +5311,7 @@ zıvana
 şeytan
 şiddet
 şifa
+şifre
 şiir
 şikayet
 şikâyet

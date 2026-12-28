@@ -15,6 +15,31 @@ _MAX_SUFFIXES = 7
 _HARDEN = {"b": "p", "c": "ç", "d": "t", "g": "k", "ğ": "k"}
 _WIDEN = {"ı": "a", "u": "a", "i": "e", "ü": "e"}
 _ORDER = {"yapim_ekleri": 1, "fiilimsi_ekleri": 2}
+# kişi ekinden sonra hâl ya da iyelik gelmez
+_CLOSED = {
+    "kisi_zamir_1_tekil",
+    "kisi_zamir_2_tekil",
+    "kisi_zamir_1_cogul",
+    "kisi_zamir_2_cogul",
+    "gecmis_kisi",
+    "gorulen_gecmis_1_tekil_birlesik",
+    "gorulen_gecmis",
+    "istek",
+}
+# kökü bilmeden de tanınan ekler
+_SURE = {"bag_fiil_arak", "bag_fiil_inca", "bag_fiil_madan", "maksizin", "simdiki", "tezlik"}
+_AFTER_CLOSED = {
+    "bildirme_eki",
+    "cogul_eki",
+    "kop_sart",
+    "kop_gecmis",
+    "sart",
+    "kisi_iyelik_1_cogul",
+    "iyelik_2_tekil",
+    "iyelik_2_cogul",
+}
+# yapa+ma+dı, yapa+mı+yor: yeterlik olumsuzunda -a yalnız bunlardan önce gelir
+_AFTER_INABILITY = {"olumsuzluk_eki", "soru_eki_isim", "sifat_fiil_maz", "bag_fiil_madan"}
 _NO_HARMONY = {"yor", "ken", "iken", "ki", "gil"}
 
 _PERSON = {
@@ -60,7 +85,7 @@ class Suffix:
     form: str
     name: str
     stress: str
-    order: int
+    order: float
     verbal: bool
 
 
@@ -111,8 +136,10 @@ def _suffixes() -> dict[str, list[Suffix]]:
     # son harfe göre ayırınca her adımda birkaç ek denenir
     index: dict[str, list[Suffix]] = {}
     for form, name, kind, stress in (r + [""] * (4 - len(r)) for r in _rows("suffixes.tsv")):
+        # olumsuzluk çatı eklerinden sonra, sıfat-fiilden önce gelir
+        order = 1.5 if name == "olumsuzluk_eki" else _ORDER.get(kind, 3)
         index.setdefault(form[-1], []).append(
-            Suffix(form, name, stress, _ORDER.get(kind, 3), kind.startswith(("fiil", "birlesik")))
+            Suffix(form, name, stress, order, kind.startswith(("fiil", "birlesik")))
         )
     return index
 
@@ -143,9 +170,50 @@ def _harmony_ok(root: str, chain: list[Suffix]) -> bool:
     return True
 
 
-def _search(stem: str, chain: list[Suffix], left: int, found: list) -> None:
+def _hides_verb(root: str, chain: list[Suffix]) -> bool:
+    """olmadı, olma+dı değil ol+ma+dı'dır. olacağım da ol+acak+ım'dır."""
+    if not chain:
+        return False
+    first = chain[0]
+    if first.name.startswith("cati_") and root in _nominals():
+        return True  # halat, hala+t değildir
+    if first.form[:2] in ("yd", "ym", "ys"):
+        return False
+    if root[-2:] in ("ma", "me"):
+        return root[:-2] in _roots() and first.verbal
+    if root[-3:] in ("maz", "mez"):
+        return root[:-3] in _roots() and first.verbal
+    if root[-4:] in ("acak", "ecek"):
+        verb = {"yiy": "ye", "diy": "de"}.get(root[:-4], root[:-4])
+        found = verb in _roots() or verb[:-1] + _HARDEN.get(verb[-1:], "") in _roots()
+        return found and (first.verbal or first.name in _PERSON or first.name.startswith("iyelik"))
+    return False
+
+
+def _guess_ok(stem: str, chain: list[Suffix]) -> bool:
+    """Kökü bilinmeyen sözcükte yalnız başka anlama gelmeyen ek dizileri kabul edilir."""
+    if len(stem) < 2 or not chain or not any(c in _VOWELS for c in stem):
+        return False
+    first = chain[0]
+    second = chain[1] if len(chain) > 1 else None
+    if first.name in _SURE or first.form in ("yla", "yle"):
+        return True
+    if second is not None and second.name == "vasita_hali":
+        return first.name.startswith(("iyelik", "cogul"))
+    if second is None:
+        return False
+    if first.name in ("duyulan_gecmis", "gelecek_zaman", "sifat_fiil_maz", "gereklilik"):
+        return second.stress in ("copula", "before")
+    return first.name == "olumsuzluk_eki" and second.verbal and len(second.form) > 1
+
+
+def _search(stem: str, chain: list[Suffix], left: int, found: list, guess: bool = False) -> None:
     if left == 0:
-        if stem in _roots() and _harmony_ok(stem, chain):
+        if guess:
+            known = _guess_ok(stem, chain)
+        else:
+            known = stem in _roots() and not _hides_verb(stem, chain)
+        if known and _harmony_ok(stem, chain):
             found.append((stem, tuple(chain)))
         return
     for suffix in _suffixes().get(stem[-1], ()):
@@ -154,17 +222,25 @@ def _search(stem: str, chain: list[Suffix], left: int, found: list) -> None:
             continue
         if chain:
             following = chain[0]
-            if suffix.order > following.order and following.form not in ("ken", "iken"):
+            if suffix.order > following.order and following.form not in ("ken", "iken", "ki"):
+                continue
+            if suffix.name in _CLOSED and following.name not in _AFTER_CLOSED:
+                continue
+            # gelirmiş olur, "gelirmişti" olmaz: kabarmıştı kabar+mış+tı'dır
+            if suffix.name == "genis_zaman" and len(chain) > 1:
+                if following.name == "duyulan_gecmis" and chain[1].name in _PAST:
+                    continue
+            if suffix.name == "yetersizlik" and following.name not in _AFTER_INABILITY:
                 continue
             if following.name == "kisi_iyelik_1_cogul" and suffix.name not in _K_AFTER:
                 continue
-        elif suffix.name == "kisi_iyelik_1_cogul" and left == 1:
+        elif suffix.name == "yetersizlik" or (suffix.name == "kisi_iyelik_1_cogul" and left == 1):
             continue
         # ünlüden sonra "ile" -yla olur, "okula" okul+a'dır
         if suffix.form in ("la", "le") and stem[cut - 1] in _VOWELS:
             continue
         for candidate in _stems(stem[:cut], suffix):
-            _search(candidate, [suffix, *chain], left - 1, found)
+            _search(candidate, [suffix, *chain], left - 1, found, guess)
 
 
 def _is_negative(chain: tuple[Suffix, ...]) -> bool:
@@ -192,6 +268,13 @@ def analyze(word: str) -> Analysis | None:
         if match:
             first = match
             break
+    if first is None and "yor" not in word:
+        for count in range(1, 5):
+            found = []
+            _search(word, [], count, found, True)
+            if found:
+                first = max(found, key=lambda f: len(f[0]))
+                break
     if first is None:
         return None
     root, chain = first
@@ -221,7 +304,7 @@ def _counts(analysis: Analysis, i: int) -> bool:
     following = [s.name for s in analysis.segments[i + 1 :]]
     name = segment.name
 
-    if name in ("vasita_hali", "bildirme_eki"):
+    if name in ("vasita_hali", "bildirme_eki", "isimden_isim_ce"):
         return all(f in _AFTER_COPULA for f in following)
     if name == "olumsuzluk_eki":
         # ardından fiil eki gelmiyorsa -ma ad yapar: çalışma, çalışmalar
