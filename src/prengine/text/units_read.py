@@ -100,6 +100,52 @@ def _apply_unit_suffix(stem: str, unit_tail: str) -> str:
     return stem + suf
 
 
+def _money_out(spoken: str, num_tail: str) -> str:
+    if num_tail.startswith("'"):
+        return _apply_unit_suffix(spoken, num_tail)
+    return _attach_suffix(spoken, num_tail)
+
+
+def _sent_phrase(frac: str) -> str:
+    return f"{int_to_words(int(frac))} sent"
+
+
+def _dolar_euro_body(core_body: str, unit: str) -> str:
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d+", core_body):
+        left, right = core_body.rsplit(",", 1)
+        main = spell_digit_body(left.replace(".", ""))
+        if len(right) == 2:
+            return f"{main} {unit} {_sent_phrase(right)}"
+        return f"{main} {unit} {spell_digit_body(right)}"
+    if "," in core_body:
+        left, right = core_body.split(",", 1)
+        if len(right) == 2:
+            return (
+                f"{spell_digit_body(left)} {unit} {_sent_phrase(right)}"
+            )
+        if right == "5" and len(right) == 1 and left != "0":
+            return f"{spell_digit_body(left)} buçuk {unit}"
+    return f"{_amount_words(core_body)} {unit}"
+
+
+def _maybe_skip_unit_dot(
+    tokens: list[Token],
+    skip: set[int],
+    after: int,
+) -> None:
+    dot_i = after + 1
+    if dot_i >= len(tokens) or tokens[dot_i].kind != "punct":
+        return
+    if tokens[dot_i].text != ".":
+        return
+    nxt = tokens[dot_i + 1] if dot_i + 1 < len(tokens) else None
+    if nxt is None or nxt.kind != "word":
+        return
+    ch = nxt.text[0]
+    if ch.isalpha() and ch == lower_tr(ch):
+        skip.add(dot_i)
+
+
 def _following_degree(tokens: list[Token], index: int) -> tuple[str, set[int]] | None:
     j = index + 1
     extra: set[int] = set()
@@ -148,19 +194,25 @@ def try_read_money_unit(
     core_body = body.lstrip("₺$€%").rstrip("₺$€")
     if body.startswith("₺") or body.endswith("₺"):
         spoken = _lira_phrase(core_body)
-        return _attach_suffix(spoken, num_tail), skip
+        return _money_out(spoken, num_tail), skip
 
     if body.startswith("$") or body.endswith("$"):
-        spoken = f"{_amount_words(core_body)} dolar"
-        return _attach_suffix(spoken, num_tail), skip
+        nxt0 = tokens[index + 1] if index + 1 < len(tokens) else None
+        if nxt0 and nxt0.kind == "word" and nxt0.text in _SCALE_WORDS:
+            spoken = f"{_amount_words(core_body)} {nxt0.text} dolar"
+            skip.add(index + 1)
+        else:
+            spoken = _dolar_euro_body(core_body, "dolar")
+        return _money_out(spoken, num_tail), skip
 
-    if body.startswith("€"):
-        spoken = f"{_amount_words(core_body)} euro"
-        return _attach_suffix(spoken, num_tail), skip
+    if body.startswith("€") or body.endswith("€"):
+        spoken = _dolar_euro_body(core_body, "euro")
+        return _money_out(spoken, num_tail), skip
 
-    if body.startswith("%"):
-        spoken = f"yüzde {_amount_words(body)}"
-        return _attach_suffix(spoken, num_tail), skip
+    if body.startswith("%") or body.endswith("%"):
+        core = body.strip("%")
+        spoken = f"yüzde {_amount_words(core)}"
+        return _money_out(spoken, num_tail), skip
 
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
 
@@ -173,10 +225,17 @@ def try_read_money_unit(
                 amt = f"{_amount_words(core_body)} {scale}"
                 spoken = f"{amt} lira"
                 skip.update({index + 1, index + 2})
-                return (
-                    _attach_suffix(_apply_unit_suffix(spoken, unit_tail), num_tail),
-                    skip,
-                )
+                return _money_out(_apply_unit_suffix(spoken, unit_tail), num_tail), skip
+        if nxt2 and nxt2.kind == "symbol" and nxt2.text == "$":
+            amt = f"{_amount_words(core_body)} {scale}"
+            spoken = f"{amt} dolar"
+            skip.update({index + 1, index + 2})
+            return _money_out(spoken, num_tail), skip
+        if nxt2 and nxt2.kind == "symbol" and nxt2.text == "€":
+            amt = f"{_amount_words(core_body)} {scale}"
+            spoken = f"{amt} euro"
+            skip.update({index + 1, index + 2})
+            return _money_out(spoken, num_tail), skip
 
     if (
         nxt
@@ -189,8 +248,13 @@ def try_read_money_unit(
         if sym == "₺":
             spoken = _lira_phrase(core_body)
         else:
-            spoken = f"{_amount_words(core_body)} dolar"
-        return _attach_suffix(spoken, num_tail), skip
+            spoken = _dolar_euro_body(core_body, "dolar")
+        return _money_out(spoken, num_tail), skip
+
+    if nxt and nxt.kind == "symbol" and nxt.text == "%":
+        skip.add(index + 1)
+        spoken = f"yüzde {_amount_words(core_body)}"
+        return _money_out(spoken, num_tail), skip
 
     if nxt and nxt.kind == "symbol" and nxt.text == "€":
         extra: set[int] = {index + 1}
@@ -207,7 +271,19 @@ def try_read_money_unit(
             extra.update({j, j + 1})
         amt = _amount_words(core_body)
         spoken = _apply_unit_suffix(f"{amt} euro", unit_tail)
-        return _attach_suffix(spoken, num_tail), skip | extra
+        return _money_out(spoken, num_tail), skip | extra
+
+    if (
+        nxt
+        and nxt.kind == "word"
+        and nxt.text in _SCALE_WORDS
+    ):
+        scale = nxt.text
+        nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+        if nxt2 and nxt2.kind == "symbol" and nxt2.text == "$":
+            spoken = f"{_amount_words(core_body)} {scale} dolar"
+            skip.update({index + 1, index + 2})
+            return _money_out(spoken, num_tail), skip
 
     if nxt and nxt.kind == "word":
         head, unit_tail = _split_unit_word(nxt.text)
@@ -256,7 +332,9 @@ def try_read_money_unit(
             spoken, _stem = units[unit_key]
             amt = _amount_words(core_body)
             base = f"{amt} {spoken}"
-            return _attach_suffix(_apply_unit_suffix(base, unit_tail), num_tail), skip
+            unit_last = index + 1 if unit_key == head else index + 2
+            _maybe_skip_unit_dot(tokens, skip, unit_last)
+            return _money_out(_apply_unit_suffix(base, unit_tail), num_tail), skip
 
     deg = _following_degree(tokens, index)
     if deg is not None:

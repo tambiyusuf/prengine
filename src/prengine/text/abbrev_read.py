@@ -38,6 +38,9 @@ _LETTER_NAMES: dict[str, str] = {
     "v": "ve",
     "y": "ye",
     "z": "ze",
+    "q": "kü",
+    "w": "ve",
+    "x": "iks",
 }
 _VOWEL_READINGS = {
     "A": "a",
@@ -48,9 +51,6 @@ _VOWEL_READINGS = {
     "Ö": "ö",
     "U": "u",
     "Ü": "ü",
-    "Ç": "ç",
-    "Ğ": "ğ",
-    "Ş": "ş",
 }
 _TR_CONSONANT_PAIRS = frozenset(
     {
@@ -259,8 +259,6 @@ def _upper_letters_spoken(
         return _letter_by_letter(word)
     if 2 <= len(word) <= 4 and _word_all_upper(word):
         return _letter_by_letter(word)
-    if len(word) == 1 and _is_upper_letter(word):
-        return _VOWEL_READINGS.get(word, _letter_by_letter(word))
     return None
 
 
@@ -376,12 +374,15 @@ def expand_letter_digit_word(
         mixed_case=mixed_case,
     )
     if head is None:
-        head = _upper_letters_spoken(
-            letters,
-            sentence_all_upper=sentence_all_upper,
-            mixed_case=mixed_case,
-            has_following_dot=False,
-        )
+        if len(letters) == 1 and _is_upper_letter(letters):
+            head = _VOWEL_READINGS.get(letters) or _letter_by_letter(letters)
+        else:
+            head = _upper_letters_spoken(
+                letters,
+                sentence_all_upper=sentence_all_upper,
+                mixed_case=mixed_case,
+                has_following_dot=False,
+            )
     if head is None:
         return None
     return f"{head} {spell_digit_body(digits)}"
@@ -445,6 +446,52 @@ def _try_multi_dot_abbrev(
         if ok:
             return spoken, used
     return None
+
+
+def try_read_word_hyphen_number(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "word" or "'" in tok.text:
+        return None
+    dash = tokens[index + 1] if index + 1 < len(tokens) else None
+    num = tokens[index + 2] if index + 2 < len(tokens) else None
+    if dash is None or dash.kind != "punct" or dash.text != "-":
+        return None
+    if num is None or num.kind != "number":
+        return None
+    if tok.end != dash.start or dash.end != num.start:
+        return None
+    from prengine.text.numbers import _split_number_token, spell_digit_body
+
+    body, _ = _split_number_token(num.text)
+    spoken = f"{tok.text} {spell_digit_body(body)}"
+    return spoken, {index, index + 1, index + 2}
+
+
+def try_read_digit_letter_suffix(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt is None or nxt.kind != "word" or len(nxt.text) != 1:
+        return None
+    if not _is_upper_letter(nxt.text):
+        return None
+    if tok.end != nxt.start:
+        return None
+    from prengine.text.numbers import _split_number_token, spell_digit_body
+
+    body, tail = _split_number_token(tok.text)
+    if tail:
+        return None
+    head = _letter_by_letter(nxt.text)
+    spoken = f"{spell_digit_body(body)} {head}"
+    return spoken, {index, index + 1}
 
 
 def try_read_letter_hyphen_number(

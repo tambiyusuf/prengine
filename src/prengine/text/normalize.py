@@ -8,7 +8,9 @@ from prengine.text.abbrev_read import (
     _mixed_case_text,
     _sentence_all_upper,
     expand_abbrev_token,
+    try_read_digit_letter_suffix,
     try_read_letter_hyphen_number,
+    try_read_word_hyphen_number,
 )
 from prengine.text.datetime_read import (
     try_read_date_time,
@@ -27,9 +29,10 @@ from prengine.text.numbers import (
     try_read_arithmetic,
     try_read_bucuk_fraction,
     try_read_colloquial_fraction,
+    try_read_plus_after_number,
     try_read_slash_idiom,
 )
-from prengine.text.phone_read import try_read_phone
+from prengine.text.phone_read import try_read_intl_phone, try_read_phone
 from prengine.text.roman import try_read_roman
 from prengine.text.tokens import Token, prepare_text, tokenize
 from prengine.text.units_read import try_read_money_unit
@@ -54,6 +57,7 @@ def _simplify(text: str) -> str:
     metin = metin.replace("m²", " metrekare")
     metin = re.sub(r"[\"()]", " ", metin)
     metin = re.sub(r"\s+", " ", metin)
+    metin = re.sub(r"\s+([.,?!:;])", r"\1", metin)
     return metin.strip()
 
 
@@ -109,6 +113,16 @@ def normalize_text(text: str) -> str:
         if handled is None and tok.kind == "word":
             handled = try_read_letter_hyphen_number(tokens, i)
 
+        if handled is None and tok.kind == "word":
+            handled = try_read_word_hyphen_number(tokens, i)
+
+        if (
+            handled is None
+            and tok.kind == "symbol"
+            and tok.text == "+"
+        ):
+            handled = try_read_intl_phone(tokens, i)
+
         if (
             handled is None
             and tok.kind == "symbol"
@@ -142,6 +156,9 @@ def normalize_text(text: str) -> str:
                 handled = spoken, {i, i + 1}
 
         if handled is None and tok.kind == "number":
+            handled = try_read_plus_after_number(tokens, i)
+
+        if handled is None and tok.kind == "number":
             handled = try_read_time_range(tokens, i)
 
         if handled is None and tok.kind == "number":
@@ -158,6 +175,9 @@ def normalize_text(text: str) -> str:
 
         if handled is None and tok.kind == "number":
             handled = try_read_money_unit(tokens, i, prepared)
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_digit_letter_suffix(tokens, i)
 
         if handled is None:
             handled = try_read_roman(tokens, i)

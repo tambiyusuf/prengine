@@ -1,4 +1,4 @@
-"""Telefon numarası biçimi; yalnız boşlukla ayrılmış gruplarda."""
+"""Telefon numarası biçimi; boşlukla ayrılmış gruplarda."""
 
 from __future__ import annotations
 
@@ -10,17 +10,50 @@ from prengine.text.tokens import Token
 _PHONE_CHUNK = re.compile(r"^0\d{3}$")
 
 
-def _chunk_words(tok: Token) -> str | None:
+def _leading_group(tok: Token) -> str | None:
     body, _tail = _split_number_token(tok.text)
     if not body.isdigit():
         return None
-    if body.startswith("0") and len(body) == 4:
+    if _PHONE_CHUNK.fullmatch(body):
         return f"sıfır {int_to_words(int(body[1:]))}"
-    if len(body) == 3:
-        return int_to_words(int(body))
-    if len(body) == 2:
+    if len(body) == 3 and body.isdigit():
         return int_to_words(int(body))
     return None
+
+
+def _read_phone_tail(tokens: list[Token], index: int) -> tuple[str, set[int]] | None:
+    first = _leading_group(tokens[index])
+    if first is None:
+        return None
+    chunks: list[str] = [first]
+    j = index + 1
+    if j >= len(tokens) or tokens[j].kind != "number":
+        return None
+    mid_body, _ = _split_number_token(tokens[j].text)
+    if len(mid_body) != 3:
+        return None
+    chunks.append(int_to_words(int(mid_body)))
+    j += 1
+    if j >= len(tokens) or tokens[j].kind != "number":
+        return None
+    last_body, _ = _split_number_token(tokens[j].text)
+    if len(last_body) == 4:
+        chunks.append(int_to_words(int(last_body[:2])))
+        chunks.append(int_to_words(int(last_body[2:])))
+        j += 1
+    elif len(last_body) == 2 and j + 1 < len(tokens) and tokens[j + 1].kind == "number":
+        chunks.append(int_to_words(int(last_body)))
+        j += 1
+        tail_body, _ = _split_number_token(tokens[j].text)
+        if len(tail_body) != 2:
+            return None
+        chunks.append(int_to_words(int(tail_body)))
+        j += 1
+    else:
+        return None
+    if len(chunks) != 4:
+        return None
+    return " ".join(chunks), set(range(index, j))
 
 
 def try_read_phone(
@@ -34,36 +67,21 @@ def try_read_phone(
     body, _ = _split_number_token(tok.text)
     if not _PHONE_CHUNK.fullmatch(body):
         return None
+    return _read_phone_tail(tokens, index)
 
-    j = index + 1
-    first = _chunk_words(tok)
-    if first is None:
-        return None
-    chunks: list[str] = [first]
-    while j < len(tokens):
-        nxt = tokens[j]
-        if nxt.kind != "number":
-            break
-        part = _chunk_words(nxt)
-        if part is None:
-            break
-        b2, _ = _split_number_token(nxt.text)
-        if len(b2) == 3 and j == index + 1:
-            chunks.append(part)
-            j += 1
-            continue
-        if len(b2) == 2:
-            chunks.append(part)
-            j += 1
-            if j - index >= 4:
-                break
-            continue
-        break
 
-    if j <= index + 1:
+def try_read_intl_phone(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    if tokens[index].kind != "symbol" or tokens[index].text != "+":
         return None
-    if len(chunks) != 4:
+    if index + 1 >= len(tokens) or tokens[index + 1].kind != "number":
         return None
-
-    spoken = " ".join(chunks)
-    return spoken, set(range(index, j))
+    if tokens[index + 1].text != "90":
+        return None
+    tail = _read_phone_tail(tokens, index + 2)
+    if tail is None:
+        return None
+    spoken = f"artı {int_to_words(90)} {tail[0]}"
+    return spoken, tail[1] | {index, index + 1}

@@ -124,14 +124,12 @@ def _thousands_dot_pattern(body: str) -> bool:
 
 
 def _spell_times_notation(body: str) -> str | None:
-    low = body.lower()
-    if "x" not in low:
+    if "x" not in body.lower():
         return None
-    idx = low.index("x")
-    left, right = body[:idx], body[idx + 1 :]
-    if not left.isdigit() or not right.isdigit():
+    parts = re.split(r"[xX]", body)
+    if len(parts) < 2 or not all(p.isdigit() for p in parts):
         return None
-    return f"{spell_digit_body(left)} çarpı {spell_digit_body(right)}"
+    return " çarpı ".join(spell_digit_body(p) for p in parts)
 
 
 def spell_digit_body(body: str) -> str:
@@ -159,6 +157,8 @@ def spell_digit_body(body: str) -> str:
         if parts and all(p.isdigit() for p in parts):
             if all(len(p) == 3 for p in parts[1:]):
                 return int_to_words(int("".join(parts)))
+            if len(parts) == 2 and len(parts[1]) == 1:
+                return _decimal_read(parts[0], parts[1])
             if len(parts) == 2 and len(parts[1]) <= 2:
                 return _decimal_read(parts[0], parts[1])
     digits = "".join(ch for ch in body if ch.isdigit())
@@ -319,6 +319,24 @@ def _load_slash_idioms() -> dict[tuple[str, str], str]:
     return _SLASH_IDIOMS
 
 
+def try_read_plus_after_number(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt is None or nxt.kind != "symbol" or nxt.text != "+":
+        return None
+    if nxt2 is not None and nxt2.kind == "number":
+        return None
+    body, tail = _split_number_token(tok.text)
+    spoken = _attach_suffix(_spell_number_body(body), tail) + " artı"
+    return spoken, {index, index + 1}
+
+
 def try_read_slash_idiom(
     tokens: list[Token],
     index: int,
@@ -392,9 +410,7 @@ def spell_number_token(
     prepared: str,
 ) -> str:
     times_full = _spell_times_notation(token.text)
-    if times_full is not None and re.fullmatch(
-        r"\d+[xX]\d+", token.text, flags=re.IGNORECASE
-    ):
+    if times_full is not None and re.search(r"[xX]", token.text):
         return times_full
 
     body, tail = _split_number_token(token.text)
