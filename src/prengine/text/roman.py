@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from prengine.text.morphology import analyze
 from prengine.text.numbers import ordinal_to_words
 from prengine.text.tokens import Token, lower_tr
 
@@ -29,6 +30,14 @@ def _title_upper(word: str) -> bool:
     if not word:
         return False
     return word[0] != lower_tr(word)[0]
+
+
+def _ordinal_head(word: str) -> bool:
+    w = lower_tr(word)
+    if w in _ORDINAL_HEADS:
+        return True
+    parsed = analyze(w)
+    return parsed is not None and parsed.root in _ORDINAL_HEADS
 
 
 def _dot_then_word(tokens: list[Token], dot_index: int) -> int | None:
@@ -61,8 +70,7 @@ def try_read_roman(
     dot_idx = index + 1
     name_i = _dot_then_word(tokens, dot_idx)
     if name_i is not None:
-        head = lower_tr(tokens[name_i].text)
-        if head in _ORDINAL_HEADS:
+        if _ordinal_head(tokens[name_i].text):
             spoken = f"{ordinal_to_words(n)} {tokens[name_i].text}"
             return spoken, {index, dot_idx, name_i}
         if _title_upper(tokens[name_i].text):

@@ -103,8 +103,7 @@ def _not_aorist() -> frozenset[str]:
 @lru_cache(maxsize=1)
 def _roots() -> frozenset[str]:
     text = files("prengine.text").joinpath("data", "roots.txt").read_text(encoding="utf-8")
-    stems = frozenset(r[0] for r in _rows("nominal_stems.tsv"))
-    return frozenset(text.split()) | frozenset(_exceptions()) | stems
+    return frozenset(text.split()) | _nominals()
 
 
 @lru_cache(maxsize=1)
@@ -166,7 +165,8 @@ def _search(stem: str, chain: list[Suffix], left: int, found: list) -> None:
 
 
 def _is_negative(chain: tuple[Suffix, ...]) -> bool:
-    return any(a.form in ("mı", "mi", "mu", "mü") and b.form == "yor" for a, b in zip(chain, chain[1:]))
+    pairs = zip(chain, chain[1:])
+    return any(a.form in ("mı", "mi", "mu", "mü") and b.form == "yor" for a, b in pairs)
 
 
 @lru_cache(maxsize=20000)
@@ -218,19 +218,11 @@ def _counts(analysis: Analysis, i: int) -> bool:
     following = [s.name for s in analysis.segments[i + 1 :]]
     name = segment.name
 
-    if name == "vasita_hali":
-        return analysis.root in _nominals()
-    if name == "bildirme_eki":
-        return all(f in _AFTER_COPULA for f in following) and (
-            i > 0 or analysis.root in _nominals()
-        )
+    if name in ("vasita_hali", "bildirme_eki"):
+        return all(f in _AFTER_COPULA for f in following)
     if name == "olumsuzluk_eki":
         # ardından fiil eki gelmiyorsa -ma ad yapar: çalışma, çalışmalar
-        return (
-            len(analysis.root) > 2
-            and bool(following)
-            and analysis.segments[i + 1].verbal
-        )
+        return bool(following) and analysis.segments[i + 1].verbal
     if name == "soru_eki_isim":
         # yalnız gitmiyor, yapmıyor gibi biçimlerde olumsuzluktur
         return bool(following) and following[0] == "simdiki_zaman"
@@ -242,8 +234,36 @@ def _counts(analysis: Analysis, i: int) -> bool:
             return True
         if name in _PERSON and analysis.word[segment.start] == "y":
             return True
-        return analysis.root in _nominals() and (name in _PERSON or name in _PAST or name == "sart")
+        if analysis.root not in _nominals():
+            return False
+        # ünlüyle biten ad -ydı alır, "eskidi" ve "kurudu" fiildir
+        after_consonant = analysis.root[-1] not in _VOWELS
+        return name in _PERSON or (after_consonant and (name in _PAST or name == "sart"))
     return True
+
+
+def _iyor_stress(word: str) -> int | None:
+    """Kök tanınmasa da -yor vurguyu kendinden önceki heceye çeker."""
+    at = word.rfind("yor")
+    if at < 2 or word[at - 1] not in "ıiuü":
+        return None
+    # -mıyor olumsuzdur, vurgu bir hece daha geri gider
+    end = at
+    for neg in (
+        "mıyordu",
+        "miyordu",
+        "muyordu",
+        "müyordu",
+        "mıyor",
+        "miyor",
+        "muyor",
+        "müyor",
+    ):
+        if word.endswith(neg):
+            end = len(word) - len(neg)
+            break
+    count = sum(c in _VOWELS for c in word[:end])
+    return count - 1 if count else None
 
 
 @lru_cache(maxsize=20000)
@@ -251,7 +271,7 @@ def suffix_stress(word: str) -> int | None:
     """Vurgulu hecenin baştan sırası (0'dan). Kök bulunamazsa None."""
     analysis = analyze(word)
     if analysis is None:
-        return None
+        return _iyor_stress(lower_tr(word).replace("'", ""))
     text = analysis.word
 
     def vowels_before(end: int) -> int:

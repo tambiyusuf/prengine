@@ -144,20 +144,6 @@ def _rule_suffix(syls: list[str], word: str) -> tuple[int, str] | None:
     return hit, "suffix"
 
 
-def _rule_verbal_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
-    lw = lower_tr(word).replace("'", "")
-    for suf in ("iyordu", "uyordu", "ıyordu", "üyordu"):
-        if lw.endswith(suf):
-            pos = len(lw) - len(suf)
-            return _syl_index_at(syls, pos), "verbal_iyor"
-    for suf in ("uyor", "üyor", "ıyor", "iyor", "yor"):
-        if not lw.endswith(suf):
-            continue
-        pos = len(lw) - len(suf)
-        return _syl_index_at(syls, pos), "verbal_iyor"
-    return None
-
-
 def _rule_final(syls: list[str], word: str) -> tuple[int, str]:
     return len(syls) - 1 if syls else 0, "final"
 
@@ -166,7 +152,6 @@ _RULES: tuple[Callable[[list[str], str], tuple[int, str] | None], ...] = (
     _rule_stress_words,
     _rule_place,
     _rule_suffix,
-    _rule_verbal_iyor,
     _rule_final,
 )
 
