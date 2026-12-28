@@ -12,6 +12,8 @@ pip install prengine
 
 Geliştirme için: `pip install -e ".[dev]"`
 
+Python **3.10** veya üzeri gerekir (`requires-python` ile aynı).
+
 ## API
 
 | İşlev | Açıklama |
@@ -21,7 +23,7 @@ Geliştirme için: `pip install -e ".[dev]"`
 | `syllabify` | Sözcüğü hecelere böler |
 | `add_stress` | Yazımda vurgulu heceyi `ˈ` ile işaretler |
 
-`prepare(metin, profil)` aynı zinciri çalıştırıp çıktıyı hedef modele göre filtreler ve sembol eşler.
+`prepare(metin, profil)` aynı zinciri çalıştırır, sembolleri modele göre eşler; modelin tanımadığı bir sembol kalırsa `ValueError` verir.
 
 ### Örnekler
 
@@ -64,7 +66,7 @@ Metin argümanı verilmezse komutlar standart girdiden satır satır okur.
 
 ## Profiller
 
-| Profil | Girdi | Vurgu | Örnek hız (Hz) | Kaynak |
+| Profil | Girdi | Vurgu | Örnekleme hızı (Hz) | Kaynak |
 |---|---|---|---:|---|
 | `kokoro` | fonem | evet | 24000 | hexgrad/Kokoro-82M |
 | `styletts2` | fonem | evet | 24000 | StyleTTS2 |
