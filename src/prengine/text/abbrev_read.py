@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import re
+from dataclasses import dataclass
 from importlib.resources import files
 
 from prengine.text.morphology import _roots
@@ -13,8 +14,19 @@ from prengine.text.tokens import Token, lower_tr
 _LETTER_DIGIT_RE = re.compile(r"^([A-ZÇĞİÖŞÜ]+)(\d+)$")
 
 _EXPANSIONS: dict[str, str] | None = None
+_EXPANSION_ROWS: list["_ExpansionRow"] | None = None
 _READINGS: dict[str, str] | None = None
 _PLACE_NAMES_LOWER: frozenset[str] | None = None
+
+_ROMAN_CENTURY = re.compile(r"^[IVX]+$", re.IGNORECASE)
+_POSITION_RANK = {"sonda": 0, "unvan": 1, "sayi": 2, "her": 3}
+
+
+@dataclass(frozen=True)
+class _ExpansionRow:
+    literal: str
+    expansion: str
+    position: str
 
 _LETTER_NAMES: dict[str, str] = {
     "b": "be",
@@ -101,17 +113,183 @@ _VOWELS = frozenset("aeıioöuüAEIİOÖUÜ")
 _VOWEL_STR = "aeıioöüAEIİOÖUÜ"
 
 
+def _load_expansion_rows() -> list[_ExpansionRow]:
+    global _EXPANSION_ROWS
+    if _EXPANSION_ROWS is not None:
+        return _EXPANSION_ROWS
+    path = files("prengine.text").joinpath("data/abbrev_expansions.tsv")
+    raw: list[_ExpansionRow] = []
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            raw.append(
+                _ExpansionRow(
+                    literal=row["abbrev"].strip(),
+                    expansion=row["expansion"].strip(),
+                    position=(row.get("position") or "her").strip() or "her",
+                )
+            )
+    grouped: dict[str, list[_ExpansionRow]] = {}
+    for item in raw:
+        grouped.setdefault(item.literal, []).append(item)
+    out: list[_ExpansionRow] = []
+    for literal, items in grouped.items():
+        items.sort(key=lambda r: _POSITION_RANK.get(r.position, 9))
+        out.extend(items)
+    out.sort(key=lambda r: len(r.literal), reverse=True)
+    _EXPANSION_ROWS = out
+    return _EXPANSION_ROWS
+
+
 def _load_expansions() -> dict[str, str]:
     global _EXPANSIONS
     if _EXPANSIONS is not None:
         return _EXPANSIONS
-    path = files("prengine.text").joinpath("data/abbrev_expansions.tsv")
     out: dict[str, str] = {}
-    with path.open(encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            out[row["abbrev"].strip()] = row["expansion"].strip()
+    for row in _load_expansion_rows():
+        out.setdefault(row.literal, row.expansion)
     _EXPANSIONS = out
     return _EXPANSIONS
+
+
+def _word_starts_upper(word: str) -> bool:
+    for ch in word:
+        if ch.isalpha():
+            return _is_upper_letter(ch)
+    return False
+
+
+def _prev_word(tokens: list[Token], index: int) -> str | None:
+    j = index - 1
+    while j >= 0:
+        if tokens[j].kind == "word":
+            return tokens[j].text
+        if tokens[j].kind == "punct":
+            j -= 1
+            continue
+        return None
+    return None
+
+
+def _next_word(tokens: list[Token], after_index: int) -> str | None:
+    j = after_index + 1
+    while j < len(tokens):
+        if tokens[j].kind == "word":
+            return tokens[j].text
+        if tokens[j].kind == "punct" and tokens[j].text == ".":
+            j += 1
+            continue
+        j += 1
+    return None
+
+
+def _prev_is_number(tokens: list[Token], index: int) -> bool:
+    j = index - 1
+    while j >= 0 and tokens[j].kind == "punct" and tokens[j].text in ".,":
+        j -= 1
+    return j >= 0 and tokens[j].kind == "number"
+
+
+def _expansion_applies(row: _ExpansionRow, tokens: list[Token], index: int) -> bool:
+    if row.position == "her":
+        return True
+    if row.position == "sayi":
+        return _prev_is_number(tokens, index)
+    if row.position == "unvan":
+        nxt = _next_word(tokens, index)
+        return nxt is not None and _word_starts_upper(nxt)
+    if row.position == "sonda":
+        prev = _prev_word(tokens, index)
+        return prev is not None and _word_starts_upper(prev)
+    return False
+
+
+def _reading_with_suffix(word: str) -> str | None:
+    readings = _load_readings()
+    if "'" in word:
+        head, _, tail = word.partition("'")
+        if head not in readings:
+            return None
+        spoken = readings[head]
+        if spoken == head:
+            return word
+        if " " in spoken:
+            return f"{spoken} {tail}" if tail else spoken
+        return spoken + tail
+    if word in readings:
+        return readings[word]
+    return None
+
+
+def _roman_century_value(word: str) -> int | None:
+    if not _ROMAN_CENTURY.fullmatch(word):
+        return None
+    s = word.upper()
+    n = 0
+    prev = 0
+    for ch in reversed(s):
+        val = {"I": 1, "V": 5, "X": 10}.get(ch, 0)
+        if val < prev:
+            n -= val
+        else:
+            n += val
+        prev = val
+    return n if n > 0 else None
+
+
+def try_read_century_phrase(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    from prengine.text.numbers import _split_number_token, ordinal_to_words
+
+    n: int | None = None
+    if tok.kind == "number":
+        body, tail = _split_number_token(tok.text)
+        if tail or not body.isdigit():
+            return None
+        n = int(body)
+    elif tok.kind == "word":
+        n = _roman_century_value(tok.text)
+        if n is None:
+            return None
+    else:
+        return None
+
+    if index + 3 >= len(tokens):
+        return None
+    if tokens[index + 1].kind != "punct" or tokens[index + 1].text != ".":
+        return None
+    yy = tokens[index + 2]
+    yy_dot = tokens[index + 3]
+    if yy.kind != "word" or lower_tr(yy.text) != "yy":
+        return None
+    if yy_dot.kind != "punct" or yy_dot.text != ".":
+        return None
+    spoken = f"{ordinal_to_words(n)} yüzyıl"
+    return spoken, {index, index + 1, index + 2, index + 3}
+
+
+def _try_abbrev_expansion(
+    tokens: list[Token],
+    index: int,
+    *,
+    min_dots: int = 0,
+) -> tuple[str, set[int]] | None:
+    for row in _load_expansion_rows():
+        dot_count = row.literal.count(".")
+        if dot_count < min_dots:
+            continue
+        if min_dots == 0 and dot_count >= 2:
+            continue
+        if min_dots >= 2 and dot_count < 2:
+            continue
+        ok, used = _match_abbrev_literal(tokens, index, row.literal)
+        if not ok:
+            continue
+        if _expansion_applies(row, tokens, index):
+            return row.expansion, used
+    return None
 
 
 def _load_place_names_lower() -> frozenset[str]:
@@ -276,6 +454,9 @@ def expand_abbrev_word(
         return None
 
     if "'" in word:
+        reading_out = _reading_with_suffix(word)
+        if reading_out is not None:
+            return reading_out
         head, _, tail = word.partition("'")
         if _preserve_as_word(head):
             return None
@@ -302,21 +483,9 @@ def expand_abbrev_word(
             return f"{inner} {tail}" if tail else inner
         return inner + tail
 
-    expansions = _load_expansions()
-    if has_following_dot:
-        key = f"{word}."
-        if key in expansions:
-            return expansions[key]
-
-    readings = _load_readings()
-    if word in readings:
-        tail = ""
-        if "'" in word:
-            head, _, suf = word.partition("'")
-            spoken = readings.get(head, readings.get(word, ""))
-            if spoken:
-                return spoken + suf
-        return readings[word]
+    reading_out = _reading_with_suffix(word)
+    if reading_out is not None:
+        return reading_out
 
     if not _word_all_upper(word) or len(word) < 2:
         return None
@@ -397,6 +566,9 @@ def _match_abbrev_literal(
     i = 0
     used: set[int] = set()
     while i < len(literal):
+        if literal[i].isspace():
+            i += 1
+            continue
         if literal[i] == ".":
             if (
                 pos >= len(tokens)
@@ -438,14 +610,7 @@ def _try_multi_dot_abbrev(
     tokens: list[Token],
     index: int,
 ) -> tuple[str, set[int]] | None:
-    expansions = _load_expansions()
-    for key, spoken in expansions.items():
-        if key.count(".") < 2:
-            continue
-        ok, used = _match_abbrev_literal(tokens, index, key)
-        if ok:
-            return spoken, used
-    return None
+    return _try_abbrev_expansion(tokens, index, min_dots=2)
 
 
 def try_read_word_hyphen_number(
@@ -530,6 +695,10 @@ def expand_abbrev_token(
     if multi is not None:
         return multi
 
+    reading = _reading_with_suffix(tok.text)
+    if reading is not None:
+        return reading, {index}
+
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
     nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
 
@@ -544,6 +713,11 @@ def expand_abbrev_token(
             return expansions[key], {index, index + 1}
 
     has_dot = nxt is not None and nxt.kind == "punct" and nxt.text == "."
+
+    if has_dot:
+        expanded = _try_abbrev_expansion(tokens, index, min_dots=0)
+        if expanded is not None:
+            return expanded
 
     digit_word = expand_letter_digit_word(
         tok.text,
@@ -562,6 +736,8 @@ def expand_abbrev_token(
     if out is None:
         return None
     skip = {index}
-    if has_dot and tok.text + "." in _load_expansions():
-        skip.add(index + 1)
+    if has_dot:
+        key = f"{tok.text}."
+        if any(r.literal == key for r in _load_expansion_rows()):
+            skip.add(index + 1)
     return out, skip

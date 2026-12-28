@@ -151,3 +151,26 @@ def test_normalize_ikinci_kez_degismez():
         bir = normalize_text(metin)
         iki = normalize_text(bir)
         assert bir == iki, f"tekrar normalize değişti: {metin!r}"
+
+
+def test_gorev18_bosluk_ve_tirnak():
+    assert normalize_text("Kahve (sıcak).") == "Kahve sıcak."
+    assert (
+        normalize_text('Kahve (sıcak). "Gel", dedi.')
+        == 'Kahve sıcak. Gel, dedi.'
+    )
+    assert normalize_text('"Gel", dedi.') == "Gel, dedi."
+
+
+def test_gorev18_idempotent_gunluk():
+    import csv
+    from pathlib import Path
+
+    veri = Path(__file__).resolve().parent / "veri"
+    for name in ("gunluk.tsv", "gunluk2.tsv"):
+        path = veri / name
+        with path.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                bir = normalize_text(row["girdi"])
+                iki = normalize_text(bir)
+                assert bir == iki, f"{name} tekrar: {row['girdi']!r}"

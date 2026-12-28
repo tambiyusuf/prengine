@@ -1,16 +1,71 @@
-abbrev	expansion
-Dr.	doktor
-Prof.	profesör
-Doç.	doçent
-Av.	avukat
-vb.	ve benzeri
-vs.	ve saire
-Örn.	örneğin
-Cad.	caddesi
-Sok.	sokağı
-Mah.	mahallesi
-M.Ö.	milattan önce
-M.S.	milattan sonra
-No.	numara
-No:	numara
-Tel:	Telefon
+abbrev	expansion	position
+Dr.	doktor	her
+Prof.	profesör	her
+Doç.	doçent	her
+Av.	avukat	her
+vb.	ve benzeri	her
+vs.	ve saire	her
+Örn.	örneğin	her
+Cad.	caddesi	her
+Sok.	sokağı	her
+Mah.	mahallesi	her
+M.Ö.	milattan önce	her
+M.S.	milattan sonra	her
+No.	numara	her
+No:	numara	her
+Tel:	Telefon	her
+Alb.	albay	unvan
+Arş. Gör.	araştırma görevlisi	unvan
+Asb.	astsubay	unvan
+Atğm.	asteğmen	unvan
+Bçvş.	başçavuş	unvan
+Bnb.	binbaşı	unvan
+Bşk.	başkanı	sonda
+Bşk.	başkan	unvan
+Çvş.	çavuş	unvan
+Ecz.	eczacı	unvan
+Gen.	general	unvan
+Hz.	hazreti	unvan
+Kora.	koramiral	unvan
+Korg.	korgeneral	unvan
+Md.	müdürü	sonda
+Md.	müdür	unvan
+Müh.	mühendis	unvan
+Onb.	onbaşı	unvan
+Opr.	operatör	unvan
+Ora.	oramiral	unvan
+Ord.	ordinaryüs	unvan
+Org.	orgeneral	unvan
+Sn.	sayın	unvan
+Tğm.	teğmen	unvan
+Tuğa.	tuğamiral	unvan
+Tuğg.	tuğgeneral	unvan
+Tüma.	tümamiral	unvan
+Tümg.	tümgeneral	unvan
+Uzm.	uzman	unvan
+Üçvş.	üstçavuş	unvan
+Ütğm.	üsteğmen	unvan
+Vet.	veteriner	unvan
+Y. Mim.	yüksek mimar	unvan
+Y. Müh.	yüksek mühendis	unvan
+Yb.	yarbay	unvan
+Yrd. Doç.	yardımcı doçent	unvan
+Yzb.	yüzbaşı	unvan
+Apt.	apartmanı	sonda
+Bul.	bulvarı	sonda
+Ens.	enstitüsü	sonda
+Fak.	fakültesi	sonda
+Şb.	şubesi	sonda
+Cum. Bşk.	cumhurbaşkanı	her
+Dz. Kuv.	deniz kuvvetleri	her
+Hv. Kuv.	hava kuvvetleri	her
+Gnkur.	genelkurmay	her
+Ltd.	limitet	her
+T.C.	te ce	her
+bk.	bakınız	her
+krş.	karşılaştırınız	her
+vd.	ve diğerleri	her
+dk.	dakika	sayı
+kr.	kuruş	sayı
+sn.	saniye	sayı
+yy.	yüzyıl	sayı

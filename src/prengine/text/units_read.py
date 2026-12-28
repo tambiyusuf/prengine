@@ -214,6 +214,10 @@ def try_read_money_unit(
         spoken = f"yüzde {_amount_words(core)}"
         return _money_out(spoken, num_tail), skip
 
+    if num_tail == "%":
+        spoken = f"yüzde {_amount_words(core_body)}"
+        return _money_out(spoken, ""), skip
+
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
 
     if nxt and nxt.kind == "word" and nxt.text in _SCALE_WORDS:

@@ -277,6 +277,8 @@ def _ordinal_context(tokens: list[Token], index: int, prepared: str) -> bool:
     nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
     if nxt2 is None or nxt2.kind != "word":
         return False
+    if lower_tr(nxt2.text) == "yy":
+        return False
     ch = nxt2.text[0]
     return ch == lower_tr(ch)
 

@@ -8,6 +8,7 @@ from prengine.text.abbrev_read import (
     _mixed_case_text,
     _sentence_all_upper,
     expand_abbrev_token,
+    try_read_century_phrase,
     try_read_digit_letter_suffix,
     try_read_letter_hyphen_number,
     try_read_word_hyphen_number,
@@ -184,6 +185,9 @@ def normalize_text(text: str) -> str:
 
         if handled is None:
             handled = _try_colon_pair(tokens, i)
+
+        if handled is None:
+            handled = try_read_century_phrase(tokens, i)
 
         if handled is None and tok.kind == "number":
             handled = try_read_bucuk_fraction(tokens, i)
