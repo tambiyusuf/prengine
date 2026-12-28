@@ -6,8 +6,7 @@ import csv
 from importlib.resources import files
 from typing import Callable
 
-from prengine.text.morphology import analyze
-from prengine.text.morphology_stress import morphology_stress_index
+from prengine.text.morphology import suffix_stress
 from prengine.text.syllables import syllabify, syllable_open
 from prengine.text.tokens import lower_tr
 
@@ -15,6 +14,8 @@ _VOWELS = frozenset("aeıioöuüâîû")
 _STRESS_WORDS: dict[str, int] = {}
 _PLACE_STRESS: dict[str, int | None] = {}
 _PLACE_NAMES: tuple[str, ...] = ()
+
+
 def _load_tsv() -> None:
     global _PLACE_NAMES
     if _STRESS_WORDS:
@@ -109,6 +110,16 @@ def _sezer(syls: list[str]) -> int:
     return n - 2
 
 
+def _syl_index_at(syls: list[str], abs_pos: int) -> int:
+    pos = 0
+    for i, syl in enumerate(syls):
+        end = pos + len(syl)
+        if pos <= abs_pos < end:
+            return i
+        pos = end
+    return max(len(syls) - 1, 0)
+
+
 def _rule_stress_words(syls: list[str], word: str) -> tuple[int, str] | None:
     _load_tsv()
     key = lower_tr(word)
@@ -126,14 +137,11 @@ def _rule_place(syls: list[str], word: str) -> tuple[int, str] | None:
     return _place_stress_index(head), "place"
 
 
-def _syl_index_at(syls: list[str], abs_pos: int, lw: str) -> int:
-    pos = 0
-    for i, syl in enumerate(syls):
-        end = pos + len(syl)
-        if pos <= abs_pos < end:
-            return i
-        pos = end
-    return max(len(syls) - 1, 0)
+def _rule_suffix(syls: list[str], word: str) -> tuple[int, str] | None:
+    hit = suffix_stress(word)
+    if hit is None:
+        return None
+    return hit, "suffix"
 
 
 def _rule_verbal_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
@@ -141,20 +149,13 @@ def _rule_verbal_iyor(syls: list[str], word: str) -> tuple[int, str] | None:
     for suf in ("iyordu", "uyordu", "ıyordu", "üyordu"):
         if lw.endswith(suf):
             pos = len(lw) - len(suf)
-            return _syl_index_at(syls, pos, lw), "verbal_iyor"
+            return _syl_index_at(syls, pos), "verbal_iyor"
     for suf in ("uyor", "üyor", "ıyor", "iyor", "yor"):
         if not lw.endswith(suf):
             continue
         pos = len(lw) - len(suf)
-        return _syl_index_at(syls, pos, lw), "verbal_iyor"
+        return _syl_index_at(syls, pos), "verbal_iyor"
     return None
-
-
-def _rule_morphology(syls: list[str], word: str) -> tuple[int, str] | None:
-    analysis = analyze(word)
-    if analysis is None:
-        return _rule_verbal_iyor(syls, word)
-    return morphology_stress_index(word, analysis), "morphology"
 
 
 def _rule_final(syls: list[str], word: str) -> tuple[int, str]:
@@ -164,7 +165,8 @@ def _rule_final(syls: list[str], word: str) -> tuple[int, str]:
 _RULES: tuple[Callable[[list[str], str], tuple[int, str] | None], ...] = (
     _rule_stress_words,
     _rule_place,
-    _rule_morphology,
+    _rule_suffix,
+    _rule_verbal_iyor,
     _rule_final,
 )
 

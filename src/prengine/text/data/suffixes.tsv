@@ -81,8 +81,8 @@ ysa	kop_sart	fiil_cekim_ekleri	before
 yse	kop_sart	fiil_cekim_ekleri	before
 ma	olumsuzluk_eki	fiil_cekim_ekleri	before
 me	olumsuzluk_eki	fiil_cekim_ekleri	before
-sa	sart	fiil_cekim_ekleri	before
-se	sart	fiil_cekim_ekleri	before
+sa	sart	fiil_cekim_ekleri	copula
+se	sart	fiil_cekim_ekleri	copula
 iyor	simdiki	fiil_cekim_ekleri	first
 uyor	simdiki	fiil_cekim_ekleri	first
 üyor	simdiki	fiil_cekim_ekleri	first

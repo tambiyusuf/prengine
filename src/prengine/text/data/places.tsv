@@ -3,12 +3,17 @@ Adana
 Adıyaman	2	
 Afyonkarahisar	2	
 Ağrı		
+Aksaray		
 Amasya		
 Ankara		
 Antalya		
+Ardahan		
 Artvin		
 Aydın		
 Balıkesir	2	
+Bartın		
+Batman		
+Bayburt		
 Bilecik		kesin değil
 Bingöl		
 Bitlis		
@@ -20,6 +25,7 @@ Bursa
 Çorum		
 Denizli		
 Diyarbakır		
+Düzce		
 Edirne		
 Elazığ		
 Erzincan		
@@ -31,108 +37,145 @@ Gümüşhane
 Hakkari	2	kesin değil
 Hakkâri	2	kesin değil
 Hatay		
+Iğdır		
 Isparta		
-Mersin		
 İstanbul		
 İzmir		
+Kahramanmaraş	3	
+Karabük		
+Karaman		
 Kars		
 Kastamonu	2	
 Kayseri		
+Kırıkkale		
 Kırklareli	2	
-Kırşehir		
+Kırşehir	1	
+Kilis		
 Kocaeli	2	
 Konya		
 Kütahya		
 Malatya		
 Manisa		
-Kahramanmaraş	3	
 Mardin		
+Mersin		
 Muğla		
 Muş		
-Nevşehir		
+Nevşehir	1	
 Niğde		
 Ordu		
+Osmaniye		
 Rize		
 Sakarya		
 Samsun		
 Siirt		
 Sinop		
 Sivas		
-Tekirdağ		
+Şanlıurfa	2	
+Şırnak		
+Tekirdağ	2	
 Tokat		
 Trabzon		
 Tunceli		
-Şanlıurfa	2	
 Uşak		
 Van		
+Yalova		kesin değil
 Yozgat		
 Zonguldak		
-Aksaray		
-Bayburt		
-Karaman		
-Kırıkkale		
-Batman		
-Şırnak		
-Bartın		
-Ardahan		
-Iğdır		
-Yalova		kesin değil
-Karabük		
-Kilis		
-Osmaniye		
-Düzce		
 Türkiye		
 Almanya		
 Fransa		
 İngiltere	3	
 İtalya		
 İspanya		
+Portekiz		
 Yunanistan		
+Bulgaristan		
+Romanya		
+Macaristan		
+Avusturya		
+İsviçre		
+Belçika		
+Hollanda		
+Danimarka		
 Polonya		
 Norveç		
 İsveç		
 Finlandiya		
+İrlanda		
+İskoçya		
 Ukrayna		
 Rusya		
+Sırbistan		
+Hırvatistan		
+Bosna		
+Arnavutluk		
+Makedonya		
+Gürcistan		
+Ermenistan		
+Azerbaycan		
+Kazakistan		
+Özbekistan		
+Türkmenistan		
+Kırgızistan		
+Tacikistan		
 Çin		
 Japonya		
 Hindistan		
 Pakistan		
 Afganistan		
+Moğolistan		
+Endonezya		
+Malezya		
+Tayland		
+Vietnam		
 İran	2	kesin değil
 Irak	2	kesin değil
 Suriye		
+Lübnan		
+Ürdün		
+İsrail		
+Filistin		
+Arabistan		
+Katar		
+Kuveyt		
+Yemen		
 Mısır		
 Libya		
 Tunus		
 Cezayir		
 Fas		
+Sudan		
+Etiyopya		
+Somali		
+Kenya		
+Nijerya		
 Amerika	2	
 Kanada		
 Meksika	2	
+Küba		
 Brezilya		
 Arjantin		
 Şili		
 Kolombiya		
 Peru		
+Venezuela		
 Avustralya		
 Avrupa	2	
 Asya		
 Afrika	2	
-Antarktika	
-Washington		
+Antarktika		
+Anadolu		
+Trakya		
+Kıbrıs		
 Berlin		
 Paris		
 Londra		
 Madrid		
-Roma		
 Atina		
 Brüksel		
 Amsterdam		
 Viyana		
-Bern		
 Kopenhag		
-Dublin		
 Lizbon		
 Prag		
 Budapeşte		
@@ -140,8 +183,7 @@ Bükreş
 Sofya		
 Belgrad		
 Zagreb		
-Saraybosna		
-Tiran		
+Saraybosna	2	
 Bakü		
 Tahran		
 Bağdat		
@@ -149,195 +191,123 @@ Bağdat
 Beyrut		
 Amman		
 Riyad		
-Abu Dabi		
 Doha		
-Kuveyt		
-Manama		
-Muscat		
-İslamabad		
-Katmandu		
-Dhaka		
 Bangkok		
 Cakarta		
-Hanoi		
 Manila		
 Seul		
+Tokyo		
+Pekin		
 Taşkent		
 Aşkabat		
 Bişkek		
-Düşanbe		
 Erivan		
 Tiflis		
 Kiev		
 Minsk		
-Vilnius		
-Riga		
-Tallinn		
-Helsinki		
 Varşova		
-Bratislava		
-Ljubljana		
-Podgorica		
 Üsküp		
 Nairobi		
-Addis Ababa		
-Pretoria		
 Kahire		
-Rabat		
-Dakar		
-Abuja		
-Kinşasa		
-Buenos Aires		
-Santiago		
-Lima		
-Bogota		
-Caracas		
-Kanberra		
-Wellington		
-Ottawa		
-Mexico City		
 Havana		
 Montreal		
-Kadıköy		
-Beşiktaş		
+Moskova		
+Lefkoşa		
+Barselona		
+Münih		
+Hamburg		
+Frankfurt		
+Milano		
+Venedik		
+Selanik		
+Kadıköy	2	
+Beşiktaş	2	
 Üsküdar		
-Şişli		
-Bakırköy		
-Fatih		
-Beyoğlu		
-Sarıyer		
-Maltepe		
-Kartal		
+Bakırköy	2	
+Beyoğlu	1	
+Sarıyer	2	
+Maltepe	1	
 Pendik		
-Sultanbeyli		
-Sancaktepe		
-Çekmeköy		
-Tuzla		
-Ataşehir		
+Sultanbeyli	2	
+Sancaktepe	2	
+Çekmeköy	2	
+Ataşehir	2	
 Ümraniye		
-Gaziosmanpaşa		
-Esenler		
-Bağcılar		
-Güngören		
-Bahçelievler		
-Küçükçekmece		
-Büyükçekmece		
+Gaziosmanpaşa	4	
+Bahçelievler	3	
+Küçükçekmece	2	
+Büyükçekmece	2	
 Silivri		
 Çatalca		
-Arnavutköy		
-Başakşehir		
-Esenyurt		
-Avcılar		
-Beylikdüzü		
-Sultangazi		
-Kağıthane		
-Eyüpsultan		
-Bayrampaşa		
-Zeytinburnu		
-Adalar		
+Arnavutköy	3	
+Başakşehir	2	
+Esenyurt	2	
+Beylikdüzü	2	
+Sultangazi	2	
+Kağıthane	2	
+Kâğıthane	2	
+Eyüpsultan	2	
+Bayrampaşa	2	
+Zeytinburnu	2	
 Çankaya		
 Keçiören		
-Yenimahalle		
-Mamak		
-Sincan		
+Yenimahalle	2	
 Etimesgut		
-Altındağ		
-Pursaklar		
-Gölbaşı		
+Gölbaşı	1	
 Polatlı		
-Konak		
-Karşıyaka		
+Karşıyaka	2	
 Bornova		
 Buca		
-Bayraklı		
 Çiğli		
-Gaziemir		
-Karabağlar		
+Gaziemir	2	
 Torbalı		
 Menemen		
-Nilüfer		
-Osmangazi		
-Yıldırım		
-Seyhan		
-Çukurova		
+Osmangazi	2	
+Çukurova	2	
 Yüreğir		
 Mezitli		
-Akdeniz		
-Toroslar		
-Muratpaşa		
-Kepez		
-Konyaaltı		
-Selçuklu		
-Meram		
-Erenler		
-Adapazarı		
+Muratpaşa	2	
+Konyaaltı	1	
+Adapazarı	2	
 Serdivan		
 Çorlu		
-Süleymanpaşa		
-Kapaklı		
-Yakutiye		
+Süleymanpaşa	3	
 Palandöken		
-Aziziye		
-Merkezefendi		
-Pamukkale		
+Merkezefendi	2	
+Pamukkale	2	
 Edremit		
 Bandırma		
 İnegöl		
 Gemlik		
 Nusaybin		
-Kızıltepe		
+Kızıltepe	2	
 Siverek		
-Ceyhan		
 Kozan		
 İskenderun		
-Dörtyol		
 Antakya		
-Defne		
-Arsuz		
 Tarsus		
-Erdemli		
 Anamur		
 Alanya		
 Manavgat		
-Serik		
-Kaş		
 Fethiye		
 Bodrum		
 Milas		
-Kuşadası		
+Kuşadası	2	
 Nazilli		
-Söke		
 Didim		
-Çeşme		
-Urla		
 Bergama		
-Ödemiş		
-Tire		
 Niksar		
 Ünye		
 Fatsa		
-Ardeşen		
-Ortahisar		
-Akçaabat		
+Akçaabat	2	
 Bolvadin		
-Sandıklı		
-Dinar		
-Afyon		
-Merkez		
-Elbistan		
+Elbistan	2	
 Afşin		
 Göksun		
-Düziçi		
 Kadirli		
 İslahiye		
-Nurdağı		
 Reyhanlı		
-Samandağ		
-Kırıkhan		
-Belen		
-Erzin		
-Payas		
-Hassa		
-Kumlu		
-Altınözü		
-Yayladağı		
+Samandağ	2	
+Kırıkhan	2	
+Altınözü	2	
+Düziçi	1	

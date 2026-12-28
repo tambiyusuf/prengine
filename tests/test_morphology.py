@@ -33,7 +33,7 @@ def test_analyze_kok_ve_ek_sirasi():
         hit = analyze(word)
         assert hit is not None, word
         assert hit.root == root, word
-        assert [s.form for s in hit.segments] == forms, word
+        assert [word[s.start : s.end] for s in hit.segments] == forms, word
 
 
 def test_morphology_vurgu_ornekleri():
