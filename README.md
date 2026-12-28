@@ -34,3 +34,4 @@ Sonuç ekrana yazılır, ayrıntılı rapor yereldeki `raporlar/` klasörüne d�
 ## Bilinen sınırlar
 
 `kapatma` gibi hem emir kipi hem ad olan sözcükler şimdilik ad gibi vurgulanır; bağlam ayrımı yok.
+E-posta, web adresi, coğrafi koordinat, IBAN ve harita ölçeği (ör. 1:1.000.000) okunmaz; yazıldığı gibi kalır.

@@ -179,9 +179,23 @@ def try_read_money_unit(
             skip.add(index + 1)
             spoken = _lira_phrase(core_body)
             return _attach_suffix(_apply_unit_suffix(spoken, unit_tail), num_tail), skip
-        if head in ("km", "m", "cm", "kg", "g"):
+        units = _load_units()
+        if (
+            head == "km"
+            and index + 3 < len(tokens)
+            and tokens[index + 2].kind == "symbol"
+            and tokens[index + 2].text == "/"
+            and tokens[index + 3].kind == "word"
+            and tokens[index + 3].text == "sa"
+        ):
+            spoken, _stem = units["km/sa"]
+            skip.update({index + 1, index + 2, index + 3})
+            amt = _amount_words(core_body)
+            base = f"{amt} {spoken}"
+            return _attach_suffix(base, num_tail), skip
+        if head in units:
             skip.add(index + 1)
-            spoken, stem = _load_units()[head]
+            spoken, _stem = units[head]
             amt = _amount_words(core_body)
             base = f"{amt} {spoken}"
             return _attach_suffix(_apply_unit_suffix(base, unit_tail), num_tail), skip

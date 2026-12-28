@@ -256,9 +256,12 @@ def _ordinal_context(tokens: list[Token], index: int, prepared: str) -> bool:
     return ch == lower_tr(ch)
 
 
+_RANGE_DASH = frozenset({"-", "\u2013", "\u2014"})
+
+
 def _range_spelled(tokens: list[Token], index: int, left_body: str) -> str | None:
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
-    if nxt is None or nxt.kind != "punct" or nxt.text != "-":
+    if nxt is None or nxt.kind != "punct" or nxt.text not in _RANGE_DASH:
         return None
     nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
     if nxt2 is None or nxt2.kind != "number":
@@ -330,7 +333,7 @@ def ordinal_dot_index(tokens: list[Token], index: int, prepared: str) -> int | N
 
 def range_extra_indices(tokens: list[Token], index: int) -> set[int]:
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
-    if nxt is None or nxt.kind != "punct" or nxt.text != "-":
+    if nxt is None or nxt.kind != "punct" or nxt.text not in _RANGE_DASH:
         return set()
     nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
     if nxt2 is None or nxt2.kind != "number":
@@ -338,6 +341,130 @@ def range_extra_indices(tokens: list[Token], index: int) -> set[int]:
     if "'" in nxt2.text:
         return set()
     return {index + 1, index + 2}
+
+
+def _frac_body(tok: Token) -> str:
+    return _split_number_token(tok.text)[0]
+
+
+def _next_meaningful(tokens: list[Token], index: int) -> Token | None:
+    j = index + 1
+    while j < len(tokens) and tokens[j].kind == "punct" and tokens[j].text == ".":
+        j += 1
+    if j < len(tokens):
+        return tokens[j]
+    return None
+
+
+def try_read_colloquial_fraction(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+    if nxt is None or (nxt.kind, nxt.text) not in (
+        ("punct", "/"),
+        ("symbol", "/"),
+    ):
+        return None
+    if nxt2 is None or nxt2.kind != "number":
+        return None
+    left = _frac_body(tok)
+    right = _frac_body(nxt2)
+    after = _next_meaningful(tokens, index + 2)
+    if after is None or after.kind != "word":
+        return None
+    if left == "1" and right == "2":
+        return "yarım", {index, index + 1, index + 2}
+    if left == "1" and right == "4":
+        return "çeyrek", {index, index + 1, index + 2}
+    return None
+
+
+def try_read_bucuk_fraction(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number" or _frac_body(tok) != "1":
+        return None
+    one = tokens[index + 1] if index + 1 < len(tokens) else None
+    slash = tokens[index + 2] if index + 2 < len(tokens) else None
+    two = tokens[index + 3] if index + 3 < len(tokens) else None
+    if one is None or one.kind != "number" or _frac_body(one) != "1":
+        return None
+    if slash is None or (slash.kind, slash.text) not in (
+        ("punct", "/"),
+        ("symbol", "/"),
+    ):
+        return None
+    if two is None or two.kind != "number" or _frac_body(two) != "2":
+        return None
+    after = _next_meaningful(tokens, index + 3)
+    if after is None or after.kind != "word":
+        return None
+    return "bir buçuk", {index, index + 1, index + 2, index + 3}
+
+
+_ARITH_OPS = {
+    "+": "artı",
+    "=": "eşittir",
+    "×": "çarpı",
+    "÷": "bölü",
+    "*": "çarpı",
+}
+
+
+def _arith_operand(tok: Token) -> str | None:
+    if tok.kind != "number":
+        return None
+    body, tail = _split_number_token(tok.text)
+    if tail:
+        return None
+    return _spell_number_body(body)
+
+
+def try_read_arithmetic(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    left_tok = tokens[index]
+    left = _arith_operand(left_tok)
+    if left is None:
+        return None
+    op_i = index + 1
+    if op_i >= len(tokens) or tokens[op_i].kind != "symbol":
+        return None
+    op_sym = tokens[op_i].text
+    op_word = _ARITH_OPS.get(op_sym)
+    if op_word is None:
+        return None
+    right_i = op_i + 1
+    if right_i >= len(tokens):
+        return None
+    right = _arith_operand(tokens[right_i])
+    if right is None:
+        return None
+    skip = {index, op_i, right_i}
+    eq_i = right_i + 1
+    if (
+        eq_i + 1 < len(tokens)
+        and tokens[eq_i].kind == "symbol"
+        and tokens[eq_i].text == "="
+    ):
+        result = _arith_operand(tokens[eq_i + 1])
+        if result is None:
+            return None
+        skip |= {eq_i, eq_i + 1}
+        spoken = f"{left} {op_word} {right} eşittir {result}"
+        return spoken, skip
+    if op_sym == "=":
+        return None
+    spoken = f"{left} {op_word} {right}"
+    return spoken, skip
 
 
 def normalize_numbers_in_text(text: str) -> str:

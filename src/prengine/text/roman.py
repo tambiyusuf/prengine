@@ -8,6 +8,7 @@ from prengine.text.numbers import ordinal_to_words
 from prengine.text.tokens import Token, lower_tr
 
 _ROMAN_WORD = re.compile(r"^[IVX]+$", re.IGNORECASE)
+_ORDINAL_HEADS = frozenset({"yüzyıl", "bölüm", "kısım", "cilt", "dönem"})
 
 
 def _roman_int_ivx(s: str) -> int:
@@ -59,11 +60,14 @@ def try_read_roman(
 
     dot_idx = index + 1
     name_i = _dot_then_word(tokens, dot_idx)
-    if name_i is not None and _title_upper(tokens[name_i].text):
-        spoken = f"{ordinal_to_words(n)} {tokens[name_i].text}"
-        return spoken, {index, dot_idx, name_i}
-
     if name_i is not None:
+        head = lower_tr(tokens[name_i].text)
+        if head in _ORDINAL_HEADS:
+            spoken = f"{ordinal_to_words(n)} {tokens[name_i].text}"
+            return spoken, {index, dot_idx, name_i}
+        if _title_upper(tokens[name_i].text):
+            spoken = f"{ordinal_to_words(n)} {tokens[name_i].text}"
+            return spoken, {index, dot_idx, name_i}
         return None
 
     if len(tok.text) < 2:

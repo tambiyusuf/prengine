@@ -18,6 +18,9 @@ from prengine.text.numbers import (
     ordinal_dot_index,
     range_extra_indices,
     spell_number_token,
+    try_read_arithmetic,
+    try_read_bucuk_fraction,
+    try_read_colloquial_fraction,
 )
 from prengine.text.roman import try_read_roman
 from prengine.text.tokens import Token, prepare_text, tokenize
@@ -32,10 +35,15 @@ _QUOTE_MAP = str.maketrans(
         "\u00bb": '"',
     }
 )
+_UNICODE_FRAC = {"\u00bd": "1/2", "\u00bc": "1/4", "\u00be": "3/4"}
 
 
 def _simplify(text: str) -> str:
     metin = prepare_text(text).translate(_QUOTE_MAP)
+    for src, dst in _UNICODE_FRAC.items():
+        metin = metin.replace(src, dst)
+    metin = re.sub(r"m\s*\u00b2", " metrekare", metin, flags=re.IGNORECASE)
+    metin = metin.replace("m²", " metrekare")
     metin = re.sub(r"\s+", " ", metin)
     return metin.strip()
 
@@ -124,6 +132,15 @@ def normalize_text(text: str) -> str:
         if handled is None:
             handled = _try_colon_pair(tokens, i)
 
+        if handled is None and tok.kind == "number":
+            handled = try_read_bucuk_fraction(tokens, i)
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_colloquial_fraction(tokens, i)
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_arithmetic(tokens, i)
+
         if handled is None and (
             tok.kind == "number"
             and i + 2 < len(tokens)
@@ -163,6 +180,12 @@ def normalize_text(text: str) -> str:
             last = max(abbrev[1])
             pos = tokens[last].end
             i = last + 1
+            continue
+
+        if tok.kind == "symbol" and tok.text == "&":
+            parts.append("ve")
+            pos = tok.end
+            i += 1
             continue
 
         parts.append(tok.text)
