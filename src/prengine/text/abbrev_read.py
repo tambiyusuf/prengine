@@ -6,8 +6,11 @@ import csv
 import re
 from importlib.resources import files
 
+from prengine.text.morphology import _roots
 from prengine.text.syllables import syllabify
 from prengine.text.tokens import Token, lower_tr
+
+_LETTER_DIGIT_RE = re.compile(r"^([A-ZÇĞİÖŞÜ]+)(\d+)$")
 
 _EXPANSIONS: dict[str, str] | None = None
 _READINGS: dict[str, str] | None = None
@@ -17,6 +20,7 @@ _LETTER_NAMES: dict[str, str] = {
     "b": "be",
     "c": "ce",
     "ç": "çe",
+    "ğ": "ğe",
     "d": "de",
     "f": "fe",
     "g": "ge",
@@ -44,6 +48,9 @@ _VOWEL_READINGS = {
     "Ö": "ö",
     "U": "u",
     "Ü": "ü",
+    "Ç": "ç",
+    "Ğ": "ğ",
+    "Ş": "ş",
 }
 _TR_CONSONANT_PAIRS = frozenset(
     {
@@ -224,6 +231,39 @@ def _vowelless(word: str) -> bool:
     return bool(letters) and not any(ch in _VOWELS for ch in letters)
 
 
+def _emphasized_root_word(word: str) -> bool:
+    if not _word_all_upper(word):
+        return False
+    return lower_tr(word) in _roots()
+
+
+def _upper_letters_spoken(
+    word: str,
+    *,
+    sentence_all_upper: bool,
+    mixed_case: bool,
+    has_following_dot: bool,
+) -> str | None:
+    readings = _load_readings()
+    if word in readings:
+        return readings[word]
+    if _emphasized_root_word(word):
+        return None
+    if _preserve_as_word(word):
+        return None
+    if sentence_all_upper:
+        return None
+    if len(word) >= 3 and _word_like_acronym(word):
+        return word
+    if _vowelless(word) and len(word) >= 2:
+        return _letter_by_letter(word)
+    if 2 <= len(word) <= 4 and _word_all_upper(word):
+        return _letter_by_letter(word)
+    if len(word) == 1 and _is_upper_letter(word):
+        return _VOWEL_READINGS.get(word, _letter_by_letter(word))
+    return None
+
+
 def expand_abbrev_word(
     word: str,
     *,
@@ -232,6 +272,9 @@ def expand_abbrev_word(
     mixed_case: bool = False,
 ) -> str | None:
     if len(word) == 1 and _is_upper_letter(word):
+        return None
+
+    if has_following_dot and re.fullmatch(r"[IVX]+", word, re.IGNORECASE):
         return None
 
     if "'" in word:
@@ -283,11 +326,18 @@ def expand_abbrev_word(
     if _preserve_as_word(word):
         return None
 
-    if sentence_all_upper or mixed_case:
-        if sentence_all_upper:
-            return None
-        if _vowelless(word) and len(word) >= 3:
-            return _letter_by_letter(word)
+    if sentence_all_upper:
+        return None
+
+    if mixed_case:
+        spoken = _upper_letters_spoken(
+            word,
+            sentence_all_upper=False,
+            mixed_case=True,
+            has_following_dot=has_following_dot,
+        )
+        if spoken is not None:
+            return spoken
         return None
 
     if has_following_dot and re.fullmatch(r"[IVX]+", word, re.IGNORECASE):
@@ -307,6 +357,117 @@ def expand_abbrev_word(
     return None
 
 
+def expand_letter_digit_word(
+    word: str,
+    *,
+    sentence_all_upper: bool,
+    mixed_case: bool,
+) -> str | None:
+    m = _LETTER_DIGIT_RE.fullmatch(word)
+    if not m:
+        return None
+    letters, digits = m.group(1), m.group(2)
+    from prengine.text.numbers import spell_digit_body
+
+    head = expand_abbrev_word(
+        letters,
+        sentence_all_upper=sentence_all_upper,
+        has_following_dot=False,
+        mixed_case=mixed_case,
+    )
+    if head is None:
+        head = _upper_letters_spoken(
+            letters,
+            sentence_all_upper=sentence_all_upper,
+            mixed_case=mixed_case,
+            has_following_dot=False,
+        )
+    if head is None:
+        return None
+    return f"{head} {spell_digit_body(digits)}"
+
+
+def _match_abbrev_literal(
+    tokens: list[Token],
+    index: int,
+    literal: str,
+) -> tuple[bool, set[int]]:
+    pos = index
+    i = 0
+    used: set[int] = set()
+    while i < len(literal):
+        if literal[i] == ".":
+            if (
+                pos >= len(tokens)
+                or tokens[pos].kind != "punct"
+                or tokens[pos].text != "."
+            ):
+                return False, set()
+            used.add(pos)
+            pos += 1
+            i += 1
+            continue
+        j = i
+        while j < len(literal) and literal[j] not in ".:":
+            j += 1
+        part = literal[i:j]
+        if (
+            pos >= len(tokens)
+            or tokens[pos].kind != "word"
+            or tokens[pos].text != part
+        ):
+            return False, set()
+        used.add(pos)
+        pos += 1
+        i = j
+    if i < len(literal):
+        if literal[i] == ":":
+            if (
+                pos >= len(tokens)
+                or tokens[pos].kind != "punct"
+                or tokens[pos].text != ":"
+            ):
+                return False, set()
+            used.add(pos)
+        return True, used
+    return True, used
+
+
+def _try_multi_dot_abbrev(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    expansions = _load_expansions()
+    for key, spoken in expansions.items():
+        if key.count(".") < 2:
+            continue
+        ok, used = _match_abbrev_literal(tokens, index, key)
+        if ok:
+            return spoken, used
+    return None
+
+
+def try_read_letter_hyphen_number(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "word" or len(tok.text) != 1 or not _is_upper_letter(tok.text):
+        return None
+    dash = tokens[index + 1] if index + 1 < len(tokens) else None
+    num = tokens[index + 2] if index + 2 < len(tokens) else None
+    if dash is None or dash.kind != "punct" or dash.text != "-":
+        return None
+    if num is None or num.kind != "number":
+        return None
+    from prengine.text.numbers import _split_number_token, spell_digit_body
+
+    body, _ = _split_number_token(num.text)
+    head = _VOWEL_READINGS.get(tok.text, _letter_by_letter(tok.text))
+    spoken = f"{head} {spell_digit_body(body)}"
+    return spoken, {index, index + 1, index + 2}
+
+
 def expand_abbrev_token(
     tokens: list[Token],
     index: int,
@@ -317,8 +478,34 @@ def expand_abbrev_token(
     tok = tokens[index]
     if tok.kind != "word":
         return None
+
+    multi = _try_multi_dot_abbrev(tokens, index)
+    if multi is not None:
+        return multi
+
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+    nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+
+    if nxt is not None and nxt.kind == "punct" and nxt.text == ":":
+        expansions = _load_expansions()
+        key = f"{tok.text}:"
+        if key in expansions:
+            if key in ("Tel:", "No:") and (
+                nxt2 is None or nxt2.kind != "number"
+            ):
+                return None
+            return expansions[key], {index, index + 1}
+
     has_dot = nxt is not None and nxt.kind == "punct" and nxt.text == "."
+
+    digit_word = expand_letter_digit_word(
+        tok.text,
+        sentence_all_upper=sentence_all_upper,
+        mixed_case=mixed_case,
+    )
+    if digit_word is not None:
+        return digit_word, {index}
+
     out = expand_abbrev_word(
         tok.text,
         sentence_all_upper=sentence_all_upper,

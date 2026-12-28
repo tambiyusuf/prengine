@@ -13,6 +13,8 @@ _UNITS: dict[str, tuple[str, str]] | None = None
 _VOWELS_THIN = frozenset("eiöü")
 _VOWELS_THICK = frozenset("aıou")
 
+_SCALE_WORDS = frozenset({"bin", "milyon", "milyar", "trilyon"})
+
 
 def _load_units() -> dict[str, tuple[str, str]]:
     global _UNITS
@@ -66,7 +68,7 @@ def _amount_words(body: str) -> str:
 
     if "," in body:
         left, right = body.split(",", 1)
-        if right == "5" and len(right) == 1 and left:
+        if right == "5" and len(right) == 1 and left and left != "0":
             return f"{spell_digit_body(left)} buçuk"
         return spell_digit_body(body)
 
@@ -152,11 +154,29 @@ def try_read_money_unit(
         spoken = f"{_amount_words(core_body)} dolar"
         return _attach_suffix(spoken, num_tail), skip
 
+    if body.startswith("€"):
+        spoken = f"{_amount_words(core_body)} euro"
+        return _attach_suffix(spoken, num_tail), skip
+
     if body.startswith("%"):
         spoken = f"yüzde {_amount_words(body)}"
         return _attach_suffix(spoken, num_tail), skip
 
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+
+    if nxt and nxt.kind == "word" and nxt.text in _SCALE_WORDS:
+        scale = nxt.text
+        nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
+        if nxt2 and nxt2.kind == "word":
+            head2, unit_tail = _split_unit_word(nxt2.text)
+            if head2 == "TL":
+                amt = f"{_amount_words(core_body)} {scale}"
+                spoken = f"{amt} lira"
+                skip.update({index + 1, index + 2})
+                return (
+                    _attach_suffix(_apply_unit_suffix(spoken, unit_tail), num_tail),
+                    skip,
+                )
 
     if (
         nxt
@@ -206,16 +226,34 @@ def try_read_money_unit(
             and tokens[index + 2].kind == "symbol"
             and tokens[index + 2].text == "/"
             and tokens[index + 3].kind == "word"
-            and tokens[index + 3].text == "sa"
         ):
-            spoken, _stem = units["km/sa"]
-            skip.update({index + 1, index + 2, index + 3})
-            amt = _amount_words(core_body)
-            base = f"{amt} {spoken}"
-            return _attach_suffix(base, num_tail), skip
-        if head in units:
+            tail_unit = tokens[index + 3].text
+            combo = f"km/{tail_unit}"
+            if combo in units:
+                spoken, _stem = units[combo]
+                skip.update({index + 1, index + 2, index + 3})
+                amt = _amount_words(core_body)
+                base = f"{amt} {spoken}"
+                return _attach_suffix(base, num_tail), skip
+            if (
+                tail_unit == "sa"
+                and "km/sa" in units
+            ):
+                spoken, _stem = units["km/sa"]
+                skip.update({index + 1, index + 2, index + 3})
+                amt = _amount_words(core_body)
+                base = f"{amt} {spoken}"
+                return _attach_suffix(base, num_tail), skip
+        unit_key = head
+        if unit_key == "m" and index + 2 < len(tokens):
+            n2 = tokens[index + 2]
+            if n2.kind == "number" and n2.text in ("2", "3"):
+                unit_key = f"m{n2.text}"
+        if unit_key in units:
             skip.add(index + 1)
-            spoken, _stem = units[head]
+            if unit_key != head:
+                skip.add(index + 2)
+            spoken, _stem = units[unit_key]
             amt = _amount_words(core_body)
             base = f"{amt} {spoken}"
             return _attach_suffix(_apply_unit_suffix(base, unit_tail), num_tail), skip

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import csv
 import re
+from importlib.resources import files
 
 from prengine.text.tokens import Token, lower_tr
+
+_SLASH_IDIOMS: dict[tuple[str, str], str] | None = None
 
 _ONES = (
     "sıfır",
@@ -119,10 +123,24 @@ def _thousands_dot_pattern(body: str) -> bool:
     return bool(re.fullmatch(r"\d{1,3}(?:\.\d{3})+", body))
 
 
+def _spell_times_notation(body: str) -> str | None:
+    low = body.lower()
+    if "x" not in low:
+        return None
+    idx = low.index("x")
+    left, right = body[:idx], body[idx + 1 :]
+    if not left.isdigit() or not right.isdigit():
+        return None
+    return f"{spell_digit_body(left)} çarpı {spell_digit_body(right)}"
+
+
 def spell_digit_body(body: str) -> str:
     """Sayı gövdesini okunuş yazar; tanınmaz biçimde rakamları tek tek okur."""
     if not body:
         return "sıfır"
+    times = _spell_times_notation(body)
+    if times is not None:
+        return times
     body = body.lstrip("₺$€%").rstrip("₺$€")
     if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d+", body):
         left, right = body.rsplit(",", 1)
@@ -286,6 +304,60 @@ def _leading_minus(tokens: list[Token], index: int, prepared: str) -> bool:
     return all(prepared[i].isspace() for i in range(prev.end, tokens[index].start))
 
 
+def _load_slash_idioms() -> dict[tuple[str, str], str]:
+    global _SLASH_IDIOMS
+    if _SLASH_IDIOMS is not None:
+        return _SLASH_IDIOMS
+    path = files("prengine.text").joinpath("data/slash_idioms.tsv")
+    out: dict[tuple[str, str], str] = {}
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            out[(row["left"].strip(), row["right"].strip())] = (
+                row["spoken"].strip()
+            )
+    _SLASH_IDIOMS = out
+    return _SLASH_IDIOMS
+
+
+def try_read_slash_idiom(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    slash = tokens[index + 1] if index + 1 < len(tokens) else None
+    right = tokens[index + 2] if index + 2 < len(tokens) else None
+    if slash is None or slash.kind not in ("punct", "symbol") or slash.text != "/":
+        return None
+    if right is None or right.kind != "number":
+        return None
+    left_body, _ = _split_number_token(tok.text)
+    right_body, _ = _split_number_token(right.text)
+    spoken = _load_slash_idioms().get((left_body, right_body))
+    if spoken is None:
+        return None
+    return spoken, {index, index + 1, index + 2}
+
+
+def plus_reads_artı(tokens: list[Token], plus_i: int, prepared: str) -> bool:
+    if plus_i + 1 >= len(tokens) or tokens[plus_i].kind != "symbol":
+        return False
+    if tokens[plus_i].text != "+":
+        return False
+    num = tokens[plus_i + 1]
+    if num.kind != "number" or num.start != tokens[plus_i].end:
+        return False
+    if tokens[plus_i].start == 0:
+        body, _ = _split_number_token(num.text)
+        if body == "90" or body.startswith("90"):
+            return False
+        return True
+    if prepared[tokens[plus_i].start - 1].isspace():
+        return True
+    return False
+
+
 def minus_at_dash(tokens: list[Token], dash_i: int, prepared: str) -> bool:
     if dash_i + 1 >= len(tokens) or tokens[dash_i].kind != "punct":
         return False
@@ -319,7 +391,16 @@ def spell_number_token(
     index: int,
     prepared: str,
 ) -> str:
+    times_full = _spell_times_notation(token.text)
+    if times_full is not None and re.fullmatch(
+        r"\d+[xX]\d+", token.text, flags=re.IGNORECASE
+    ):
+        return times_full
+
     body, tail = _split_number_token(token.text)
+
+    if tail == "+":
+        return _spell_number_body(body) + " artı"
 
     ule = _ulestirme(body, tail)
     if ule is not None:

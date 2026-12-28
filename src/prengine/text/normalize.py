@@ -8,20 +8,28 @@ from prengine.text.abbrev_read import (
     _mixed_case_text,
     _sentence_all_upper,
     expand_abbrev_token,
+    try_read_letter_hyphen_number,
 )
-from prengine.text.datetime_read import try_read_date_time, try_read_time_range
+from prengine.text.datetime_read import (
+    try_read_date_time,
+    try_read_saat_dot,
+    try_read_time_range,
+)
 from prengine.text.numbers import (
     _attach_suffix,
     _spell_number_body,
     _split_number_token,
-    ordinal_dot_index,
     minus_at_dash,
+    ordinal_dot_index,
+    plus_reads_artı,
     range_extra_indices,
     spell_number_token,
     try_read_arithmetic,
     try_read_bucuk_fraction,
     try_read_colloquial_fraction,
+    try_read_slash_idiom,
 )
+from prengine.text.phone_read import try_read_phone
 from prengine.text.roman import try_read_roman
 from prengine.text.tokens import Token, prepare_text, tokenize
 from prengine.text.units_read import try_read_money_unit
@@ -44,6 +52,7 @@ def _simplify(text: str) -> str:
         metin = metin.replace(src, dst)
     metin = re.sub(r"m\s*\u00b2", " metrekare", metin, flags=re.IGNORECASE)
     metin = metin.replace("m²", " metrekare")
+    metin = re.sub(r"[\"()]", " ", metin)
     metin = re.sub(r"\s+", " ", metin)
     return metin.strip()
 
@@ -97,8 +106,23 @@ def normalize_text(text: str) -> str:
         parts.append(prepared[pos : tok.start])
         handled: tuple[str, set[int]] | None = None
 
+        if handled is None and tok.kind == "word":
+            handled = try_read_letter_hyphen_number(tokens, i)
+
         if (
-            tok.kind == "punct"
+            handled is None
+            and tok.kind == "symbol"
+            and tok.text == "+"
+            and plus_reads_artı(tokens, i, prepared)
+        ):
+            num = tokens[i + 1]
+            body, tail = _split_number_token(num.text)
+            spoken = "artı " + _attach_suffix(_spell_number_body(body), tail)
+            handled = spoken, {i, i + 1}
+
+        if (
+            handled is None
+            and tok.kind == "punct"
             and tok.text == "-"
             and i + 1 < len(tokens)
             and tokens[i + 1].kind == "number"
@@ -119,6 +143,12 @@ def normalize_text(text: str) -> str:
 
         if handled is None and tok.kind == "number":
             handled = try_read_time_range(tokens, i)
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_saat_dot(tokens, i)
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_phone(tokens, i, prepared)
 
         if handled is None and tok.kind == "number":
             body, tail = _split_number_token(tok.text)
@@ -143,6 +173,9 @@ def normalize_text(text: str) -> str:
 
         if handled is None and tok.kind == "number":
             handled = try_read_arithmetic(tokens, i)
+
+        if handled is None and tok.kind == "number":
+            handled = try_read_slash_idiom(tokens, i)
 
         if handled is None and (
             tok.kind == "number"

@@ -51,7 +51,7 @@ def test_roma_ivx_degil_veya_kisaltma():
     assert normalize_text("Cevap C.") == "Cevap C."
     assert normalize_text("M. Kemal") == "M. Kemal"
     assert normalize_text("C. Ronaldo") == "C. Ronaldo"
-    assert normalize_text("Yeni CD.") == "Yeni CD."
+    assert normalize_text("Yeni CD.") == "Yeni ce de."
 
 
 def test_kisaltma_kesme_ve_sicaklik():
@@ -61,6 +61,25 @@ def test_kisaltma_kesme_ve_sicaklik():
     assert normalize_text("25°C'de kaynar.") == "yirmi beş derecede kaynar."
     assert normalize_text("25 C sınıfı") == "yirmi beş C sınıfı"
     assert normalize_text("5 Cem geldi") == "beş Cem geldi"
+
+
+def test_gorev17b_gunluk_kurallari():
+    assert normalize_text("7/24 açık.") == "yedi yirmi dört açık."
+    assert normalize_text("5/24 oranı") == "beş bölü yirmi dört oranı"
+    assert normalize_text("MP3 dosyası") == "me pe üç dosyası"
+    assert normalize_text("A4 kağıt al.") == "a dört kağıt al."
+    assert normalize_text("E-5 kapalı.") == "e beş kapalı."
+    assert normalize_text("Saat 14.30'da buluşalım.") == (
+        "Saat on dört otuzda buluşalım."
+    )
+    assert normalize_text("Fiyat 14.30") == "Fiyat on dört virgül otuz"
+    assert normalize_text("2 sn bekle.") == "iki saniye bekle."
+    assert normalize_text("Sn. kapalı.") == "Sn. kapalı."
+    assert normalize_text("Sıcaklık +5 oldu.") == "Sıcaklık artı beş oldu."
+    assert normalize_text("Vitamin C al.") == "Vitamin C al."
+    assert normalize_text("Cevap C.") == "Cevap C."
+    assert normalize_text("IV. sıra") == "IV. sıra"
+    assert normalize_text("Avrupa'da") == "Avrupa'da"
 
 
 def test_gorev17a_saat_araligi_para_ve_eksi():

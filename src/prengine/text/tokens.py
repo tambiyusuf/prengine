@@ -25,6 +25,10 @@ _LETTER_CLASS = f"[{_LETTERS}]"
 _WORD_RE = re.compile(
     rf"{_LETTER_CLASS}+(?:'{_LETTER_CLASS}+)*",
 )
+_UPPER_RUN_DIGIT = re.compile(
+    rf"[A-ZÇĞİÖŞÜ]+\d+",
+)
+_M_UNIT = re.compile(r"m[23³]\b")
 _NUMBER_RE = re.compile(
     rf"""
     [₺$€%]?
@@ -33,8 +37,10 @@ _NUMBER_RE = re.compile(
         | \d{{1,2}}[./]\d{{1,2}}[./]\d{{2,4}}
         | \d{{1,3}}(?:\.\d{{3}})+,\d+
         | \d{{1,2}}\.\d{{2}}(?:'{_LETTER_CLASS}+)?(?![0-9.])
+        | \d+[xX]\d+
         | \d{{1,3}}(?:\.\d{{3}})+
         | \d+,\d+
+        | \d{{2,}}\+
         | \d+[₺$€]
         | \d+
     )
@@ -82,6 +88,20 @@ def tokenize(text: str) -> list[Token]:
             continue
 
         kalan = prepared[i:]
+
+        m = _M_UNIT.match(kalan)
+        if m:
+            parca = m.group(0)
+            sonuc.append(Token(parca, "word", i, i + len(parca)))
+            i += len(parca)
+            continue
+
+        m = _UPPER_RUN_DIGIT.match(kalan)
+        if m:
+            parca = m.group(0)
+            sonuc.append(Token(parca, "word", i, i + len(parca)))
+            i += len(parca)
+            continue
 
         m = _WORD_RE.match(kalan)
         if m:

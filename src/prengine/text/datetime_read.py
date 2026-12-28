@@ -12,7 +12,7 @@ from prengine.text.numbers import (
     _split_number_token,
     int_to_words,
 )
-from prengine.text.tokens import Token
+from prengine.text.tokens import Token, lower_tr
 
 _DATE_BODY = re.compile(r"^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$")
 _TIME_BODY = re.compile(r"^(\d{1,2}):(\d{2})$")
@@ -85,6 +85,25 @@ def _clock_body_spoken(body: str) -> str | None:
             return _spoken_clock(hour, minute, m.group(2))
         return None
     return None
+
+
+def try_read_saat_dot(
+    tokens: list[Token],
+    index: int,
+) -> tuple[str, set[int]] | None:
+    if index < 1:
+        return None
+    prev = tokens[index - 1]
+    if prev.kind != "word" or lower_tr(prev.text) != "saat":
+        return None
+    tok = tokens[index]
+    if tok.kind != "number":
+        return None
+    body, tail = _split_number_token(tok.text)
+    spoken = _clock_body_spoken(body)
+    if spoken is None:
+        return None
+    return _attach_suffix(spoken, tail), {index}
 
 
 def try_read_time_range(
