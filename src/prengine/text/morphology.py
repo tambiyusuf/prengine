@@ -160,6 +160,9 @@ def _search(stem: str, chain: list[Suffix], left: int, found: list) -> None:
                 continue
         elif suffix.name == "kisi_iyelik_1_cogul" and left == 1:
             continue
+        # ünlüden sonra "ile" -yla olur, "okula" okul+a'dır
+        if suffix.form in ("la", "le") and stem[cut - 1] in _VOWELS:
+            continue
         for candidate in _stems(stem[:cut], suffix):
             _search(candidate, [suffix, *chain], left - 1, found)
 
@@ -248,20 +251,7 @@ def _iyor_stress(word: str) -> int | None:
     if at < 2 or word[at - 1] not in "ıiuü":
         return None
     # -mıyor olumsuzdur, vurgu bir hece daha geri gider
-    end = at
-    for neg in (
-        "mıyordu",
-        "miyordu",
-        "muyordu",
-        "müyordu",
-        "mıyor",
-        "miyor",
-        "muyor",
-        "müyor",
-    ):
-        if word.endswith(neg):
-            end = len(word) - len(neg)
-            break
+    end = at - 2 if word[at - 2] == "m" else at
     count = sum(c in _VOWELS for c in word[:end])
     return count - 1 if count else None
 
