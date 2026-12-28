@@ -1,8 +1,12 @@
 # prengine
 
-**0.1.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+**0.1.1 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Model eğitmez, ses üretmez.
+
+## Değişiklikler
+
+**0.1.1:** Günlük metinlerde sayı, birim, para ve kısaltma okunuşları genişletildi; ek çözümlemesiyle vurgu (ör. `olmadı`, `bitiremedim`) iyileşti; `5 Cem` gibi bağlamda yanlış «derece» okunuşu düzeltildi.
 
 ## Kurulum
 
@@ -46,7 +50,7 @@ prepare("Çok güzel…", "piper")
 # 'ˈtʃok ɟyˈzel.'
 
 prepare("İstanbul'da yaşıyoruz.", "kokoro")
-# 'isˈstanbulda jaˈʃɯjoɾuz.'
+# 'isˈtanbulda jaˈʃɯjoɾuz.'
 ```
 
 ## Komut satırı
@@ -85,19 +89,19 @@ Metin argümanı verilmezse komutlar standart girdiden satır satır okur.
 | Fonem (IPA) | 64/64 |
 | Vurgu hecesi | 63/63 |
 
-Komut: `python olcum/olc.py --motor yerel --adim 10`
+Komut: `python olcum/olc.py --motor yerel --adim 0.1.1`
 
 **Dış sınav:** `turkce-tts-sinav` 0.1.2 (2026-12-28). Vikisözlük ve üçüncü parti normalizasyon örnekleriyle karşılaştırma.
 
 | Ölçü | Sonuç |
 |---|---:|
-| Literatür vurgu (kural+sezer) | 73/123 |
-| Vikisözlük vurgu (kesin) | 241/1234 |
+| Literatür vurgu (kural+sezer) | 75/123 |
+| Vikisözlük vurgu (kesin) | 251/1234 |
 | Okunuş tam eşleşme | %62,2 |
 | Okunuş (œ→ø) | %65,8 |
-| Normalizasyon | 49/145 |
+| Normalizasyon | 51/145 |
 
-Literatür vurgu (türe göre): belirsiz 0/8, kural 69/90, sezer 4/33, sözlük 21/43.
+Literatür vurgu (türe göre): belirsiz 0/8, kural 71/90, sezer 4/33, sözlük 22/43.
 
 Vikisözlük ve okunuş başlıklarında listede olmayan özel adlar, yabancı kökenli sözcükler ve bazı sayı biçimleri henüz eksik; yalnızca IBAN, koordinat ve benzeri türler bilerek kapsam dışı bırakılır.
 
