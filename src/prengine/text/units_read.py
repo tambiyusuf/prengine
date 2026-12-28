@@ -62,17 +62,38 @@ def _split_unit_word(text: str) -> tuple[str, str]:
     return text, ""
 
 
-def _amount_words(body: str) -> str:
+def _amount_words(body: str, *, decimal_as_virgul: bool = False) -> str:
     if body.startswith("%"):
         return spell_digit_body(body[1:])
 
     if "," in body:
         left, right = body.split(",", 1)
+        if decimal_as_virgul and right.isdigit():
+            return f"{spell_digit_body(left)} virgül {spell_digit_body(right)}"
         if right == "5" and len(right) == 1 and left and left != "0":
             return f"{spell_digit_body(left)} buçuk"
         return spell_digit_body(body)
 
     return spell_digit_body(body)
+
+
+def _leading_currency_with_scale(
+    body: str,
+    core_body: str,
+    tokens: list[Token],
+    index: int,
+    skip: set[int],
+    unit: str,
+) -> str | None:
+    if not body[:1] in "₺$€":
+        return None
+    nxt0 = tokens[index + 1] if index + 1 < len(tokens) else None
+    if nxt0 is None or nxt0.kind != "word" or nxt0.text not in _SCALE_WORDS:
+        return None
+    virgul = nxt0.text in frozenset({"milyar", "trilyon"})
+    amt = _amount_words(core_body, decimal_as_virgul=virgul)
+    skip.add(index + 1)
+    return f"{amt} {nxt0.text} {unit}"
 
 
 def _lira_phrase(body: str) -> str:
@@ -193,19 +214,29 @@ def try_read_money_unit(
 
     core_body = body.lstrip("₺$€%").rstrip("₺$€")
     if body.startswith("₺") or body.endswith("₺"):
+        scaled = _leading_currency_with_scale(
+            body, core_body, tokens, index, skip, "lira"
+        )
+        if scaled is not None:
+            return _money_out(scaled, num_tail), skip
         spoken = _lira_phrase(core_body)
         return _money_out(spoken, num_tail), skip
 
     if body.startswith("$") or body.endswith("$"):
-        nxt0 = tokens[index + 1] if index + 1 < len(tokens) else None
-        if nxt0 and nxt0.kind == "word" and nxt0.text in _SCALE_WORDS:
-            spoken = f"{_amount_words(core_body)} {nxt0.text} dolar"
-            skip.add(index + 1)
-        else:
-            spoken = _dolar_euro_body(core_body, "dolar")
+        scaled = _leading_currency_with_scale(
+            body, core_body, tokens, index, skip, "dolar"
+        )
+        if scaled is not None:
+            return _money_out(scaled, num_tail), skip
+        spoken = _dolar_euro_body(core_body, "dolar")
         return _money_out(spoken, num_tail), skip
 
     if body.startswith("€") or body.endswith("€"):
+        scaled = _leading_currency_with_scale(
+            body, core_body, tokens, index, skip, "euro"
+        )
+        if scaled is not None:
+            return _money_out(scaled, num_tail), skip
         spoken = _dolar_euro_body(core_body, "euro")
         return _money_out(spoken, num_tail), skip
 

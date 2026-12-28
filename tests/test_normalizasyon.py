@@ -153,6 +153,16 @@ def test_normalize_ikinci_kez_degismez():
         assert bir == iki, f"tekrar normalize değişti: {metin!r}"
 
 
+def test_onde_para_simgesi_buyuk_sayi():
+    assert normalize_text("Bütçe €2 milyon.") == "Bütçe iki milyon euro."
+    assert (
+        normalize_text("$1,5 milyar gelir")
+        == "bir virgül beş milyar dolar gelir"
+    )
+    assert normalize_text("₺40 bin ödedi") == "kırk bin lira ödedi"
+    assert normalize_text("€50 ödedim") == "elli euro ödedim"
+
+
 def test_gorev18_bosluk_ve_tirnak():
     assert normalize_text("Kahve (sıcak).") == "Kahve sıcak."
     assert (
