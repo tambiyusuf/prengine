@@ -45,11 +45,13 @@ def test_strict(profil):
 
 
 def test_yabanci_harf_sozcugu_bolmez():
-    ref = to_ipa("kafe")
-    assert to_ipa("café") == ref
-    assert to_ipa("cafe") == ref
-    assert to_ipa("cafede") == to_ipa("kafede")
-    assert to_ipa("Café'ye") == to_ipa("kafeye")
+    assert to_ipa("kafe") == "kaˈfe"
+    assert to_ipa("café") == "kaˈfe"
+    assert to_ipa("cafe") == "kaˈfe"
+    assert to_ipa("kafede") == "kafeˈde"
+    assert to_ipa("cafede") == "kafeˈde"
+    assert to_ipa("kafeler") == "kafeˈleɾ"
+    assert to_ipa("Café'ye") == "kafeˈje"
     assert to_ipa("Strauß") == to_ipa("Strauss")
 
 

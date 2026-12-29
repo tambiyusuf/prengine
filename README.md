@@ -56,7 +56,7 @@ prepare("Çok güzel…", "piper")
 # 'ˈtʃok ɟyˈzel.'
 
 prepare("🙂 Merhaba café", "kokoro")
-# 'ˈmeɾhaba ˈkafe'
+# 'ˈmeɾhaba kaˈfe'
 
 prepare("İstanbul'da yaşıyoruz.", "kokoro")
 # 'isˈtanbulda jaˈʃɯjoɾuz.'
