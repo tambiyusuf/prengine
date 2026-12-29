@@ -10,6 +10,15 @@ except ImportError as hata:
     ) from hata
 
 from prengine.audio.loudness import measure_loudness
+from prengine.audio.segment import Segment, detect_speech, segment_audio
 from prengine.audio.standardize import Audio, save_wav, standardize_audio
 
-__all__ = ["Audio", "measure_loudness", "save_wav", "standardize_audio"]
+__all__ = [
+    "Audio",
+    "Segment",
+    "detect_speech",
+    "measure_loudness",
+    "save_wav",
+    "segment_audio",
+    "standardize_audio",
+]
