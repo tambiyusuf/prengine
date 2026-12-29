@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import warnings
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -14,10 +15,23 @@ def _stderr_hata(mesaj: str) -> None:
     sys.stderr.write(mesaj.rstrip("\n") + "\n")
 
 
+def _uyari_tek_satir(
+    message: Warning | str,
+    category: type[Warning],
+    filename: str,
+    lineno: int,
+    file: object | None = None,
+    line: str | None = None,
+) -> None:
+    del category, filename, lineno, line
+    hedef = file if file is not None else sys.stderr
+    hedef.write(str(message).rstrip("\n") + "\n")  # type: ignore[union-attr]
+
+
 def _excepthook(exc_type, exc, _tb) -> None:  # noqa: ANN001
     if exc_type is KeyboardInterrupt:
         sys.exit(130)
-    if isinstance(exc, (ValueError, TypeError)):
+    if isinstance(exc, (ValueError, TypeError, FileNotFoundError)):
         _stderr_hata(str(exc))
         sys.exit(2)
     if exc is not None:
@@ -26,14 +40,20 @@ def _excepthook(exc_type, exc, _tb) -> None:  # noqa: ANN001
 
 
 def _sozluk_yukle(yol: str) -> dict[str, str]:
+    from prengine.text.errors import dict_file_missing, dict_file_no_tab
+
     out: dict[str, str] = {}
-    with Path(yol).open(encoding="utf-8", newline="") as f:
+    try:
+        kaynak = Path(yol).open(encoding="utf-8", newline="")
+    except FileNotFoundError as hata:
+        raise dict_file_missing(yol) from hata
+    with kaynak as f:
         for satir_no, satir in enumerate(f, 1):
             satir = satir.rstrip("\n\r")
             if not satir.strip():
                 continue
             if "\t" not in satir:
-                raise ValueError(f"sözlük dosyası satır {satir_no}: sekme yok")
+                raise dict_file_no_tab(yol, satir_no)
             yazim, okunus = satir.split("\t", 1)
             out[yazim] = okunus
     return out
@@ -51,12 +71,15 @@ def _satirlari_isle(fn) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    onceki = sys.excepthook
+    onceki_hook = sys.excepthook
+    onceki_uyari = warnings.showwarning
     sys.excepthook = _excepthook
+    warnings.showwarning = _uyari_tek_satir
     try:
         return _main(argv)
     finally:
-        sys.excepthook = onceki
+        sys.excepthook = onceki_hook
+        warnings.showwarning = onceki_uyari
 
 
 def _main(argv: list[str] | None) -> int:
@@ -89,7 +112,7 @@ def _main(argv: list[str] | None) -> int:
     if getattr(arg, "sozluk", None):
         try:
             sozluk = _sozluk_yukle(arg.sozluk)
-        except (ValueError, TypeError, OSError) as hata:
+        except (ValueError, TypeError, FileNotFoundError, OSError) as hata:
             _stderr_hata(str(hata))
             return 2
 

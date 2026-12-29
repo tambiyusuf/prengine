@@ -77,6 +77,10 @@ def to_ipa(
     normalized: bool = False,
     custom_dict: Mapping[str, str] | None = None,
 ) -> str:
+    from prengine.text.errors import require_custom_dict, require_text
+
+    text = require_text(text, what="to_ipa")
+    require_custom_dict(custom_dict, what="to_ipa")
     if not text:
         return ""
 

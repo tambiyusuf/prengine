@@ -77,8 +77,11 @@ def chunk_text(text: str, max_chars: int = 250) -> list[str]:
 
     Önce paragraf, sonra cümle, sığmazsa virgül, en son boşluk sınırı kullanılır.
     """
+    from prengine.text.errors import chunk_max_chars_error, require_text
+
+    text = require_text(text, what="chunk_text")
     if max_chars < 1:
-        raise ValueError("max_chars en az 1 olmalı")
+        raise chunk_max_chars_error(max_chars)
     out: list[str] = []
     for paragraph in re.split(r"\n\s*\n", prepare_text(text)):
         paragraph = " ".join(paragraph.split())

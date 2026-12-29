@@ -1,10 +1,12 @@
 # prengine
 
-**0.2.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+**0.2.1 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Model eğitmez, ses üretmez.
 
 ## Değişiklikler
+
+**0.2.1:** Hata ve uyarı metinleri Türkçe; her mesajda ne olduğu, konum ve nasıl düzeltileceği yazar. `prepare(strict=False)` atlanan semboller için tek `UserWarning` verir (CLI’da stderr, çıkış kodu 0).
 
 **0.2.0:** Özel sözlük (`custom_dict`), uzun metin parçalama (`chunk_text`), e-posta ve web adresi okunuşu, para birimine uyumlu ekler. `prepare` varsayılan olarak emoji ve modelin tanımadığı sembolleri atlar; `strict=True` ile tek hata mesajında bildirir (önceki sürümdeki gibi anında `ValueError` yoktur).
 
@@ -30,7 +32,7 @@ Python **3.10** veya üzeri gerekir (`requires-python` ile aynı).
 | `add_stress` | Yazımda vurgulu heceyi `ˈ` ile işaretler |
 | `chunk_text` | Metni `max_chars` sınırına göre parçalara böler |
 
-`prepare(metin, profil)` aynı zinciri çalıştırır ve sembolleri modele göre eşler. Varsayılan olarak emoji, başka alfabe ve profilin tanımadığı işaretler atlanır; `strict=True` hepsini yerleriyle tek `ValueError` içinde bildirir. `custom_dict` üç işlevde de kullanılabilir.
+`prepare(metin, profil)` aynı zinciri çalıştırır ve sembolleri modele göre eşler. Varsayılan olarak emoji, başka alfabe ve profilin tanımadığı işaretler atlanır; atlananlar tek bir uyarıda sembol, konum ve profil adıyla bildirilir (CLI stderr, çıkış 0). `strict=True` aynı sembolleri yerleriyle tek `ValueError` içinde bildirir ve nasıl düzeltileceğini yazar. `custom_dict` üç işlevde de kullanılabilir.
 
 ### Örnekler
 
@@ -110,7 +112,7 @@ prengine chunk "Uzun metin…" --max-chars 40
 | Fonem (IPA) | 64/64 |
 | Vurgu hecesi | 63/63 |
 
-Komut: `python olcum/olc.py --motor yerel --adim 0.2.0`
+Komut: `python olcum/olc.py --motor yerel --adim 0.2.1`
 
 **Dış sınav:** `turkce-tts-sinav` 0.1.2 (2026-12-29). Vikisözlük ve üçüncü parti normalizasyon örnekleriyle karşılaştırma.
 

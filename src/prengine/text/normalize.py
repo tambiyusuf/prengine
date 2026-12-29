@@ -88,6 +88,10 @@ def _try_colon_pair(
 def normalize_text(
     text: str, *, custom_dict: Mapping[str, str] | None = None
 ) -> str:
+    from prengine.text.errors import require_custom_dict, require_text
+
+    text = require_text(text, what="normalize_text")
+    require_custom_dict(custom_dict, what="normalize_text")
     if not text:
         return text
 

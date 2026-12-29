@@ -5,6 +5,12 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 
+from prengine.text.errors import (
+    custom_dict_empty_key_error,
+    custom_dict_type_error,
+    require_custom_dict,
+    require_text,
+)
 from prengine.text.tokens import lower_tr, prepare_text
 
 
@@ -14,16 +20,20 @@ def apply_custom(text: str, custom_dict: Mapping[str, str] | None) -> str:
     Tamamı büyük anahtar (IT) yalnız büyük yazımı bulur, "it" sözcüğüne dokunmaz.
     Diğer anahtarlarda büyük-küçük harf ayrımı yoktur.
     """
+    text = require_text(text, what="custom_dict uygulaması")
+    custom_dict = require_custom_dict(custom_dict, what="custom_dict")
     if not custom_dict:
         return text
     exact: dict[str, str] = {}
     loose: dict[str, str] = {}
     for key, value in custom_dict.items():
-        if not isinstance(key, str) or not isinstance(value, str):
-            raise TypeError("custom_dict anahtarları ve değerleri metin olmalı")
+        if not isinstance(key, str):
+            raise custom_dict_type_error(key, kind="anahtarı")
+        if not isinstance(value, str):
+            raise custom_dict_type_error(value, kind="değeri")
         name = prepare_text(key).strip()
         if not name:
-            raise ValueError("custom_dict içinde boş anahtar var")
+            raise custom_dict_empty_key_error()
         exact[name] = value
         if name != name.upper():
             # hem Türkçe hem İngilizce küçültme: "Wifi" → "WIFI"

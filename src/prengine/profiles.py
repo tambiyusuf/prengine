@@ -8,6 +8,12 @@ from typing import Literal
 
 from prengine.text import normalize_text, to_ipa
 from prengine.text.custom import apply_custom
+from prengine.text.errors import (
+    prepare_symbol_error,
+    require_custom_dict,
+    require_text,
+    warn_prepare_symbols_skipped,
+)
 from prengine.text.foreign import drop_unknown, unknown_symbols
 from prengine.text.g2p import core_phoneme_tokens
 
@@ -159,11 +165,6 @@ def _invalid_symbols(text: str, allowed: frozenset[str]) -> list[tuple[str, int]
     return bad
 
 
-def _symbol_error(bad: list[tuple[str, int]]) -> ValueError:
-    parcalar = ", ".join(f"{ch!r} konum {konum}" for ch, konum in bad)
-    return ValueError(f"izin verilmeyen sembol: {parcalar}")
-
-
 def prepare(
     text: str,
     profile: str | Profile,
@@ -175,12 +176,17 @@ def prepare(
 
     Okunamayan işaretler atlanır; strict=True ise hepsi tek ValueError ile bildirilir.
     """
+    text = require_text(text, what="prepare")
+    require_custom_dict(custom_dict, what="prepare")
     prof = get_profile(profile) if isinstance(profile, str) else profile
+    skipped: list[tuple[str, int]] = []
     text = apply_custom(text, custom_dict)
     if strict:
         bad = unknown_symbols(text)
         if bad:
-            raise _symbol_error(bad)
+            raise prepare_symbol_error(bad, prof.name)
+    else:
+        skipped.extend(unknown_symbols(text))
     text = drop_unknown(text)
     if prof.input == "text":
         out = normalize_text(text)
@@ -189,8 +195,11 @@ def prepare(
     out = _apply_symbol_map(out, prof.symbol_map)
     if prof.allowed is not None:
         bad = _invalid_symbols(out, prof.allowed)
-        if bad and strict:
-            raise _symbol_error(bad)
         if bad:
+            if strict:
+                raise prepare_symbol_error(bad, prof.name)
+            skipped.extend(bad)
             out = "".join(ch for ch in out if ch in prof.allowed)
+    if not strict:
+        warn_prepare_symbols_skipped(skipped, prof.name)
     return out
