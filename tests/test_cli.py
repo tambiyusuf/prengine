@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 import subprocess
 import sys
 import wave
+from contextlib import redirect_stderr, redirect_stdout
 
 import numpy as np
 
@@ -17,6 +19,16 @@ def _run(*args: str) -> subprocess.CompletedProcess[str]:
         encoding="utf-8",
         check=False,
     )
+
+
+def _run_ses(*args: str) -> tuple[int, str, str]:
+    from prengine.cli import main
+
+    out = io.StringIO()
+    err = io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        kod = main(list(args))
+    return kod, out.getvalue(), err.getvalue()
 
 
 def test_cli_version():
@@ -109,3 +121,74 @@ def test_cli_standardize_olmayan_cikti_klasoru(tmp_path):
     assert sonuc.returncode == 2
     assert "c.wav" in sonuc.stderr
     assert "klasörü" in sonuc.stderr
+
+
+def test_cli_split_basarili(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5), (8, 12)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=14)
+    klasor = tmp_path / "parcalar"
+    kod, cikti, _ = _run_ses(
+        "split",
+        str(girdi),
+        str(klasor),
+        "--min-sec",
+        "2",
+        "--max-sec",
+        "12",
+    )
+    assert kod == 0
+    assert "uzun.wav:" in cikti and "parça" in cikti
+    assert len(list(klasor.glob("uzun_*.wav"))) == 2
+
+
+def test_cli_split_elendi_satiri(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5), (9, 9.5)],
+    )
+    girdi = _cli_wav(tmp_path / "kayit.wav", 24000, saniye=12)
+    kod, cikti, _ = _run_ses("split", str(girdi), str(tmp_path / "out"))
+    assert kod == 0
+    assert "elendi" in cikti
+    assert "en az 2 sn" in cikti
+
+
+def test_cli_split_mevcut_dosya(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=8)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    (klasor / "uzun_0001.wav").write_bytes(b"eski")
+    kod, _, hata = _run_ses("split", str(girdi), str(klasor))
+    assert kod == 2
+    assert "uzun_0001.wav" in hata
+    assert "zaten var" in hata
+    assert (klasor / "uzun_0001.wav").read_bytes() == b"eski"
+
+
+def test_cli_split_konusma_yok(tmp_path, monkeypatch):
+    monkeypatch.setattr("prengine.audio.segment.detect_speech", lambda _ses: [])
+    girdi = _cli_wav(tmp_path / "sessiz.wav", 24000, saniye=3)
+    kod, _, hata = _run_ses("split", str(girdi), str(tmp_path / "out"))
+    assert kod == 2
+    assert "sessiz.wav" in hata
+    assert "konuşma bulunamadı" in hata
+
+
+def test_cli_split_hatali_sure(tmp_path):
+    girdi = _cli_wav(tmp_path / "a.wav", 24000)
+    kod, _, hata = _run_ses(
+        "split",
+        str(girdi),
+        str(tmp_path / "out"),
+        "--max-sec",
+        "1",
+    )
+    assert kod == 2
+    assert "max_sec" in hata

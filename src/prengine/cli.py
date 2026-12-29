@@ -63,18 +63,55 @@ def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
     )
 
 
+def _zaman_damgasi(saniye: float) -> str:
+    dakika = int(saniye // 60)
+    kalan = saniye - dakika * 60
+    metin = f"{kalan:.1f}".replace(".", ",")
+    return f"{dakika}:{metin}" if dakika else metin
+
+
+def _sure_uzun(saniye: float) -> str:
+    toplam = int(round(saniye))
+    dakika, sn = divmod(toplam, 60)
+    if dakika:
+        return f"{dakika} dk {sn} sn"
+    return f"{sn} sn"
+
+
 def _ses_uyarilari_ac() -> logging.Handler:
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(logging.Formatter("%(message)s"))
-    kayit = logging.getLogger("prengine.audio.standardize")
+    kayit = logging.getLogger("prengine.audio")
     kayit.addHandler(handler)
     kayit.setLevel(logging.WARNING)
     return handler
 
 
 def _ses_uyarilari_kapat(handler: logging.Handler) -> None:
-    kayit = logging.getLogger("prengine.audio.standardize")
+    kayit = logging.getLogger("prengine.audio")
     kayit.removeHandler(handler)
+
+
+def _ses_calistir(islem) -> int:
+    try:
+        import prengine.audio as ses  # noqa: F401
+    except ImportError as hata:
+        _stderr_hata(str(hata))
+        return 2
+    uyari = _ses_uyarilari_ac()
+    try:
+        return islem()
+    finally:
+        _ses_uyarilari_kapat(uyari)
+
+
+def _wav_kaydet(save_wav, ses, yol: Path) -> int:
+    try:
+        save_wav(ses, yol)
+        return 0
+    except OSError as hata:
+        _stderr_hata(_wav_yazma_hatasi(hata, yol))
+        return 2
 
 
 def _sozluk_yukle(yol: str) -> dict[str, str]:
@@ -150,6 +187,14 @@ def _main(argv: list[str] | None) -> int:
     p_ses.add_argument("--sample-rate", type=int, default=24000, metavar="HZ")
     p_ses.add_argument("--loudness", type=float, default=-23, metavar="LUFS")
 
+    p_bol = alt.add_parser("split", help="uzun kaydı eğitim parçalarına böl")
+    p_bol.add_argument("girdi", metavar="GİRDİ")
+    p_bol.add_argument("klasor", metavar="KLASÖR")
+    p_bol.add_argument("--min-sec", type=float, default=2, metavar="SN")
+    p_bol.add_argument("--max-sec", type=float, default=12, metavar="SN")
+    p_bol.add_argument("--sample-rate", type=int, default=24000, metavar="HZ")
+    p_bol.add_argument("--loudness", type=float, default=-23, metavar="LUFS")
+
     arg = parser.parse_args(argv)
 
     sozluk: Mapping[str, str] | None = None
@@ -222,24 +267,44 @@ def _main(argv: list[str] | None) -> int:
         return 0
 
     if arg.komut == "standardize":
-        try:
+
+        def _standardize() -> int:
             from prengine.audio import save_wav, standardize_audio
-        except ImportError as hata:
-            _stderr_hata(str(hata))
-            return 2
 
-        girdi = Path(arg.girdi).resolve()
-        cikti = Path(arg.cikti).resolve()
-        if girdi == cikti:
-            ad = girdi.name
-            _stderr_hata(
-                f"{ad}: girdi ve çıktı aynı dosya. Kaydın üzerine yazılmaz; "
-                "çıktı için başka bir dosya adı verin."
+            girdi = Path(arg.girdi).resolve()
+            cikti = Path(arg.cikti).resolve()
+            if girdi == cikti:
+                ad = girdi.name
+                _stderr_hata(
+                    f"{ad}: girdi ve çıktı aynı dosya. Kaydın üzerine yazılmaz; "
+                    "çıktı için başka bir dosya adı verin."
+                )
+                return 2
+            try:
+                ses = standardize_audio(
+                    girdi,
+                    sample_rate=arg.sample_rate,
+                    loudness=arg.loudness,
+                )
+            except (ValueError, TypeError, FileNotFoundError) as hata:
+                _stderr_hata(str(hata))
+                return 2
+            if _wav_kaydet(save_wav, ses, cikti) != 0:
+                return 2
+            sys.stdout.write(
+                f"{cikti.name}: {_sure_metni(ses.duration)} sn, {ses.sample_rate} Hz\n"
             )
-            return 2
+            return 0
 
-        uyari = _ses_uyarilari_ac()
-        try:
+        return _ses_calistir(_standardize)
+
+    if arg.komut == "split":
+
+        def _split() -> int:
+            from prengine.audio import save_wav, segment_audio, standardize_audio
+
+            girdi = Path(arg.girdi).resolve()
+            klasor = Path(arg.klasor).resolve()
             try:
                 ses = standardize_audio(
                     girdi,
@@ -250,17 +315,64 @@ def _main(argv: list[str] | None) -> int:
                 _stderr_hata(str(hata))
                 return 2
             try:
-                save_wav(ses, cikti)
-            except OSError as hata:
-                _stderr_hata(_wav_yazma_hatasi(hata, cikti))
+                parcalar = segment_audio(
+                    ses,
+                    min_sec=arg.min_sec,
+                    max_sec=arg.max_sec,
+                )
+            except (ValueError, TypeError) as hata:
+                _stderr_hata(str(hata))
                 return 2
-        finally:
-            _ses_uyarilari_kapat(uyari)
 
-        sys.stdout.write(
-            f"{cikti.name}: {_sure_metni(ses.duration)} sn, {ses.sample_rate} Hz\n"
-        )
-        return 0
+            kaydedilen = [p for p in parcalar if not p.reason]
+            if not kaydedilen:
+                if not parcalar:
+                    _stderr_hata(
+                        f"{girdi.name}: kayıtta konuşma bulunamadı, hiç parça yazılmadı. "
+                        "Kayıt sessiz ya da konuşma gürültüden ayrılamıyor olabilir; "
+                        "doğru dosyayı verdiğinizi kontrol edin."
+                    )
+                else:
+                    _stderr_hata(
+                        f"{girdi.name}: bütün parçalar elendi, hiç parça yazılmadı. "
+                        "min_sec ve max_sec değerlerini ya da kaynak kaydı gözden geçirin."
+                    )
+                return 2
+
+            kok = girdi.stem
+            for no in range(1, len(kaydedilen) + 1):
+                hedef = klasor / f"{kok}_{no:04d}.wav"
+                if hedef.exists():
+                    _stderr_hata(
+                        f"{hedef.name}: çıktı klasöründe bu dosya adı zaten var. "
+                        "Başka bir klasör verin; mevcut parçaların üzerine yazılmaz."
+                    )
+                    return 2
+
+            klasor.mkdir(parents=True, exist_ok=True)
+            elenen_sure = 0.0
+            numara = 0
+            for parca in parcalar:
+                if parca.reason:
+                    elenen_sure += parca.duration
+                    aralik = f"{_zaman_damgasi(parca.start)}-{_zaman_damgasi(parca.end)}"
+                    sys.stdout.write(f"elendi {aralik}: {parca.reason}\n")
+                else:
+                    numara += 1
+                    yol = klasor / f"{kok}_{numara:04d}.wav"
+                    if _wav_kaydet(save_wav, parca.audio, yol) != 0:
+                        return 2
+
+            elenen_adet = len(parcalar) - len(kaydedilen)
+            ozet = (
+                f"{girdi.name}: {len(kaydedilen)} parça, {_sure_uzun(ses.duration)}"
+            )
+            if elenen_adet:
+                ozet += f"; {elenen_adet} parça elendi, {_sure_uzun(elenen_sure)}"
+            sys.stdout.write(ozet + "\n")
+            return 0
+
+        return _ses_calistir(_split)
 
     _stderr_hata("bilinmeyen komut")
     return 2
