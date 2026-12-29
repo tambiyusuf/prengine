@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import errno
+import logging
 import sys
 import warnings
 from collections.abc import Mapping
@@ -37,6 +39,42 @@ def _excepthook(exc_type, exc, _tb) -> None:  # noqa: ANN001
     if exc is not None:
         _stderr_hata(str(exc))
         sys.exit(2)
+
+
+def _sure_metni(saniye: float) -> str:
+    return f"{saniye:.1f}".replace(".", ",")
+
+
+def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
+    ad = dosya.name
+    if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
+        return (
+            f"{ad}: çıktı dosyasına yazma izni yok. Klasör ve dosya izinlerini kontrol edin."
+        )
+    if hata.errno == errno.ENOENT:
+        return (
+            f"{ad}: çıktı klasörü bulunamadı ({dosya.parent.name}). "
+            "Önce klasörü oluşturun ya da geçerli bir çıktı yolu verin."
+        )
+    if hata.errno == errno.ENOSPC:
+        return f"{ad}: disk dolu, WAV yazılamadı. Boş alan açıp yeniden deneyin."
+    return (
+        f"{ad}: çıktı dosyası yazılamadı ({hata}). Yolu, izinleri ve disk alanını kontrol edin."
+    )
+
+
+def _ses_uyarilari_ac() -> logging.Handler:
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    kayit = logging.getLogger("prengine.audio.standardize")
+    kayit.addHandler(handler)
+    kayit.setLevel(logging.WARNING)
+    return handler
+
+
+def _ses_uyarilari_kapat(handler: logging.Handler) -> None:
+    kayit = logging.getLogger("prengine.audio.standardize")
+    kayit.removeHandler(handler)
 
 
 def _sozluk_yukle(yol: str) -> dict[str, str]:
@@ -105,6 +143,12 @@ def _main(argv: list[str] | None) -> int:
     p_chunk = alt.add_parser("chunk", help="metni uzunluk sınırına göre böl")
     p_chunk.add_argument("metin", nargs="?", default=None)
     p_chunk.add_argument("--max-chars", type=int, default=250, metavar="N")
+
+    p_ses = alt.add_parser("standardize", help="ses kaydını veri seti standardına getir")
+    p_ses.add_argument("girdi", metavar="GİRDİ")
+    p_ses.add_argument("cikti", metavar="ÇIKTI")
+    p_ses.add_argument("--sample-rate", type=int, default=24000, metavar="HZ")
+    p_ses.add_argument("--loudness", type=float, default=-23, metavar="LUFS")
 
     arg = parser.parse_args(argv)
 
@@ -175,6 +219,47 @@ def _main(argv: list[str] | None) -> int:
         except (ValueError, TypeError) as hata:
             _stderr_hata(str(hata))
             return 2
+        return 0
+
+    if arg.komut == "standardize":
+        try:
+            from prengine.audio import save_wav, standardize_audio
+        except ImportError as hata:
+            _stderr_hata(str(hata))
+            return 2
+
+        girdi = Path(arg.girdi).resolve()
+        cikti = Path(arg.cikti).resolve()
+        if girdi == cikti:
+            ad = girdi.name
+            _stderr_hata(
+                f"{ad}: girdi ve çıktı aynı dosya. Kaydın üzerine yazılmaz; "
+                "çıktı için başka bir dosya adı verin."
+            )
+            return 2
+
+        uyari = _ses_uyarilari_ac()
+        try:
+            try:
+                ses = standardize_audio(
+                    girdi,
+                    sample_rate=arg.sample_rate,
+                    loudness=arg.loudness,
+                )
+            except (ValueError, TypeError, FileNotFoundError) as hata:
+                _stderr_hata(str(hata))
+                return 2
+            try:
+                save_wav(ses, cikti)
+            except OSError as hata:
+                _stderr_hata(_wav_yazma_hatasi(hata, cikti))
+                return 2
+        finally:
+            _ses_uyarilari_kapat(uyari)
+
+        sys.stdout.write(
+            f"{cikti.name}: {_sure_metni(ses.duration)} sn, {ses.sample_rate} Hz\n"
+        )
         return 0
 
     _stderr_hata("bilinmeyen komut")
