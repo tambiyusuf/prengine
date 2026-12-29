@@ -6,6 +6,8 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
+**0.3.0 (hazırlanıyor):** `prengine[audio]` ile kayıtları tek kanal, sabit örnekleme hızı ve LUFS seviyesine getiren `standardize` komutu ve Python API’si.
+
 **0.2.1:** Hata ve uyarı metinleri Türkçe; her mesajda ne olduğu, konum ve nasıl düzeltileceği yazar. `prepare(strict=False)` atlanan semboller için tek `UserWarning` verir (CLI’da stderr, çıkış kodu 0).
 
 **0.2.0:** Özel sözlük (`custom_dict`), uzun metin parçalama (`chunk_text`), e-posta ve web adresi okunuşu, para birimine uyumlu ekler. `prepare` varsayılan olarak emoji ve modelin tanımadığı sembolleri atlar; `strict=True` ile tek hata mesajında bildirir (önceki sürümdeki gibi anında `ValueError` yoktur).
@@ -18,7 +20,13 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 pip install prengine
 ```
 
-Geliştirme için: `pip install -e ".[dev]"`
+Ses işlevleri (FFmpeg biçimlerini okuma, LUFS normalizasyonu) için:
+
+```bash
+pip install "prengine[audio]"
+```
+
+Geliştirme için: `pip install -e ".[dev]"` (`dev` eki `audio` bağımlılıklarını da kurar.)
 
 Python **3.10** veya üzeri gerekir (`requires-python` ile aynı).
 
@@ -90,6 +98,29 @@ prengine chunk "Uzun metin…" --max-chars 40
 ```
 
 `normalize`, `ipa` ve `prepare` için `--dict DOSYA`; `prepare` için `--strict`. Metin argümanı verilmezse `normalize`, `ipa` ve `prepare` standart girdiden satır satır okur; `chunk` tüm girdiyi tek metin sayar (paragraf sınırı satırlar arasında kalır).
+
+## Ses
+
+`prengine[audio]` kurulu değilse çekirdek metin API’si aynı kalır; ses kodu yalnız ihtiyaç duyulunca yüklenir.
+
+Kayıtları veri seti ve TTS ön işleme için tek biçime getirir: tek kanal, varsayılan 24 000 Hz örnekleme hızı, BS.1770’a göre varsayılan −23 LUFS ses seviyesi; tepe en fazla −1 dBFS. WAV, MP3, FLAC, OGG, M4A ve MP4 gibi FFmpeg’in açabildiği girdiler desteklenir (ayrı `ffmpeg` kurulumu gerekmez).
+
+```python
+from prengine.audio import save_wav, standardize_audio
+
+ses = standardize_audio("kayit.wav", sample_rate=24000, loudness=-23.0)
+save_wav(ses, "hazir.wav")
+```
+
+```bash
+prengine standardize kayit.m4a cikti.wav --sample-rate 24000 --loudness -23
+# cikti.wav: 12,3 sn, 24000 Hz
+```
+
+| Paket | Lisans |
+|---|---|
+| av (PyAV) | BSD-3-Clause; paketteki FFmpeg LGPL |
+| numpy | BSD-3-Clause |
 
 ## Profiller
 
