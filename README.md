@@ -6,7 +6,7 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.3.0 (hazırlanıyor):** `prengine[audio]` ile kayıtları tek kanal, sabit örnekleme hızı ve LUFS seviyesine getiren `standardize` komutu ve Python API’si.
+**0.3.0 (hazırlanıyor):** `prengine[audio]` ile `standardize` ve uzun kaydı nefes aralarından bölen `split` komutu; ek paket yok, yalnız `numpy` ile ses düzeyinden algılama.
 
 **0.2.1:** Hata ve uyarı metinleri Türkçe; her mesajda ne olduğu, konum ve nasıl düzeltileceği yazar. `prepare(strict=False)` atlanan semboller için tek `UserWarning` verir (CLI’da stderr, çıkış kodu 0).
 
@@ -115,7 +115,22 @@ save_wav(ses, "hazir.wav")
 ```bash
 prengine standardize kayit.m4a cikti.wav --sample-rate 24000 --loudness -23
 # cikti.wav: 12,3 sn, 24000 Hz
+
+prengine split uzun.mp3 parcalar/ --min-sec 2 --max-sec 12
+# uzun.mp3: 229 parça, 28 dk 6 sn; 8 parça elendi, 1 dk 12 sn
 ```
+
+Uzun kayıt `split` ile önce `standardize_audio` ile aynı biçime getirilir, sonra `segment_audio` sessizliklere göre (varsayılan 2–12 saniye) parçalar. Parça sınırı nefes arasıdır, her zaman cümle sonu değildir. Elenen aralıklar konsolda `elendi` satırıyla yazılır; uygun parçalar `kayit_0001.wav` gibi numaralanır.
+
+```python
+from prengine.audio import segment_audio, standardize_audio
+
+ses = standardize_audio("uzun.m4a")
+parcalar = segment_audio(ses, min_sec=2.0, max_sec=12.0)
+kullanilan = [p for p in parcalar if not p.reason]
+```
+
+**Sınır:** Algılama yalnızca ses düzeyine bakar; müzikli kayıtları, arka plandaki konuşmayı ya da çok gürültülü ortamı konuşmadan ayıramaz, bu tür kayıtlarda sözcük ortasından kesim olabilir.
 
 | Paket | Lisans |
 |---|---|
