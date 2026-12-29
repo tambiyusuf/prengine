@@ -6,13 +6,11 @@ import csv
 import re
 from importlib.resources import files
 
+from prengine.text.case_suffix import attach_case, is_case_suffix
 from prengine.text.numbers import _attach_suffix, int_to_words, spell_digit_body
 from prengine.text.tokens import Token, lower_tr
 
 _UNITS: dict[str, tuple[str, str]] | None = None
-_VOWELS_THIN = frozenset("eiöü")
-_VOWELS_THICK = frozenset("aıou")
-
 _SCALE_WORDS = frozenset({"bin", "milyon", "milyar", "trilyon"})
 
 
@@ -30,21 +28,6 @@ def _load_units() -> dict[str, tuple[str, str]]:
     return out
 
 
-def _last_vowel(word: str) -> str:
-    for ch in reversed(lower_tr(word)):
-        if ch in _VOWELS_THIN | _VOWELS_THICK:
-            return ch
-    return "a"
-
-
-def _harmonize_dative(stem: str) -> str:
-    return "ye" if _last_vowel(stem) in _VOWELS_THIN else "ya"
-
-
-def _harmonize_lik(stem: str) -> str:
-    return "lik" if _last_vowel(stem) in _VOWELS_THIN else "lık"
-
-
 def _split_number_token(text: str) -> tuple[str, str]:
     m = re.match(r"^([₺$€%]?[\d.,]+[₺$€]?)(.*)$", text)
     if not m:
@@ -52,7 +35,7 @@ def _split_number_token(text: str) -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
-_CURRENCY_AFTER = frozenset({"₺", "$", "€"})
+_CURRENCY = {"₺": "lira", "$": "dolar", "€": "euro", "TL": "lira"}
 
 
 def _split_unit_word(text: str) -> tuple[str, str]:
@@ -75,24 +58,6 @@ def _amount_words(body: str) -> str:
     return spell_digit_body(body)
 
 
-def _leading_currency_with_scale(
-    body: str,
-    core_body: str,
-    tokens: list[Token],
-    index: int,
-    skip: set[int],
-    unit: str,
-) -> str | None:
-    if not body[:1] in "₺$€":
-        return None
-    nxt0 = tokens[index + 1] if index + 1 < len(tokens) else None
-    if nxt0 is None or nxt0.kind != "word" or nxt0.text not in _SCALE_WORDS:
-        return None
-    amt = _amount_words(core_body)
-    skip.add(index + 1)
-    return f"{amt} {nxt0.text} {unit}"
-
-
 def _lira_phrase(body: str) -> str:
     if "," in body:
         left, right = body.split(",", 1)
@@ -110,12 +75,7 @@ def _lira_phrase(body: str) -> str:
 def _apply_unit_suffix(stem: str, unit_tail: str) -> str:
     if not unit_tail.startswith("'"):
         return stem + unit_tail
-    suf = unit_tail[1:]
-    if suf in ("ye", "ya"):
-        return stem + _harmonize_dative(stem)
-    if suf == "lik":
-        return stem + _harmonize_lik(stem)
-    return stem + suf
+    return attach_case(stem, unit_tail[1:])
 
 
 def _money_out(spoken: str, num_tail: str) -> str:
@@ -144,6 +104,62 @@ def _dolar_euro_body(core_body: str, unit: str) -> str:
         if right == "5" and len(right) == 1 and left != "0":
             return f"{spell_digit_body(left)} buçuk {unit}"
     return f"{_amount_words(core_body)} {unit}"
+
+
+def _scale_word(tok: Token | None) -> tuple[str, str] | None:
+    """bin, bin'e, bine, milyonluk: büyüklük sözcüğü ve eki."""
+    if tok is None or tok.kind != "word":
+        return None
+    head, tail = _split_unit_word(tok.text)
+    if head in _SCALE_WORDS:
+        return head, tail
+    for scale in _SCALE_WORDS:
+        rest = head[len(scale) :]
+        if head.startswith(scale) and not tail and is_case_suffix(rest):
+            return scale, "'" + rest
+    return None
+
+
+def _read_currency(
+    tokens: list[Token], index: int, body: str, num_tail: str
+) -> tuple[str, set[int]] | None:
+    """₺40, 40 ₺, ₺40 bin'e, 40 bin TL'ye. Ek her zaman para biriminin sonuna gelir."""
+    skip = {index}
+    symbol = next((ch for ch in body if ch in _CURRENCY), "")
+    amount = body.strip("₺$€")
+    tail = num_tail
+    j = index + 1
+    scale = ""
+    found = _scale_word(tokens[j]) if j < len(tokens) and not num_tail else None
+    if found is not None and (symbol or not found[1]):
+        scale, tail = found
+        j += 1
+    if not symbol and j < len(tokens) and not tail:
+        tok = tokens[j]
+        head, unit_tail = _split_unit_word(tok.text)
+        if tok.kind in ("symbol", "word") and head in _CURRENCY:
+            symbol, tail = head, unit_tail
+            j += 1
+            # 40 ₺'ye: kesme ve ek ayrı parçalardır
+            if (
+                tok.kind == "symbol"
+                and j + 1 < len(tokens)
+                and tokens[j].text == "'"
+                and tokens[j + 1].kind == "word"
+            ):
+                tail = "'" + tokens[j + 1].text
+                j += 2
+    if not symbol:
+        return None
+    skip.update(range(index, j))
+    unit = _CURRENCY[symbol]
+    if scale:
+        spoken = f"{_amount_words(amount)} {scale} {unit}"
+    elif unit == "lira":
+        spoken = _lira_phrase(amount)
+    else:
+        spoken = _dolar_euro_body(amount, unit)
+    return _apply_unit_suffix(spoken, tail), skip
 
 
 def _maybe_skip_unit_dot(
@@ -209,38 +225,18 @@ def try_read_money_unit(
             spoken = _attach_suffix(f"eksi {amt} derece", unit_tail)
             return spoken, skip
 
-    core_body = body.lstrip("₺$€%").rstrip("₺$€")
-    if body.startswith("₺") or body.endswith("₺"):
-        scaled = _leading_currency_with_scale(
-            body, core_body, tokens, index, skip, "lira"
-        )
-        if scaled is not None:
-            return _money_out(scaled, num_tail), skip
-        spoken = _lira_phrase(core_body)
-        return _money_out(spoken, num_tail), skip
+    money = _read_currency(tokens, index, body, num_tail)
+    if money is not None:
+        spoken, used = money
+        if minus_index is not None:
+            spoken = "eksi " + spoken
+        return spoken, skip | used
 
-    if body.startswith("$") or body.endswith("$"):
-        scaled = _leading_currency_with_scale(
-            body, core_body, tokens, index, skip, "dolar"
-        )
-        if scaled is not None:
-            return _money_out(scaled, num_tail), skip
-        spoken = _dolar_euro_body(core_body, "dolar")
-        return _money_out(spoken, num_tail), skip
-
-    if body.startswith("€") or body.endswith("€"):
-        scaled = _leading_currency_with_scale(
-            body, core_body, tokens, index, skip, "euro"
-        )
-        if scaled is not None:
-            return _money_out(scaled, num_tail), skip
-        spoken = _dolar_euro_body(core_body, "euro")
-        return _money_out(spoken, num_tail), skip
-
+    core_body = body.strip("%")
     if body.startswith("%") or body.endswith("%"):
         core = body.strip("%")
         spoken = f"yüzde {_amount_words(core)}"
-        return _money_out(spoken, num_tail), skip
+        return _attach_suffix(spoken, num_tail), skip
 
     if num_tail == "%":
         spoken = f"yüzde {_amount_words(core_body)}"
@@ -248,85 +244,13 @@ def try_read_money_unit(
 
     nxt = tokens[index + 1] if index + 1 < len(tokens) else None
 
-    if nxt and nxt.kind == "word" and nxt.text in _SCALE_WORDS:
-        scale = nxt.text
-        nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
-        if nxt2 and nxt2.kind == "word":
-            head2, unit_tail = _split_unit_word(nxt2.text)
-            if head2 == "TL":
-                amt = f"{_amount_words(core_body)} {scale}"
-                spoken = f"{amt} lira"
-                skip.update({index + 1, index + 2})
-                return _money_out(_apply_unit_suffix(spoken, unit_tail), num_tail), skip
-        if nxt2 and nxt2.kind == "symbol" and nxt2.text == "$":
-            amt = f"{_amount_words(core_body)} {scale}"
-            spoken = f"{amt} dolar"
-            skip.update({index + 1, index + 2})
-            return _money_out(spoken, num_tail), skip
-        if nxt2 and nxt2.kind == "symbol" and nxt2.text == "€":
-            amt = f"{_amount_words(core_body)} {scale}"
-            spoken = f"{amt} euro"
-            skip.update({index + 1, index + 2})
-            return _money_out(spoken, num_tail), skip
-
-    if (
-        nxt
-        and nxt.kind == "symbol"
-        and nxt.text in _CURRENCY_AFTER
-        and nxt.text != "€"
-    ):
-        sym = nxt.text
-        skip.add(index + 1)
-        if sym == "₺":
-            spoken = _lira_phrase(core_body)
-        else:
-            spoken = _dolar_euro_body(core_body, "dolar")
-        return _money_out(spoken, num_tail), skip
-
     if nxt and nxt.kind == "symbol" and nxt.text == "%":
         skip.add(index + 1)
         spoken = f"yüzde {_amount_words(core_body)}"
         return _money_out(spoken, num_tail), skip
 
-    if nxt and nxt.kind == "symbol" and nxt.text == "€":
-        extra: set[int] = {index + 1}
-        unit_tail = ""
-        j = index + 2
-        if (
-            j < len(tokens)
-            and tokens[j].kind == "punct"
-            and tokens[j].text == "'"
-            and j + 1 < len(tokens)
-            and tokens[j + 1].kind == "word"
-        ):
-            unit_tail = "'" + tokens[j + 1].text
-            extra.update({j, j + 1})
-        amt = _amount_words(core_body)
-        spoken = _apply_unit_suffix(f"{amt} euro", unit_tail)
-        return _money_out(spoken, num_tail), skip | extra
-
-    if (
-        nxt
-        and nxt.kind == "word"
-        and nxt.text in _SCALE_WORDS
-    ):
-        scale = nxt.text
-        nxt2 = tokens[index + 2] if index + 2 < len(tokens) else None
-        if nxt2 and nxt2.kind == "symbol" and nxt2.text == "$":
-            spoken = f"{_amount_words(core_body)} {scale} dolar"
-            skip.update({index + 1, index + 2})
-            return _money_out(spoken, num_tail), skip
-
     if nxt and nxt.kind == "word":
         head, unit_tail = _split_unit_word(nxt.text)
-        if head.startswith("€") or head == "€":
-            skip.add(index + 1)
-            spoken = f"{_amount_words(core_body)} euro"
-            return _attach_suffix(_apply_unit_suffix(spoken, unit_tail), num_tail), skip
-        if head == "TL":
-            skip.add(index + 1)
-            spoken = _lira_phrase(core_body)
-            return _attach_suffix(_apply_unit_suffix(spoken, unit_tail), num_tail), skip
         units = _load_units()
         if (
             head == "km"

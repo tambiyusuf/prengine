@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from typing import Literal
 
 from prengine.text import normalize_text, to_ipa
+from prengine.text.custom import apply_custom
+from prengine.text.foreign import drop_unknown, unknown_symbols
 from prengine.text.g2p import core_phoneme_tokens
 
 InputKind = Literal["text", "phoneme"]
@@ -157,8 +159,29 @@ def _invalid_symbols(text: str, allowed: frozenset[str]) -> list[tuple[str, int]
     return bad
 
 
-def prepare(text: str, profile: str | Profile) -> str:
+def _symbol_error(bad: list[tuple[str, int]]) -> ValueError:
+    parcalar = ", ".join(f"{ch!r} konum {konum}" for ch, konum in bad)
+    return ValueError(f"izin verilmeyen sembol: {parcalar}")
+
+
+def prepare(
+    text: str,
+    profile: str | Profile,
+    *,
+    custom_dict: Mapping[str, str] | None = None,
+    strict: bool = False,
+) -> str:
+    """Metni modele hazırlar.
+
+    Okunamayan işaretler atlanır; strict=True ise hepsi tek ValueError ile bildirilir.
+    """
     prof = get_profile(profile) if isinstance(profile, str) else profile
+    text = apply_custom(text, custom_dict)
+    if strict:
+        bad = unknown_symbols(text)
+        if bad:
+            raise _symbol_error(bad)
+    text = drop_unknown(text)
     if prof.input == "text":
         out = normalize_text(text)
     else:
@@ -166,8 +189,8 @@ def prepare(text: str, profile: str | Profile) -> str:
     out = _apply_symbol_map(out, prof.symbol_map)
     if prof.allowed is not None:
         bad = _invalid_symbols(out, prof.allowed)
+        if bad and strict:
+            raise _symbol_error(bad)
         if bad:
-            parcalar = ", ".join(f"{ch!r} konum {konum}" for ch, konum in bad)
-            msg = f"izin verilmeyen sembol: {parcalar}"
-            raise ValueError(msg)
+            out = "".join(ch for ch in out if ch in prof.allowed)
     return out

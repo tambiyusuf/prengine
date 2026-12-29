@@ -61,7 +61,7 @@ def test_bilinmeyen_sembol_raporlar():
         source="test",
     )
     with pytest.raises(ValueError, match="izin verilmeyen sembol") as exc:
-        prepare("masa", dar)
+        prepare("masa", dar, strict=True)
     mesaj = str(exc.value)
     assert "konum" in mesaj
     assert mesaj.count("konum") >= 2

@@ -5,7 +5,10 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
+from collections.abc import Mapping
 
+from prengine.text.custom import apply_custom
+from prengine.text.foreign import fold_letters
 from prengine.text.g2p import phones_to_string, syllable_phones
 from prengine.text.normalize import normalize_text
 from prengine.text.stress import stressed_syllable
@@ -66,11 +69,22 @@ def _looks_like_emoji(ch: str) -> bool:
     return 0x1F300 <= o <= 0x1FAFF or 0x2600 <= o <= 0x27BF
 
 
-def to_ipa(text: str, stress: bool = True, *, normalized: bool = False) -> str:
+def to_ipa(
+    text: str,
+    stress: bool = True,
+    *,
+    normalized: bool = False,
+    custom_dict: Mapping[str, str] | None = None,
+) -> str:
     if not text:
         return ""
 
-    metin = text if normalized else normalize_text(text)
+    # okunuş sözlüğü normalize_text içinde uygulanır, hazır metinde burada
+    if normalized:
+        metin = apply_custom(text, custom_dict)
+    else:
+        metin = normalize_text(text, custom_dict=custom_dict)
+    metin = fold_letters(metin)
     if not metin.strip():
         return ""
 

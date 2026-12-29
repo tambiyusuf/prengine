@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 
 from prengine.text.abbrev_read import (
     _mixed_case_text,
@@ -13,6 +14,7 @@ from prengine.text.abbrev_read import (
     try_read_letter_hyphen_number,
     try_read_word_hyphen_number,
 )
+from prengine.text.custom import apply_custom
 from prengine.text.datetime_read import (
     try_read_date_time,
     try_read_saat_dot,
@@ -37,6 +39,7 @@ from prengine.text.phone_read import try_read_intl_phone, try_read_phone
 from prengine.text.roman import try_read_roman
 from prengine.text.tokens import Token, prepare_text, tokenize
 from prengine.text.units_read import try_read_money_unit
+from prengine.text.web_read import read_web
 
 _QUOTE_MAP = str.maketrans(
     {
@@ -82,11 +85,13 @@ def _try_colon_pair(
     return _attach_suffix(spoken, left_tail), {index, index + 1, index + 2}
 
 
-def normalize_text(text: str) -> str:
+def normalize_text(
+    text: str, *, custom_dict: Mapping[str, str] | None = None
+) -> str:
     if not text:
         return text
 
-    simplified = _simplify(text)
+    simplified = _simplify(read_web(apply_custom(text, custom_dict)))
     if not simplified:
         return simplified
 
