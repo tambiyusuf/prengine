@@ -6,6 +6,8 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
+**0.2.0 (hazırlanıyor):** Özel sözlük (`custom_dict`), uzun metin parçalama (`chunk_text`), e-posta ve web adresi okunuşu, para birimine uyumlu ekler. `prepare` varsayılan olarak emoji ve modelin tanımadığı sembolleri atlar; `strict=True` ile tek hata mesajında bildirir (önceki sürümdeki gibi anında `ValueError` yoktur).
+
 **0.1.1:** Günlük metinlerde sayı, birim, para ve kısaltma okunuşları genişletildi; ek çözümlemesiyle vurgu (ör. `olmadı`, `bitiremedim`) iyileşti; `5 Cem` gibi bağlamda yanlış «derece» okunuşu düzeltildi.
 
 ## Kurulum
@@ -22,20 +24,24 @@ Python **3.10** veya üzeri gerekir (`requires-python` ile aynı).
 
 | İşlev | Açıklama |
 |---|---|
-| `normalize_text` | Yazıyı konuşulacak Türkçe metne çevirir |
+| `normalize_text` | Yazıyı konuşulacak Türkçe metne çevirir; isteğe bağlı `custom_dict` |
 | `to_ipa` | Metinden vurgulu IPA üretir; sayı ve kısaltmaları kendisi açar |
 | `syllabify` | Sözcüğü hecelere böler |
 | `add_stress` | Yazımda vurgulu heceyi `ˈ` ile işaretler |
+| `chunk_text` | Metni `max_chars` sınırına göre parçalara böler |
 
-`prepare(metin, profil)` aynı zinciri çalıştırır, sembolleri modele göre eşler; modelin tanımadığı bir sembol kalırsa `ValueError` verir.
+`prepare(metin, profil)` aynı zinciri çalıştırır ve sembolleri modele göre eşler. Varsayılan olarak emoji, başka alfabe ve profilin tanımadığı işaretler atlanır; `strict=True` hepsini yerleriyle tek `ValueError` içinde bildirir. `custom_dict` üç işlevde de kullanılabilir.
 
 ### Örnekler
 
 ```python
-from prengine import normalize_text, to_ipa, syllabify, add_stress, prepare
+from prengine import normalize_text, to_ipa, syllabify, add_stress, prepare, chunk_text
 
 normalize_text("Bugün 3 elma aldık.")
 # 'Bugün üç elma aldık.'
+
+normalize_text("NVIDIA'nın kartı", custom_dict={"Nvidia": "envidya"})
+# "envidya'nın kartı"
 
 to_ipa("Annesi 3 kitapla geldi.")
 # 'ˈannesi ˈytʃ ciˈtapla ɟelˈdi.'
@@ -49,8 +55,14 @@ add_stress("Türkiye")
 prepare("Çok güzel…", "piper")
 # 'ˈtʃok ɟyˈzel.'
 
+prepare("🙂 Merhaba café", "kokoro")
+# 'ˈmeɾhaba ʤaˈfe'
+
 prepare("İstanbul'da yaşıyoruz.", "kokoro")
 # 'isˈtanbulda jaˈʃɯjoɾuz.'
+
+chunk_text("Dr. Ali geldi. 5. Cadde'de durdu. Sonra gitti.", max_chars=40)
+# ["Dr. Ali geldi. 5. Cadde'de durdu.", 'Sonra gitti.']
 ```
 
 ## Komut satırı
@@ -64,9 +76,18 @@ prengine ipa "Annesi 3 kitapla geldi."
 
 prengine prepare "Çok güzel…" --profile piper
 # ˈtʃok ɟyˈzel.
+
+prengine normalize "NVIDIA'nın sitesi" --dict sozluk.tsv
+# sozluk.tsv: yazım<TAB>okunuş (ör. Nvidia<TAB>envidya)
+
+prengine prepare "🙂 Merhaba" --profile kokoro --strict
+# stderr: izin verilmeyen sembol: '🙂' konum 0  →  çıkış kodu 2
+
+prengine chunk "Uzun metin…" --max-chars 40
+# her parça ayrı satır
 ```
 
-Metin argümanı verilmezse komutlar standart girdiden satır satır okur.
+`normalize`, `ipa` ve `prepare` için `--dict DOSYA`; `prepare` için `--strict`. Metin argümanı verilmezse `normalize`, `ipa` ve `prepare` standart girdiden satır satır okur; `chunk` tüm girdiyi tek metin sayar (paragraf sınırı satırlar arasında kalır).
 
 ## Profiller
 
@@ -111,7 +132,11 @@ Listede olmayan yer adları ve yabancı kökenli sözcüklerde vurgu hatalı kal
 
 `kapatma` gibi iki okunuşlu sözcükler şimdilik tek vurgu kuralına bağlanır; bağlam ayrımı yok.
 
-E-posta, web adresi, coğrafi koordinat, IBAN ve harita ölçeği (ör. `1:1.000.000`) okunmaz; yazıldığı gibi kalır.
+Coğrafi koordinat, IBAN ve harita ölçeği (ör. `1:1.000.000`) okunmaz; yazıldığı gibi kalır.
+
+Web adreslerinde `?` ve `#` ile sonrası seslendirilmez.
+
+`chunk_text` sınırı ham metni sayar; sayılar açıldıktan sonra parça uzayabilir.
 
 ## Lisans
 
