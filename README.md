@@ -1,12 +1,12 @@
 # prengine
 
-**0.1.1 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+**0.2.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Model eğitmez, ses üretmez.
 
 ## Değişiklikler
 
-**0.2.0 (hazırlanıyor):** Özel sözlük (`custom_dict`), uzun metin parçalama (`chunk_text`), e-posta ve web adresi okunuşu, para birimine uyumlu ekler. `prepare` varsayılan olarak emoji ve modelin tanımadığı sembolleri atlar; `strict=True` ile tek hata mesajında bildirir (önceki sürümdeki gibi anında `ValueError` yoktur).
+**0.2.0:** Özel sözlük (`custom_dict`), uzun metin parçalama (`chunk_text`), e-posta ve web adresi okunuşu, para birimine uyumlu ekler. `prepare` varsayılan olarak emoji ve modelin tanımadığı sembolleri atlar; `strict=True` ile tek hata mesajında bildirir (önceki sürümdeki gibi anında `ValueError` yoktur).
 
 **0.1.1:** Günlük metinlerde sayı, birim, para ve kısaltma okunuşları genişletildi; ek çözümlemesiyle vurgu (ör. `olmadı`, `bitiremedim`) iyileşti; `5 Cem` gibi bağlamda yanlış «derece» okunuşu düzeltildi.
 
@@ -56,7 +56,7 @@ prepare("Çok güzel…", "piper")
 # 'ˈtʃok ɟyˈzel.'
 
 prepare("🙂 Merhaba café", "kokoro")
-# 'ˈmeɾhaba ʤaˈfe'
+# 'ˈmeɾhaba ˈkafe'
 
 prepare("İstanbul'da yaşıyoruz.", "kokoro")
 # 'isˈtanbulda jaˈʃɯjoɾuz.'
@@ -110,9 +110,9 @@ prengine chunk "Uzun metin…" --max-chars 40
 | Fonem (IPA) | 64/64 |
 | Vurgu hecesi | 63/63 |
 
-Komut: `python olcum/olc.py --motor yerel --adim 0.1.1`
+Komut: `python olcum/olc.py --motor yerel --adim 0.2.0`
 
-**Dış sınav:** `turkce-tts-sinav` 0.1.2 (2026-12-28). Vikisözlük ve üçüncü parti normalizasyon örnekleriyle karşılaştırma.
+**Dış sınav:** `turkce-tts-sinav` 0.1.2 (2026-12-29). Vikisözlük ve üçüncü parti normalizasyon örnekleriyle karşılaştırma.
 
 | Ölçü | Sonuç |
 |---|---:|
@@ -120,7 +120,7 @@ Komut: `python olcum/olc.py --motor yerel --adim 0.1.1`
 | Vikisözlük vurgu (kesin) | 251/1234 |
 | Okunuş tam eşleşme | %62,2 |
 | Okunuş (œ→ø) | %65,8 |
-| Normalizasyon | 51/145 |
+| Normalizasyon | 55/145 |
 
 Literatür vurgu (türe göre): belirsiz 0/8, kural 71/90, sezer 4/33, sözlük 22/43.
 
