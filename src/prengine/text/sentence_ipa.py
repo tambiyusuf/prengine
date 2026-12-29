@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from prengine.text.custom import apply_custom
 from prengine.text.foreign import fold_letters
 from prengine.text.g2p import phones_to_string, syllable_phones
+from prengine.text.lexicon import apply_spelling
 from prengine.text.normalize import normalize_text
 from prengine.text.stress import stressed_syllable
 from prengine.text.tokens import Token, lower_tr, prepare_text, tokenize
@@ -45,7 +46,7 @@ def _word_to_ipa(word: str, *, stress: bool) -> str:
     if not stress:
         flat = [p for syl in chunks for p in syl]
         return phones_to_string(flat)
-    idx = stressed_syllable(word)
+    idx = stressed_syllable(apply_spelling(word))
     parts: list[str] = []
     for i, syl in enumerate(chunks):
         if i == idx:

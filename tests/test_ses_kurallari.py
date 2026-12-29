@@ -62,7 +62,7 @@ def test_unsuzsuz_hece():
 
 
 def test_bilinmeyen_harf_oldugu_gibi():
-    assert word_to_phones("café") == ["dʒ", "a", "f", "é"]
+    assert word_to_phones("ré") == ["ɾ", "é"]
 
 
 def test_unicode_fonem_kodlari():
