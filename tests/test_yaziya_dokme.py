@@ -120,6 +120,15 @@ def test_yaziya_dokme(tmp_path, sherpa):
         dok(Audio(np.zeros(31 * 16000, dtype=np.float32), 16000, "uzun.wav"))
 
 
+def test_modele_16000_hz_gider(tmp_path, sherpa):
+    pytest.importorskip("av")
+    dok = load_transcriber(_model(tmp_path / "m"))
+    dok(Audio(np.zeros(24000, dtype=np.float32), 24000))
+    hiz, sayi = sherpa.akis.ses
+    assert hiz == 16000
+    assert abs(sayi - 16000) <= 32
+
+
 @pytest.mark.parametrize(
     "dosya, neden",
     [

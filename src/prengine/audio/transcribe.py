@@ -9,12 +9,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
+
 from prengine.audio.standardize import Audio
 
 Transcriber = Callable[[Audio], str]
 
 MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models"
 _MAX_SEC = 30.0
+_MODEL_RATE = 16000
 _ARCHIVES = (".bz2", ".gz", ".xz", ".tar", ".tbz", ".tgz", ".zip")
 _ADVICE = (
     "prengine sherpa-onnx biçimini çalıştırır; aynı boyun sherpa-onnx-whisper-... arşivini "
@@ -117,6 +120,21 @@ def _model_files(path: Path) -> dict[str, str]:
     return files
 
 
+def _model_samples(audio: Audio) -> np.ndarray:
+    """Sesi modelin beklediği 16000 Hz'e çevirir."""
+    if audio.sample_rate == _MODEL_RATE:
+        return audio.samples
+    import av
+
+    frame = av.AudioFrame.from_ndarray(
+        np.ascontiguousarray(audio.samples, dtype=np.float32)[None], "fltp", "mono"
+    )
+    frame.sample_rate = audio.sample_rate
+    resampler = av.AudioResampler("fltp", "mono", _MODEL_RATE)
+    frames = [*resampler.resample(frame), *resampler.resample(None)]
+    return np.concatenate([f.to_ndarray()[0] for f in frames])
+
+
 def load_transcriber(model_path: str | Path, threads: int = 4) -> Transcriber:
     """Kullanıcının indirdiği modeli yükler, sesi yazıya çeviren bir işlev döner.
 
@@ -163,7 +181,7 @@ def load_transcriber(model_path: str | Path, threads: int = 4) -> Transcriber:
         if not joiner:
             # varsayılan sınır hızlı Türkçe konuşmada yazıyı yarıda kesiyor
             stream.set_option("max_tokens_per_second", "20")
-        stream.accept_waveform(audio.sample_rate, audio.samples)
+        stream.accept_waveform(_MODEL_RATE, _model_samples(audio))
         recognizer.decode_stream(stream)
         return " ".join(stream.result.text.split())
 
