@@ -31,6 +31,7 @@ AGENTS.md
 ham_kayitlar/
 parcalar/
 manifest.jsonl
+kontrol.tsv
 dataset/
 *.pt
 *.pth

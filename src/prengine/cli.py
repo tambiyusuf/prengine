@@ -423,6 +423,10 @@ def _main(argv: list[str] | None) -> int:
     p_defter.add_argument("klasor", metavar="KLASÖR")
     p_defter.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
 
+    p_kontrol = alt.add_parser("check", help="yazısı sese uymayan parçaları listele")
+    p_kontrol.add_argument("klasor", metavar="KLASÖR")
+    p_kontrol.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
+
     arg = parser.parse_args(argv)
 
     sozluk: Mapping[str, str] | None = None
@@ -746,6 +750,41 @@ def _main(argv: list[str] | None) -> int:
             f"{_ozet_klasor_adi(klasor)}: {len(kayitlar)} ses, {_sure_uzun(toplam_sure)}; "
             f"{yazili} yazılı, {yazisiz} yazısız\n"
         )
+        return 0
+
+    if arg.komut == "check":
+        from prengine.quality import DROP, REVIEW_NAME, review
+
+        klasor = Path(arg.klasor).resolve()
+        kayitlar, defter_kod = _defter_kur(klasor, custom_dict=sozluk)
+        if defter_kod != 0:
+            return defter_kod
+        try:
+            denetim = review(klasor, kayitlar)
+        except ValueError as hata:
+            _stderr_hata(str(hata))
+            return 2
+        except OSError as hata:
+            neden = "disk dolu" if _disk_dolu(hata) else "dosyaya erişilemedi"
+            _stderr_hata(
+                f"{REVIEW_NAME}: okunamadı ya da yazılamadı, {neden}. Dosya başka bir "
+                "programda açıksa kapatın; klasör iznini ve disk alanını kontrol edin."
+            )
+            return 2
+
+        bekleyen = [d for d in denetim if d.reasons and not d.decision]
+        for d in bekleyen:
+            sys.stdout.write(f"{d.id} ({_sure_metni(d.duration)} sn): {'; '.join(d.reasons)}\n")
+        atilan = sum(1 for d in denetim if d.decision == DROP)
+        ozet = f"{_ozet_klasor_adi(klasor)}: {len(denetim)} parça; {len(bekleyen)} şüpheli"
+        if atilan:
+            ozet += f", {atilan} atılacak"
+        sys.stdout.write(f"{ozet}, {sum(d.usable for d in denetim)} kullanılabilir\n")
+        if bekleyen:
+            sys.stdout.write(
+                f"Hiçbir şey silinmedi. Parçaları dinleyin; yazıyı .txt dosyasında düzeltin ya da "
+                f'{REVIEW_NAME} dosyasında karar sütununa "tut" veya "at" yazın.\n'
+            )
         return 0
 
     _stderr_hata("bilinmeyen komut")
