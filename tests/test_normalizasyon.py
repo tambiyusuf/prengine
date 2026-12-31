@@ -36,7 +36,7 @@ def test_kisaltma_ve_tek_harf():
     assert normalize_text("A planı") == "A planı"
     assert normalize_text("ÇOK güzel") == "ÇOK güzel"
     assert normalize_text("Prof. Dr. Ayşe geldi.") == (
-        "profesör doktor Ayşe geldi."
+        "Profesör doktor Ayşe geldi."
     )
 
 
@@ -56,7 +56,7 @@ def test_roma_ivx_degil_veya_kisaltma():
 
 def test_kisaltma_kesme_ve_sicaklik():
     assert normalize_text("NATO'ya") == "NATO'ya"
-    assert normalize_text("TDK'nin") == "te de ke nin"
+    assert normalize_text("TDK'nin") == "te de kenin"
     assert normalize_text("20°C") == "yirmi derece"
     assert normalize_text("25°C'de kaynar.") == "yirmi beş derecede kaynar."
     assert normalize_text("25 C sınıfı") == "yirmi beş C sınıfı"
@@ -101,7 +101,7 @@ def test_gorev17a_saat_araligi_para_ve_eksi():
     assert normalize_text("İZMİR'den") == "İZMİR'den"
     assert normalize_text("TRABZON'a") == "TRABZON'a"
     assert normalize_text("İSTANBUL'da") == "İSTANBUL'da"
-    assert normalize_text("TBMM'ye") == "te be me me ye"
+    assert normalize_text("TBMM'ye") == "te be me meye"
 
 
 def test_buyuk_harf_cumle_istisnasi():

@@ -240,8 +240,14 @@ def normalize_text(
             i = last + 1
             continue
 
+        # "Prof." ve "15." gibi okunmuş noktalar cümleyi bitirmez
+        sentence_start = i == 0 or (tokens[i - 1].text in ".?!…" and i - 1 not in skip)
         abbrev = expand_abbrev_token(
-            tokens, i, sentence_all_upper=all_upper, mixed_case=mixed
+            tokens,
+            i,
+            sentence_all_upper=all_upper,
+            mixed_case=mixed,
+            sentence_start=sentence_start,
         )
         if abbrev is not None:
             parts.append(abbrev[0])

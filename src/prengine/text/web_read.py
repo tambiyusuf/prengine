@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from prengine.text.abbrev_read import _letter_by_letter
+from prengine.text.abbrev_read import _join_suffix, _letter_by_letter
 from prengine.text.numbers import spell_digit_body
 
 # şemasız adreste yalnız bunlar aranır, "geldi.Sonra" adres sayılmasın
@@ -63,9 +63,9 @@ def _read_parts(text: str) -> str:
 def _with_suffix(spoken: str, suffix: str | None) -> str:
     if not suffix:
         return spoken
-    # harf harf biten adreste ek ayrı durur: te re ye
+    # harf harf biten adreste ek son harfe bitişir: te reye
     last = spoken.rsplit(" ", 1)[-1]
-    return f"{spoken} {suffix}" if len(last) <= 2 else f"{spoken}'{suffix}"
+    return _join_suffix(spoken, suffix) if len(last) <= 2 else f"{spoken}'{suffix}"
 
 
 def _email(m: re.Match[str]) -> str:

@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from importlib.resources import files
 
+from prengine.text.case_suffix import attach_case
 from prengine.text.morphology import _roots
 from prengine.text.syllables import syllabify
 from prengine.text.tokens import Token, lower_tr
@@ -203,6 +204,19 @@ def _expansion_applies(row: _ExpansionRow, tokens: list[Token], index: int) -> b
     return False
 
 
+def _join_suffix(spoken: str, tail: str) -> str:
+    """Eki son harfin adına bitiştirir: TBMM'nin → te be me menin, PDF'i → pe de feyi."""
+    return attach_case(spoken, lower_tr(tail)) if tail else spoken
+
+
+def _capital(row: _ExpansionRow) -> str:
+    """Cümle başındaki açılım büyük harfle başlar: Dr. → Doktor."""
+    first = row.expansion.split()[0]
+    if not _is_upper_letter(row.literal[0]) or first in _LETTER_NAMES.values():
+        return row.expansion
+    return {"i": "İ", "ı": "I"}.get(first[0], first[0].upper()) + row.expansion[1:]
+
+
 def _reading_with_suffix(word: str) -> str | None:
     readings = _load_readings()
     if "'" in word:
@@ -213,7 +227,7 @@ def _reading_with_suffix(word: str) -> str | None:
         if spoken == head:
             return word
         if " " in spoken:
-            return f"{spoken} {tail}" if tail else spoken
+            return _join_suffix(spoken, tail)
         return spoken + tail
     if word in readings:
         return readings[word]
@@ -275,6 +289,7 @@ def _try_abbrev_expansion(
     index: int,
     *,
     min_dots: int = 0,
+    sentence_start: bool = False,
 ) -> tuple[str, set[int]] | None:
     for row in _load_expansion_rows():
         dot_count = row.literal.count(".")
@@ -288,7 +303,7 @@ def _try_abbrev_expansion(
         if not ok:
             continue
         if _expansion_applies(row, tokens, index):
-            return row.expansion, used
+            return (_capital(row) if sentence_start else row.expansion), used
     return None
 
 
@@ -480,7 +495,7 @@ def expand_abbrev_word(
         if inner is None:
             return None
         if _word_all_upper(head) and inner == _letter_by_letter(head):
-            return f"{inner} {tail}" if tail else inner
+            return _join_suffix(inner, tail)
         return inner + tail
 
     reading_out = _reading_with_suffix(word)
@@ -609,8 +624,12 @@ def _match_abbrev_literal(
 def _try_multi_dot_abbrev(
     tokens: list[Token],
     index: int,
+    *,
+    sentence_start: bool = False,
 ) -> tuple[str, set[int]] | None:
-    return _try_abbrev_expansion(tokens, index, min_dots=2)
+    return _try_abbrev_expansion(
+        tokens, index, min_dots=2, sentence_start=sentence_start
+    )
 
 
 def try_read_word_hyphen_number(
@@ -686,12 +705,13 @@ def expand_abbrev_token(
     *,
     sentence_all_upper: bool,
     mixed_case: bool,
+    sentence_start: bool = False,
 ) -> tuple[str, set[int]] | None:
     tok = tokens[index]
     if tok.kind != "word":
         return None
 
-    multi = _try_multi_dot_abbrev(tokens, index)
+    multi = _try_multi_dot_abbrev(tokens, index, sentence_start=sentence_start)
     if multi is not None:
         return multi
 
@@ -715,7 +735,9 @@ def expand_abbrev_token(
     has_dot = nxt is not None and nxt.kind == "punct" and nxt.text == "."
 
     if has_dot:
-        expanded = _try_abbrev_expansion(tokens, index, min_dots=0)
+        expanded = _try_abbrev_expansion(
+            tokens, index, min_dots=0, sentence_start=sentence_start
+        )
         if expanded is not None:
             return expanded
 
