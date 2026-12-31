@@ -6,7 +6,14 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.3.0 (hazırlanıyor):** `prengine[audio]` ile `standardize` ve uzun kaydı nefes aralarından bölen `split` komutu; ek paket yok, yalnız `numpy` ile ses düzeyinden algılama. Bölünen parçaların yazısı aynı adlı `.txt` dosyasında durur; `manifest` komutu bunlardan `manifest.jsonl` kayıt defterini kurar (ses eki gerekmez). `prengine[stt]` ile yerel modelle `transcribe` ve cümle sonundan bölen `split --model`; ses bilgisayardan çıkmaz. Harf harf okunan kısaltmaya gelen ek son harfe bitişir (`TBMM'nin` → `te be me menin`).
+**0.3.0:**
+
+- `prengine[audio]` ile `standardize` (LUFS ve süre sınırı); ek VAD paketi yok, yalnız `numpy` ile ses düzeyinden algılama.
+- Uzun kaydı nefes aralarından bölen `split`; parçanın yazısı aynı adlı `.txt` dosyasında durur.
+- `manifest` komutu parça yazılarından `manifest.jsonl` kayıt defterini kurar (ses eki gerekmez).
+- `prengine[stt]` ile yerel modelle `transcribe`; cümle sonundan bölen `split --model` (ses bilgisayardan çıkmaz).
+- CLI izin, yol ve okuma hatalarında neyin yanlış gittiğini açıklar.
+- Harf harf okunan kısaltmada ek son harfe bitişir (`TBMM'nin` → `te be me menin`); `lira` ilk hecede vurgulanır.
 
 **0.2.1:** Hata ve uyarı metinleri Türkçe; her mesajda ne olduğu, konum ve nasıl düzeltileceği yazar. `prepare(strict=False)` atlanan semboller için tek `UserWarning` verir (CLI’da stderr, çıkış kodu 0).
 
