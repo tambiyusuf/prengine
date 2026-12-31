@@ -6,7 +6,7 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.4.0 (hazırlanıyor):** `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez.
+**0.4.0 (hazırlanıyor):** `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez. `export` komutu parçaları StyleTTS 2, Kokoro, Piper, F5-TTS, XTTS ve Hugging Face için eğitim klasörüne çevirir.
 
 **0.3.0:**
 
@@ -245,6 +245,43 @@ for parca in check_records(read_manifest("parcalar")):
 FLEURS tr_tr geliştirme bölümündeki 251 kayıtta doğru yazıların hiçbiri şüpheli çıkmadı. Yazısının yarısı silinen 26 kaydın 24'ü, turbo modelinin konuşma içermeyen 60 seste uydurduğu yazıların tamamı yakalandı.
 
 **Sınır:** Tek sözcüklük yanlışlar ve kısa atlamalar bu yolla görülmez; gürültülü ses de denetlenmez.
+
+## Dışa aktarma
+
+`export`, denetimden geçen parçalardan seçilen modelin eğitim kodunun okuduğu klasörü üretir. Şüpheli ve `at` denen parçalar alınmaz, `tut` denenler alınır:
+
+```bash
+prengine export parcalar/ dataset/kokoro --profile kokoro
+# alınmadı kayit_0007: "bunu gördük" art arda 4 kez yazılmış
+# kokoro (styletts2): 39 eğitim, 2 doğrulama parçası, 4 dk 12 sn; 1 parça alınmadı
+```
+
+Sesler profilin örnekleme hızında `wavs/` klasörüne yazılır, yazılar o modelin sembollerine çevrilir. Kaynak klasör değişmez, dolu bir klasörün üzerine yazılmaz. Parçaların hızı profilinkiyle aynıysa ses eki gerekmez.
+
+| Biçim | Profiller | Yazılan dosyalar | Eğitim kodu |
+|---|---|---|---|
+| `styletts2` | `styletts2`, `kokoro` | `train_list.txt`, `val_list.txt` | StyleTTS 2 |
+| `piper` | `piper` | `metadata.csv` | piper1-gpl |
+| `f5tts` | `f5tts` | `metadata.csv` | F5-TTS `prepare_csv_wavs.py` |
+| `coqui` | `xtts`, `vits` | `metadata_train.csv`, `metadata_eval.csv` | Coqui TTS, `coqui` biçimi |
+| `huggingface` | hepsi (`--format huggingface`) | `train/`, `validation/`, `metadata.jsonl` | `datasets`, `audiofolder` |
+
+Parçaların yaklaşık %5'i doğrulamaya ayrılır. Aynı kayıttan bölünen parçalar iki tarafa dağılmaz; tek kayıt varsa son parçaları ayrılır. Piper ve F5-TTS doğrulamayı kendisi ayırdığı için tek liste yazılır.
+
+Konuşmacı, parçanın bulunduğu alt klasörün adıdır. StyleTTS 2 numara istediği için adların karşılığı `profile.json` dosyasına yazılır; örnekleme hızı ve profil adı da oradadır.
+
+- **Piper:** Eğitimde `--data.phoneme_type text` verilmeli, yoksa hazır fonemler yeniden çevrilir.
+- **StyleTTS 2:** Ayrıca genel metinlerden oluşan bir `OOD_data` dosyası ister, onu kendiniz hazırlarsınız.
+- **Kokoro:** Resmi bir eğitim kodu yayımlanmadı. Liste, StyleTTS 2 düzeninde ve Kokoro'nun sembolleriyle yazılır.
+- **F5-TTS:** Yalnız tam yol kabul ettiği için `metadata.csv` bilgisayarınızdaki klasör yolunu içerir. Klasörü taşırsanız yeniden aktarın, dosyayı olduğu gibi paylaşmayın.
+- **XTTS:** Coqui'nin örnek ayarı 11,6 saniyeden ya da 200 harften uzun parçaları eğitime almaz; `split` için `--max-sec 11` verin.
+
+```python
+from prengine.export import export_dataset
+
+sonuc = export_dataset("parcalar", "dataset/piper", "piper")
+print(len(sonuc.train), len(sonuc.validation), sonuc.skipped)
+```
 
 ## Profiller
 
