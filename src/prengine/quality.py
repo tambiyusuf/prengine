@@ -245,6 +245,13 @@ def _decide(checks: list[Check], decisions: Mapping[str, tuple[str, str]]) -> li
     ]
 
 
+def check_folder(
+    folder: str | Path, records: Iterable[Record], limits: Limits | None = None
+) -> list[Check]:
+    """Parçaları denetler, kontrol.tsv dosyasındaki kararları ekler. Dosya yazmaz."""
+    return _decide(check_records(records, limits), read_decisions(folder))
+
+
 def review(
     folder: str | Path, records: Iterable[Record], limits: Limits | None = None
 ) -> list[Check]:
@@ -254,7 +261,7 @@ def review(
     parçaların kararı korunur.
     """
     folder = Path(folder)
-    checks = _decide(check_records(records, limits), read_decisions(folder))
+    checks = check_folder(folder, records, limits)
     listed = [c for c in checks if c.reasons or c.decision]
     target = folder / REVIEW_NAME
     partial = folder / (REVIEW_NAME + ".yarim")

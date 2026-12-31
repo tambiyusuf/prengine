@@ -74,6 +74,8 @@ class Profile:
     allowed: frozenset[str] | None
     sample_rate: int
     source: str
+    # dışa aktarırken kullanılan dosya düzeni
+    export_format: str = "huggingface"
 
 
 _PROFILES: dict[str, Profile] = {
@@ -85,6 +87,7 @@ _PROFILES: dict[str, Profile] = {
         allowed=_KOKORO_ALLOWED,
         sample_rate=24000,
         source="hexgrad/Kokoro-82M config.json vocab",
+        export_format="styletts2",
     ),
     "styletts2": Profile(
         name="styletts2",
@@ -94,6 +97,7 @@ _PROFILES: dict[str, Profile] = {
         allowed=_STYLETTS2_ALLOWED,
         sample_rate=24000,
         source="yl4579/StyleTTS2 text_utils.py",
+        export_format="styletts2",
     ),
     "piper": Profile(
         name="piper",
@@ -103,6 +107,7 @@ _PROFILES: dict[str, Profile] = {
         allowed=_PIPER_ALLOWED,
         sample_rate=22050,
         source="OHF-Voice/piper1-gpl phoneme_ids.py DEFAULT_PHONEME_ID_MAP",
+        export_format="piper",
     ),
     "vits": Profile(
         name="vits",
@@ -112,6 +117,7 @@ _PROFILES: dict[str, Profile] = {
         allowed=None,
         sample_rate=22050,
         source="kullanıcı sembol listesi",
+        export_format="coqui",
     ),
     "f5tts": Profile(
         name="f5tts",
@@ -121,6 +127,7 @@ _PROFILES: dict[str, Profile] = {
         allowed=None,
         sample_rate=24000,
         source="SWivid/F5-TTS F5TTS_v1_Base.yaml target_sample_rate",
+        export_format="f5tts",
     ),
     "xtts": Profile(
         name="xtts",
@@ -130,6 +137,7 @@ _PROFILES: dict[str, Profile] = {
         allowed=None,
         sample_rate=22050,
         source="coqui-ai/TTS xtts.py input_sample_rate",
+        export_format="coqui",
     ),
 }
 

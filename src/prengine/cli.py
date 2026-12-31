@@ -427,6 +427,13 @@ def _main(argv: list[str] | None) -> int:
     p_kontrol.add_argument("klasor", metavar="KLASÖR")
     p_kontrol.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
 
+    p_aktar = alt.add_parser("export", help="parçalardan modele özel eğitim verisi üret")
+    p_aktar.add_argument("klasor", metavar="KLASÖR")
+    p_aktar.add_argument("cikti", metavar="ÇIKTI")
+    p_aktar.add_argument("--profile", required=True, help="profil adı (ör. piper)")
+    p_aktar.add_argument("--format", dest="bicim", default=None, metavar="BİÇİM")
+    p_aktar.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
+
     arg = parser.parse_args(argv)
 
     sozluk: Mapping[str, str] | None = None
@@ -785,6 +792,38 @@ def _main(argv: list[str] | None) -> int:
                 f"Hiçbir şey silinmedi. Parçaları dinleyin; yazıyı .txt dosyasında düzeltin ya da "
                 f'{REVIEW_NAME} dosyasında karar sütununa "tut" veya "at" yazın.\n'
             )
+        return 0
+
+    if arg.komut == "export":
+        from prengine.export import export_dataset
+
+        try:
+            sonuc = export_dataset(
+                arg.klasor, arg.cikti, arg.profile, format=arg.bicim, custom_dict=sozluk
+            )
+        except (ValueError, TypeError, FileNotFoundError, ImportError) as hata:
+            _stderr_hata(str(hata))
+            return 2
+        except OSError as hata:
+            ad = Path(hata.filename).name if hata.filename else Path(arg.cikti).name
+            if _disk_dolu(hata):
+                neden = "disk dolu. Boş alan açıp yeniden deneyin"
+            elif _izin_hatasi(hata):
+                neden = "izin yok. Klasör izinlerini kontrol edin ya da başka bir yer verin"
+            else:
+                neden = "dosya okunamadı ya da yazılamadı. Diski ve klasör yolunu kontrol edin"
+            _stderr_hata(f"{ad}: veri seti yazılamadı, {neden}.")
+            return 2
+
+        for ad, neden in sonuc.skipped:
+            sys.stdout.write(f"alınmadı {ad}: {neden}\n")
+        ozet = (
+            f"{sonuc.folder.name} ({sonuc.format}): {len(sonuc.train)} eğitim, "
+            f"{len(sonuc.validation)} doğrulama parçası, {_sure_uzun(sonuc.duration)}"
+        )
+        if sonuc.skipped:
+            ozet += f"; {len(sonuc.skipped)} parça alınmadı"
+        sys.stdout.write(ozet + "\n")
         return 0
 
     _stderr_hata("bilinmeyen komut")
