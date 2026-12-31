@@ -45,8 +45,71 @@ def _sure_metni(saniye: float) -> str:
     return f"{saniye:.1f}".replace(".", ",")
 
 
+def _disk_dolu(hata: OSError) -> bool:
+    return hata.errno == errno.ENOSPC
+
+
+def _izin_hatasi(hata: OSError) -> bool:
+    return isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM)
+
+
+def _erisim_izni_yok(hedef: Path) -> str:
+    return (
+        f"{hedef.name}: çıktı klasörüne erişilemiyor, okuma izni yok. "
+        "Klasör izinlerini kontrol edin ya da yazılabilir bir çıktı klasörü verin."
+    )
+
+
+def _ust_yol_dosya_mi(hedef: Path) -> str | None:
+    for aday in (hedef, *hedef.parents):
+        try:
+            var = aday.exists()
+        except OSError as hata:
+            if _izin_hatasi(hata):
+                return _erisim_izni_yok(hedef)
+            raise
+        if var and not aday.is_dir():
+            return (
+                f"{aday.name}: bu yol bir dosya, klasör değil. "
+                "Çıktı için dosya değil, üzerine klasör açılabilecek bir yol verin."
+            )
+        if aday == aday.parent:
+            break
+    return None
+
+
+def _ozet_klasor_adi(klasor: Path) -> str:
+    return klasor.resolve().name
+
+
+def _cikti_klasoru_hatasi(klasor: Path) -> str | None:
+    dosya = _ust_yol_dosya_mi(klasor)
+    if dosya is not None:
+        return dosya
+    if not klasor.exists():
+        return None
+    try:
+        klasor.iterdir()
+    except OSError as hata:
+        if _izin_hatasi(hata):
+            return _erisim_izni_yok(klasor)
+    return None
+
+
+def _dosya_var_mi(yol: Path) -> tuple[bool, str | None]:
+    try:
+        return yol.exists(), None
+    except OSError as hata:
+        if _izin_hatasi(hata):
+            return False, _erisim_izni_yok(yol.parent)
+        raise
+
+
 def _klasor_olustur(klasor: Path) -> str | None:
     ad = klasor.name
+    dosya = _ust_yol_dosya_mi(klasor)
+    if dosya is not None:
+        return dosya
     if klasor.exists() and not klasor.is_dir():
         return (
             f"{ad}: bu yol bir dosya, klasör değil. "
@@ -55,18 +118,23 @@ def _klasor_olustur(klasor: Path) -> str | None:
     try:
         klasor.mkdir(parents=True, exist_ok=True)
     except OSError as hata:
-        if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
+        if _izin_hatasi(hata):
             return (
                 f"{ad}: çıktı klasörü oluşturulamadı, yazma izni yok. "
                 "Üst klasör izinlerini kontrol edin ya da yazılabilir bir yere taşıyın."
             )
-        if hata.errno == errno.ENOSPC:
+        if _disk_dolu(hata) or hata.errno == errno.ENOTDIR:
+            if hata.errno == errno.ENOTDIR:
+                return _ust_yol_dosya_mi(klasor) or (
+                    f"{ad}: çıktı klasörü oluşturulamadı, üst yol klasör değil. "
+                    "Dosya adının altına klasör açılamaz; başka bir çıktı yolu verin."
+                )
             return (
                 f"{ad}: disk dolu, çıktı klasörü oluşturulamadı. "
                 "Boş alan açıp yeniden deneyin."
             )
         return (
-            f"{ad}: çıktı klasörü oluşturulamadı ({hata}). "
+            f"{ad}: çıktı klasörü oluşturulamadı. "
             "Yolu ve üst klasör izinlerini kontrol edin."
         )
     return None
@@ -79,13 +147,79 @@ def _manifest_yazma_hatasi(hata: OSError, klasor: Path) -> str:
             f"{ad}: kayıt defteri yazılamadı, klasöre yazma izni yok ({klasor.name}). "
             "Klasör izinlerini kontrol edin ya da yazılabilir bir yere taşıyın."
         )
-    if hata.errno == errno.ENOSPC:
+    if _disk_dolu(hata):
         return (
             f"{ad}: disk dolu, kayıt defteri yazılamadı. Boş alan açıp yeniden deneyin."
         )
     return (
-        f"{ad}: kayıt defteri yazılamadı ({hata}). "
+        f"{ad}: kayıt defteri yazılamadı. "
         "Klasör izinlerini ve disk alanını kontrol edin."
+    )
+
+
+def _manifest_izin_hatasi(hata: PermissionError, klasor: Path) -> str:
+    dosya = getattr(hata, "filename", None)
+    if dosya is not None:
+        yol = Path(dosya)
+        ad = yol.name
+        if ad in ("manifest.jsonl", "manifest.jsonl.yarim"):
+            return _manifest_yazma_hatasi(hata, klasor)
+        if ad.lower().endswith((".wav", ".txt")):
+            return (
+                f"{ad}: dosya okunamadı, okuma izni yok. "
+                "Dosya izinlerini kontrol edin ya da dosyayı başka klasöre taşıyın."
+            )
+    return _manifest_yazma_hatasi(hata, klasor)
+
+
+def _defter_kur(klasor: Path, **kwargs) -> tuple[object | None, int]:
+    from prengine.manifest import build_manifest
+
+    try:
+        return build_manifest(klasor, **kwargs), 0
+    except PermissionError as hata:
+        _stderr_hata(_manifest_izin_hatasi(hata, klasor))
+        return None, 2
+    except (ValueError, TypeError, FileNotFoundError) as hata:
+        _stderr_hata(str(hata))
+        return None, 2
+    except OSError as hata:
+        if _disk_dolu(hata):
+            _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
+            return None, 2
+        if _izin_hatasi(hata):
+            if isinstance(hata, PermissionError):
+                _stderr_hata(_manifest_izin_hatasi(hata, klasor))
+            else:
+                _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
+            return None, 2
+        _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
+        return None, 2
+
+
+def _model_suresi_asimi(mesaj: str) -> bool:
+    return "model tek seferde" in mesaj and "sn alıyor" in mesaj
+
+
+def _ses_dosyasi_hatasi(ad: str, hata: BaseException) -> str:
+    if isinstance(hata, FileNotFoundError):
+        return (
+            f"{ad}: dosya bulunamadı. Yolu kontrol edin ya da kaydı yeniden klasöre koyun."
+        )
+    if isinstance(hata, PermissionError) or (
+        isinstance(hata, OSError) and _izin_hatasi(hata)
+    ):
+        return (
+            f"{ad}: ses dosyası okunamadı, okuma izni yok. "
+            "Dosya izinlerini kontrol edin."
+        )
+    if isinstance(hata, (ValueError, TypeError)):
+        return str(hata)
+    if isinstance(hata, OSError) and _disk_dolu(hata):
+        return f"{ad}: disk dolu, ses okunamadı. Boş alan açıp yeniden deneyin."
+    return (
+        f"{ad}: ses dosyası okunamadı. Kaydı `prengine standardize` ile deneyin "
+        "ya da bozuk dosyayı klasörden çıkarın."
     )
 
 
@@ -106,10 +240,10 @@ def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
             f"{ad}: çıktı klasörü bulunamadı ({dosya.parent.name}). "
             "Önce klasörü oluşturun ya da geçerli bir çıktı yolu verin."
         )
-    if hata.errno == errno.ENOSPC:
+    if _disk_dolu(hata):
         return f"{ad}: disk dolu, WAV yazılamadı. Boş alan açıp yeniden deneyin."
     return (
-        f"{ad}: çıktı dosyası yazılamadı ({hata}). Yolu, izinleri ve disk alanını kontrol edin."
+        f"{ad}: çıktı dosyası yazılamadı. Yolu, izinleri ve disk alanını kontrol edin."
     )
 
 
@@ -124,10 +258,10 @@ def _txt_yazma_hatasi(hata: OSError, dosya: Path) -> str:
             f"{ad}: çıktı klasörü bulunamadı ({dosya.parent.name}). "
             "Önce klasörü oluşturun ya da geçerli bir çıktı yolu verin."
         )
-    if hata.errno == errno.ENOSPC:
+    if _disk_dolu(hata):
         return f"{ad}: disk dolu, yazı dosyası yazılamadı. Boş alan açıp yeniden deneyin."
     return (
-        f"{ad}: yazı dosyası yazılamadı ({hata}). Yolu, izinleri ve disk alanını kontrol edin."
+        f"{ad}: yazı dosyası yazılamadı. Yolu, izinleri ve disk alanını kontrol edin."
     )
 
 
@@ -402,8 +536,6 @@ def _main(argv: list[str] | None) -> int:
                 segment_by_sentence,
                 standardize_audio,
             )
-            from prengine.manifest import build_manifest
-
             girdi = Path(arg.girdi).resolve()
             klasor = Path(arg.klasor).resolve()
             model_yolu = arg.model
@@ -451,16 +583,28 @@ def _main(argv: list[str] | None) -> int:
                 return 2
 
             kok = girdi.stem
+            erisim = _cikti_klasoru_hatasi(klasor)
+            if erisim is not None:
+                _stderr_hata(erisim)
+                return 2
             for no in range(1, len(kaydedilen) + 1):
                 hedef = klasor / f"{kok}_{no:04d}.wav"
-                if hedef.exists():
+                var, izin = _dosya_var_mi(hedef)
+                if izin is not None:
+                    _stderr_hata(izin)
+                    return 2
+                if var:
                     _stderr_hata(
                         f"{hedef.name}: çıktı klasöründe bu dosya adı zaten var. "
                         "Başka bir klasör verin; mevcut parçaların üzerine yazılmaz."
                     )
                     return 2
                 hedef_txt = hedef.with_suffix(".txt")
-                if hedef_txt.exists():
+                var, izin = _dosya_var_mi(hedef_txt)
+                if izin is not None:
+                    _stderr_hata(izin)
+                    return 2
+                if var:
                     _stderr_hata(
                         f"{hedef_txt.name}: çıktı klasöründe bu dosya adı zaten var. "
                         "Başka bir klasör verin; mevcut parçaların üzerine yazılmaz."
@@ -493,14 +637,9 @@ def _main(argv: list[str] | None) -> int:
                             cumle_sayisi += 1
 
             if model_yolu is not None:
-                try:
-                    build_manifest(klasor, model_texts=model_texts)
-                except (ValueError, TypeError, FileNotFoundError) as hata:
-                    _stderr_hata(str(hata))
-                    return 2
-                except OSError as hata:
-                    _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
-                    return 2
+                _, defter_kod = _defter_kur(klasor, model_texts=model_texts)
+                if defter_kod != 0:
+                    return defter_kod
 
             kaydedilen_sure = sum(p.duration for p in kaydedilen)
             elenen_adet = len(parcalar) - len(kaydedilen)
@@ -538,6 +677,8 @@ def _main(argv: list[str] | None) -> int:
             model_texts: dict[str, str] = {}
             dokuldu = 0
             zaten = 0
+            atlandi = 0
+            okunamayan = 0
             for yol in sesler:
                 txt_yolu = yol.with_suffix(".txt")
                 if txt_yolu.is_file():
@@ -545,13 +686,22 @@ def _main(argv: list[str] | None) -> int:
                     continue
                 try:
                     ses = standardize_audio(yol, 16000)
-                except (ValueError, TypeError, FileNotFoundError) as hata:
-                    _stderr_hata(str(hata))
-                    return 2
+                except (ValueError, TypeError, FileNotFoundError, OSError) as hata:
+                    if isinstance(hata, OSError) and _disk_dolu(hata):
+                        _stderr_hata(_ses_dosyasi_hatasi(yol.name, hata))
+                        return 2
+                    _stderr_hata(_ses_dosyasi_hatasi(yol.name, hata))
+                    atlandi += 1
+                    okunamayan += 1
+                    continue
                 try:
                     yazi = dok(ses)
                 except ValueError as hata:
-                    _stderr_hata(str(hata))
+                    mesaj = str(hata)
+                    _stderr_hata(mesaj)
+                    atlandi += 1
+                    if not _model_suresi_asimi(mesaj):
+                        okunamayan += 1
                     continue
                 if not yazi.strip():
                     sys.stdout.write(f"yazı çıkmadı: {yol.name}\n")
@@ -562,35 +712,28 @@ def _main(argv: list[str] | None) -> int:
                     return 2
                 dokuldu += 1
 
-            try:
-                build_manifest(klasor, custom_dict=sozluk, model_texts=model_texts)
-            except (ValueError, TypeError, FileNotFoundError) as hata:
-                _stderr_hata(str(hata))
-                return 2
-            except OSError as hata:
-                _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
-                return 2
-
-            sys.stdout.write(
-                f"{klasor.name}: {len(sesler)} ses; "
-                f"{dokuldu} yazıya döküldü, {zaten} zaten yazılıydı\n"
+            _, defter_kod = _defter_kur(
+                klasor, custom_dict=sozluk, model_texts=model_texts
             )
-            return 0
+
+            ozet = (
+                f"{_ozet_klasor_adi(klasor)}: {len(sesler)} ses; "
+                f"{dokuldu} yazıya döküldü, {zaten} zaten yazılıydı"
+            )
+            if atlandi:
+                ozet += f"; {atlandi} atlandı"
+            sys.stdout.write(ozet + "\n")
+            if defter_kod != 0:
+                return defter_kod
+            return 2 if okunamayan else 0
 
         return _ses_calistir(_transcribe)
 
     if arg.komut == "manifest":
-        from prengine.manifest import build_manifest
-
-        klasor = Path(arg.klasor)
-        try:
-            kayitlar = build_manifest(klasor, custom_dict=sozluk)
-        except (ValueError, TypeError, FileNotFoundError) as hata:
-            _stderr_hata(str(hata))
-            return 2
-        except OSError as hata:
-            _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
-            return 2
+        klasor = Path(arg.klasor).resolve()
+        kayitlar, defter_kod = _defter_kur(klasor, custom_dict=sozluk)
+        if defter_kod != 0:
+            return defter_kod
 
         for satir in kayitlar:
             if not satir.text:
@@ -600,7 +743,7 @@ def _main(argv: list[str] | None) -> int:
         yazisiz = len(kayitlar) - yazili
         toplam_sure = sum(satir.duration for satir in kayitlar)
         sys.stdout.write(
-            f"{klasor.name}: {len(kayitlar)} ses, {_sure_uzun(toplam_sure)}; "
+            f"{_ozet_klasor_adi(klasor)}: {len(kayitlar)} ses, {_sure_uzun(toplam_sure)}; "
             f"{yazili} yazılı, {yazisiz} yazısız\n"
         )
         return 0

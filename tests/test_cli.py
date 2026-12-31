@@ -7,6 +7,7 @@ import subprocess
 import sys
 import wave
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
 import numpy as np
 
@@ -214,16 +215,128 @@ def test_cli_split_klasor_izni(tmp_path, monkeypatch):
         lambda _ses: [(1, 5)],
     )
     girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=8)
-    klasor = tmp_path / "salt_okunur" / "parcalar"
-    (tmp_path / "salt_okunur").mkdir()
-    (tmp_path / "salt_okunur").chmod(0o555)
-    try:
-        kod, _, hata = _run_ses("split", str(girdi), str(klasor))
-    finally:
-        (tmp_path / "salt_okunur").chmod(0o755)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    gercek = Path.exists
+
+    def exists(self):
+        if self == klasor or (self.parent == klasor and self.suffix == ".wav"):
+            raise PermissionError(13, "Permission denied", "deneme")
+        return gercek(self)
+
+    monkeypatch.setattr(Path, "exists", exists)
+    kod, _, hata = _run_ses("split", str(girdi), str(klasor))
     assert kod == 2
     assert "parcalar" in hata
-    assert "izni" in hata
+    assert "erişilemiyor" in hata
+    assert "Permission denied" not in hata
+
+
+def test_cli_split_ust_yol_dosya(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=8)
+    (tmp_path / "dosya").write_bytes(b"bu bir dosya")
+    kod, _, hata = _run_ses("split", str(girdi), str(tmp_path / "dosya" / "alt"))
+    assert kod == 2
+    assert "dosya" in hata
+    assert "dosya, klasör değil" in hata
+
+
+def test_cli_manifest_txt_okuma_izni(tmp_path, monkeypatch):
+    klasor = tmp_path / "parcalar"
+    _cli_manifest_wav(klasor / "kayit.wav", yazi="Metin.")
+    gercek = Path.read_text
+
+    def read_text(self, *args, **kwargs):
+        if self.name == "kayit.txt":
+            raise PermissionError(13, "denied", "kayit.txt")
+        return gercek(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    kod, _, hata = _run_ses("manifest", str(klasor))
+    assert kod == 2
+    assert "kayit.txt" in hata
+    assert "okuma izni" in hata
+    assert "defter yazılamadı" not in hata
+
+
+def test_cli_manifest_ozet_nokta(tmp_path, monkeypatch):
+    klasor = tmp_path / "veri"
+    klasor.mkdir()
+    _cli_manifest_wav(klasor / "a.wav", yazi="Metin.")
+    monkeypatch.chdir(klasor)
+    kod, cikti, _ = _run_ses("manifest", ".")
+    assert kod == 0
+    assert "veri: 1 ses, 1 sn; 1 yazılı, 0 yazısız\n" in cikti
+
+
+def test_cli_transcribe_atlanan_okunamaz(tmp_path, monkeypatch):
+    _sahte_yaziya_dok(monkeypatch)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    _cli_wav(klasor / "iyi.wav", 16000)
+    (klasor / "bozuk.wav").write_bytes(b"degil wav")
+    kod, cikti, hata = _run_ses(
+        "transcribe",
+        str(klasor),
+        "--model",
+        str(tmp_path / "model"),
+    )
+    assert kod == 2
+    assert (klasor / "iyi.txt").read_text(encoding="utf-8") == "Merhaba dünya."
+    assert "bozuk.wav" in hata
+    assert "; 1 atlandı\n" in cikti
+    assert "WAV olarak okunamadı" in hata
+
+
+def test_cli_transcribe_uzun_ses_atlandi(tmp_path, monkeypatch):
+    _sahte_yaziya_dok(monkeypatch)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    _cli_wav(klasor / "iyi.wav", 16000)
+    _cli_wav(klasor / "uzun.wav", 16000, saniye=31)
+
+    def yukle(_yol, threads=4):
+        def dok(ses):
+            if ses.duration > 30:
+                raise ValueError(
+                    f"{ses.source}: 31 sn sürüyor, model tek seferde en çok 30 sn "
+                    "alıyor, gerisi yazılmazdı. Önce `prengine split` ile bölün."
+                )
+            return "Kısa."
+
+        return dok
+
+    monkeypatch.setattr("prengine.audio.load_transcriber", yukle)
+    kod, cikti, hata = _run_ses(
+        "transcribe",
+        str(klasor),
+        "--model",
+        str(tmp_path / "model"),
+    )
+    assert kod == 0
+    assert "uzun.wav" in hata
+    assert "; 1 atlandı\n" in cikti
+    assert (klasor / "iyi.txt").is_file()
+
+
+def test_cli_transcribe_ozet_nokta(tmp_path, monkeypatch):
+    _sahte_yaziya_dok(monkeypatch)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    _cli_wav(klasor / "a.wav", 16000)
+    monkeypatch.chdir(klasor)
+    kod, cikti, _ = _run_ses(
+        "transcribe",
+        ".",
+        "--model",
+        str(tmp_path / "model"),
+    )
+    assert kod == 0
+    assert "parcalar: 1 ses; 1 yazıya döküldü, 0 zaten yazılıydı\n" in cikti
 
 
 def test_cli_split_hatali_sure(tmp_path):
