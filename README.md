@@ -6,7 +6,7 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.3.0 (hazırlanıyor):** `prengine[audio]` ile `standardize` ve uzun kaydı nefes aralarından bölen `split` komutu; ek paket yok, yalnız `numpy` ile ses düzeyinden algılama.
+**0.3.0 (hazırlanıyor):** `prengine[audio]` ile `standardize` ve uzun kaydı nefes aralarından bölen `split` komutu; ek paket yok, yalnız `numpy` ile ses düzeyinden algılama. Bölünen parçaların yazısı aynı adlı `.txt` dosyasında durur; `manifest` komutu bunlardan `manifest.jsonl` kayıt defterini kurar (ses eki gerekmez).
 
 **0.2.1:** Hata ve uyarı metinleri Türkçe; her mesajda ne olduğu, konum ve nasıl düzeltileceği yazar. `prepare(strict=False)` atlanan semboller için tek `UserWarning` verir (CLI’da stderr, çıkış kodu 0).
 
@@ -121,6 +121,20 @@ prengine split uzun.mp3 parcalar/ --min-sec 2 --max-sec 12
 ```
 
 Uzun kayıt `split` ile önce `standardize_audio` ile aynı biçime getirilir, sonra `segment_audio` sessizliklere göre (varsayılan 2–12 saniye) parçalar. Parça sınırı nefes arasıdır, her zaman cümle sonu değildir. Elenen aralıklar konsolda `elendi` satırıyla yazılır; uygun parçalar `kayit_0001.wav` gibi numaralanır.
+
+Her parçanın transkripti, ses dosyasıyla aynı klasörde aynı kök adlı `.txt` dosyasında tutulur (`parcalar/kayit_0001.wav` → `parcalar/kayit_0001.txt`). Metni elle düzenlersiniz; komut yeniden çalışınca defter güncellenir.
+
+```bash
+prengine manifest parcalar/ --dict sozluk.tsv
+# yazısı yok: kayit_0003.wav
+# parcalar: 10 ses, 1 dk 12 sn; 8 yazılı, 2 yazısız
+```
+
+Defter `manifest.jsonl` dosyasıdır; satır başına bir JSON kaydı. Örnek:
+
+```json
+{"id": "kayit_0001", "audio": "kayit_0001.wav", "duration": 4.2, "speaker": "speaker_0", "text": "Bugün üç elma aldık.", "normalized": "Bugün üç elma aldık.", "ipa": "…", "text_source": "user"}
+```
 
 ```python
 from prengine.audio import segment_audio, standardize_audio

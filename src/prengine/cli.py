@@ -72,6 +72,23 @@ def _klasor_olustur(klasor: Path) -> str | None:
     return None
 
 
+def _manifest_yazma_hatasi(hata: OSError, klasor: Path) -> str:
+    ad = "manifest.jsonl"
+    if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
+        return (
+            f"{ad}: kayıt defteri yazılamadı, klasöre yazma izni yok ({klasor.name}). "
+            "Klasör izinlerini kontrol edin ya da yazılabilir bir yere taşıyın."
+        )
+    if hata.errno == errno.ENOSPC:
+        return (
+            f"{ad}: disk dolu, kayıt defteri yazılamadı. Boş alan açıp yeniden deneyin."
+        )
+    return (
+        f"{ad}: kayıt defteri yazılamadı ({hata}). "
+        "Klasör izinlerini ve disk alanını kontrol edin."
+    )
+
+
 def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
     ad = dosya.name
     if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
@@ -221,6 +238,10 @@ def _main(argv: list[str] | None) -> int:
     p_bol.add_argument("--max-sec", type=float, default=12, metavar="SN")
     p_bol.add_argument("--sample-rate", type=int, default=24000, metavar="HZ")
     p_bol.add_argument("--loudness", type=float, default=-23, metavar="LUFS")
+
+    p_defter = alt.add_parser("manifest", help="ses parçalarını yazılarıyla kayıt defterinde topla")
+    p_defter.add_argument("klasor", metavar="KLASÖR")
+    p_defter.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
 
     arg = parser.parse_args(argv)
 
@@ -398,6 +419,32 @@ def _main(argv: list[str] | None) -> int:
             return 0
 
         return _ses_calistir(_split)
+
+    if arg.komut == "manifest":
+        from prengine.manifest import build_manifest
+
+        klasor = Path(arg.klasor)
+        try:
+            kayitlar = build_manifest(klasor, custom_dict=sozluk)
+        except (ValueError, TypeError, FileNotFoundError) as hata:
+            _stderr_hata(str(hata))
+            return 2
+        except OSError as hata:
+            _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
+            return 2
+
+        for satir in kayitlar:
+            if not satir.text:
+                sys.stdout.write(f"yazısı yok: {Path(satir.audio).name}\n")
+
+        yazili = sum(1 for satir in kayitlar if satir.text)
+        yazisiz = len(kayitlar) - yazili
+        toplam_sure = sum(satir.duration for satir in kayitlar)
+        sys.stdout.write(
+            f"{klasor.name}: {len(kayitlar)} ses, {_sure_uzun(toplam_sure)}; "
+            f"{yazili} yazılı, {yazisiz} yazısız\n"
+        )
+        return 0
 
     _stderr_hata("bilinmeyen komut")
     return 2

@@ -237,3 +237,53 @@ def test_cli_split_hatali_sure(tmp_path):
     )
     assert kod == 2
     assert "max_sec" in hata
+
+
+def _cli_manifest_wav(yol, saniye=1.0, yazi=None):
+    import wave as wave_mod
+
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    with wave_mod.open(str(yol), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(8000)
+        f.writeframes(b"\0\0" * round(saniye * 8000))
+    if yazi is not None:
+        yol.with_suffix(".txt").write_text(yazi, encoding="utf-8")
+
+
+def test_cli_manifest_yazili_ve_yazisiz(tmp_path):
+    klasor = tmp_path / "parcalar"
+    _cli_manifest_wav(klasor / "kayit_0001.wav", yazi="Merhaba.")
+    _cli_manifest_wav(klasor / "kayit_0002.wav")
+    _cli_manifest_wav(klasor / "kayit_0003.wav")
+    sonuc = _run("manifest", str(klasor))
+    assert sonuc.returncode == 0
+    assert "yazısı yok: kayit_0002.wav\n" in sonuc.stdout
+    assert "yazısı yok: kayit_0003.wav\n" in sonuc.stdout
+    assert "parcalar: 3 ses, 3 sn; 1 yazılı, 2 yazısız\n" in sonuc.stdout
+    assert (klasor / "manifest.jsonl").is_file()
+
+
+def test_cli_manifest_elle_duzeltme_sonrasi(tmp_path):
+    klasor = tmp_path / "parcalar"
+    _cli_manifest_wav(klasor / "a.wav")
+    sonuc = _run("manifest", str(klasor))
+    assert sonuc.returncode == 0
+    assert "yazısı yok: a.wav" in sonuc.stdout
+    (klasor / "a.txt").write_text("Yeni metin.", encoding="utf-8")
+    sonuc2 = _run("manifest", str(klasor))
+    assert sonuc2.returncode == 0
+    assert "yazısı yok" not in sonuc2.stdout
+    assert "1 yazılı, 0 yazısız" in sonuc2.stdout
+    satir = (klasor / "manifest.jsonl").read_text(encoding="utf-8").strip()
+    assert "Yeni metin." in satir
+
+
+def test_cli_manifest_bos_klasor(tmp_path):
+    klasor = tmp_path / "bos"
+    klasor.mkdir()
+    sonuc = _run("manifest", str(klasor))
+    assert sonuc.returncode == 2
+    assert "bos" in sonuc.stderr
+    assert "WAV dosyası yok" in sonuc.stderr
