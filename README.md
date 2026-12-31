@@ -1,6 +1,6 @@
 # prengine
 
-**0.2.1 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+**0.3.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Model eğitmez, ses üretmez.
 
