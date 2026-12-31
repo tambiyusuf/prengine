@@ -6,7 +6,7 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.3.0 (hazırlanıyor):** `prengine[audio]` ile `standardize` ve uzun kaydı nefes aralarından bölen `split` komutu; ek paket yok, yalnız `numpy` ile ses düzeyinden algılama. Bölünen parçaların yazısı aynı adlı `.txt` dosyasında durur; `manifest` komutu bunlardan `manifest.jsonl` kayıt defterini kurar (ses eki gerekmez).
+**0.3.0 (hazırlanıyor):** `prengine[audio]` ile `standardize` ve uzun kaydı nefes aralarından bölen `split` komutu; ek paket yok, yalnız `numpy` ile ses düzeyinden algılama. Bölünen parçaların yazısı aynı adlı `.txt` dosyasında durur; `manifest` komutu bunlardan `manifest.jsonl` kayıt defterini kurar (ses eki gerekmez). `prengine[stt]` ile yerel modelle `transcribe` ve cümle sonundan bölen `split --model`; ses bilgisayardan çıkmaz.
 
 **0.2.1:** Hata ve uyarı metinleri Türkçe; her mesajda ne olduğu, konum ve nasıl düzeltileceği yazar. `prepare(strict=False)` atlanan semboller için tek `UserWarning` verir (CLI’da stderr, çıkış kodu 0).
 
@@ -24,6 +24,12 @@ Ses işlevleri (FFmpeg biçimlerini okuma, LUFS normalizasyonu) için:
 
 ```bash
 pip install "prengine[audio]"
+```
+
+Yazıya dökmek için ayrıca:
+
+```bash
+pip install "prengine[stt]"
 ```
 
 Geliştirme için: `pip install -e ".[dev]"` (`dev` eki `audio` bağımlılıklarını da kurar.)
@@ -146,10 +152,62 @@ kullanilan = [p for p in parcalar if not p.reason]
 
 **Sınır:** Algılama yalnızca ses düzeyine bakar; müzikli kayıtları, arka plandaki konuşmayı ya da çok gürültülü ortamı konuşmadan ayıramaz, bu tür kayıtlarda sözcük ortasından kesim olabilir.
 
+## Yazıya dökme
+
+Kurulum: `pip install "prengine[stt]"` (`audio` ekini de kurar). Model pakete dahil değildir; sherpa-onnx biçimindeki Whisper ya da NeMo modelini [indirme sayfasından](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) seçip arşivi açın:
+
+```bash
+tar xf sherpa-onnx-whisper-turbo.tar.bz2
+```
+
+Ses parçalarına yazı eklemek:
+
+```bash
+prengine transcribe parcalar/ --model modeller/sherpa-onnx-whisper-turbo --threads 4 --dict sozluk.tsv
+# parcalar: 10 ses; 8 yazıya döküldü, 2 zaten yazılıydı
+```
+
+Uzun kaydı cümle sonlarından bölmek ve her parçanın yazısını üretmek:
+
+```bash
+prengine split uzun.m4a parcalar/ --model modeller/sherpa-onnx-whisper-turbo --threads 4
+# uzun.m4a: 42 parça, 12 dk 4 sn; 21 parça cümle sonunda bitiyor
+```
+
+İş bitince model klasörünü silebilirsiniz. Eki kaldırmak için: `pip uninstall sherpa-onnx sherpa-onnx-core`.
+
+```python
+from prengine.audio import load_transcriber, segment_by_sentence, standardize_audio
+
+yaziya_dok = load_transcriber("modeller/sherpa-onnx-whisper-medium")
+ses = standardize_audio("uzun.m4a")
+for parca in segment_by_sentence(ses, yaziya_dok):
+    print(parca.text, parca.sentence)
+```
+
+`yaziya_dok` yerine `Audio` alıp metin dönen herhangi bir işlev verilebilir, böylece başka bir motor da bağlanır.
+
+| Boy | İndirme (MB) | Sözcük hatası | 1 dakikalık ses | Bellek |
+|---|---:|---:|---:|---:|
+| tiny | 116 | %80,0 | 6 sn | 0,5 GB |
+| base | 208 | %31,7 | 8 sn | 0,6 GB |
+| small | 639 | %13,8 | 23 sn | 1,3 GB |
+| medium | 1931 | %9,3 | 83 sn | 2,7 GB |
+| large-v1 | 1066 | - | - | - |
+| large-v2 | 1134 | - | - | - |
+| large-v3 | 1068 | %3,7 | 140 sn | 4,9 GB |
+| turbo (önerilen) | 564 | %5,8 | 19 sn | 2,2 GB |
+
+Ölçüm FLEURS tr_tr geliştirme bölümünün aynı 30 kaydında (6 dakika), 4 çekirdekli sunucu işlemcisinde, ekran kartsız ve int8 dosyalarla yapıldı; başka bilgisayarda hız değişir. İndirme sayfası: `https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models`.
+
+**Uyarı:** Model yanlış yazabilir, özellikle özel adlarda. tiny ve base eğitim verisi için yetersizdir. Türkçe olmayan ses anlamsız ya da tekrarlı yazı verebilir. Eğitimden önce `.txt` dosyaları dinlenerek düzeltilir.
+
 | Paket | Lisans |
 |---|---|
 | av (PyAV) | BSD-3-Clause; paketteki FFmpeg LGPL |
 | numpy | BSD-3-Clause |
+| sherpa-onnx | Apache-2.0 |
+| Whisper modelleri (sherpa-onnx arşivi) | MIT |
 
 ## Profiller
 
