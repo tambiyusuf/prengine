@@ -6,6 +6,8 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
+**0.4.0 (hazırlanıyor):** `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez.
+
 **0.3.0:**
 
 - `prengine[audio]` ile `standardize`: kaydı tek kanala, aynı örnekleme hızına ve ses seviyesine (LUFS) getirir.
@@ -215,6 +217,34 @@ for parca in segment_by_sentence(ses, yaziya_dok):
 | numpy | BSD-3-Clause |
 | sherpa-onnx | Apache-2.0 |
 | Whisper modelleri (sherpa-onnx arşivi) | MIT |
+
+## Kalite denetimi
+
+Konuşma tanıma modeli bazen aynı cümleyi defalarca yazar, konuşma olmayan yerde "Altyazı M.K." ya da "İzlediğiniz için teşekkür ederim" uydurur, cümlenin bir bölümünü atlar. `check` bu parçaları bulur; ses eki ya da model gerekmez:
+
+```bash
+prengine check parcalar/
+# kayit_0007 (6,2 sn): "bunu gördük" art arda 4 kez yazılmış
+# kayit_0019 (9,8 sn): yazı sese göre kısa, saniyede 4,1 harf (sınır 7,4)
+# parcalar: 42 parça; 2 şüpheli, 40 kullanılabilir
+```
+
+Hiçbir dosya silinmez. Şüpheliler `parcalar/kontrol.tsv` dosyasına yazılır. Parçayı dinleyip `.txt` dosyasını düzeltin ya da `karar` sütununa `tut` (kullan) veya `at` (kullanma) yazın. Komut yeniden çalışınca kararlar korunur; yazı değişirse eski karar düşer.
+
+Hız sınırı saniyede 5–22 harftir. Konuşmacının en az 20 sorunsuz parçası varsa sınır onun olağan hızının 0,6–1,6 katına daralır.
+
+```python
+from prengine.manifest import read_manifest
+from prengine.quality import check_records
+
+for parca in check_records(read_manifest("parcalar")):
+    if parca.reasons:
+        print(parca.id, parca.reasons)
+```
+
+FLEURS tr_tr geliştirme bölümündeki 251 kayıtta doğru yazıların hiçbiri şüpheli çıkmadı. Yazısının yarısı silinen 26 kaydın 24'ü, turbo modelinin konuşma içermeyen 60 seste uydurduğu yazıların tamamı yakalandı.
+
+**Sınır:** Tek sözcüklük yanlışlar ve kısa atlamalar bu yolla görülmez; gürültülü ses de denetlenmez.
 
 ## Profiller
 
