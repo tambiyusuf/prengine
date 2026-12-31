@@ -30,12 +30,18 @@ _PAD_SEC = 0.15
 
 @dataclass(frozen=True, eq=False)
 class Segment:
-    """Kaydın bir parçası. reason boşsa parça kullanılabilir, doluysa neden elendiğini söyler."""
+    """Kaydın bir parçası. reason boşsa parça kullanılabilir, doluysa neden elendiğini söyler.
+
+    text ve sentence yalnız segment_by_sentence ile dolar; sentence, parçanın cümle sonunda
+    bittiğini söyler.
+    """
 
     audio: Audio
     start: float
     end: float
     reason: str = ""
+    text: str = ""
+    sentence: bool = False
 
     @property
     def duration(self) -> float:
@@ -173,6 +179,11 @@ def _text(seconds: float) -> str:
     return f"{seconds:g}".replace(".", ",")
 
 
+def cut(audio: Audio, start: float, end: float) -> Audio:
+    a, b = round(start * audio.sample_rate), round(end * audio.sample_rate)
+    return Audio(audio.samples[a:b], audio.sample_rate, audio.source)
+
+
 def _check(min_sec: float, max_sec: float) -> None:
     if not (math.isfinite(min_sec) and min_sec >= 0):
         raise ValueError(
@@ -186,6 +197,48 @@ def _check(min_sec: float, max_sec: float) -> None:
         )
 
 
+def make_plan(
+    audio: Audio, min_sec: float, max_sec: float, detector: Callable[[Audio], Spans] | None
+) -> _Planner | None:
+    """Konuşma aralıklarını bulur; konuşma yoksa uyarır ve None döner."""
+    _check(min_sec, max_sec)
+    spans = _clean((detector or detect_speech)(audio), audio.duration)
+    if not spans:
+        _log.warning(
+            "%s: kayıtta konuşma bulunamadı, parça çıkmadı. Kayıt sessiz ya da konuşma "
+            "gürültüden ayrılamayacak kadar kısık olabilir. Dinleyip doğru dosyayı verdiğinizi "
+            "kontrol edin.",
+            audio.source or "ses",
+        )
+        return None
+    return _Planner(spans, audio.duration, min_sec, max_sec)
+
+
+def make_segment(audio: Audio, plan: _Planner, first: int, last: int) -> Segment:
+    """Gruptan parça yapar, sınıra uymuyorsa nedenini yazar."""
+    start, end = plan.starts[first], plan.ends[last]
+    extra = end - start - plan.max_sec
+    if 0 < extra <= end - start - (plan.spans[last][1] - plan.spans[first][0]):
+        # yalnız kenar sessizliği yüzünden aşıyorsa kenarlar kısalır
+        before, after = plan.spans[first][0] - start, end - plan.spans[last][1]
+        head = min(max(extra / 2, extra - after), before)
+        start, end = start + head, end - (extra - head)
+    reason = ""
+    if end - start < plan.min_sec:
+        length = math.floor((end - start) * 10) / 10
+        reason = (
+            f"{_text(length)} sn sürüyor, en az {_text(plan.min_sec)} sn isteniyor ve "
+            "birleşebileceği yakın bir parça yok"
+        )
+    elif end - start > plan.max_sec + 1e-6:
+        length = math.ceil((end - start) * 10) / 10
+        reason = (
+            f"{_text(length)} sn ara vermeden konuşulmuş, en çok {_text(plan.max_sec)} sn "
+            "isteniyor ve sözcük kesmeden bölünecek bir sessizlik yok"
+        )
+    return Segment(cut(audio, start, end), start, end, reason)
+
+
 def segment_audio(
     audio: Audio,
     min_sec: float = 2.0,
@@ -197,40 +250,7 @@ def segment_audio(
     Sınıra uymayan parçalar da listede durur, reason alanı nedenini söyler.
     detector, konuşma aralıklarını saniye olarak veren başka bir algılayıcı olabilir.
     """
-    _check(min_sec, max_sec)
-    spans = _clean((detector or detect_speech)(audio), audio.duration)
-    if not spans:
-        _log.warning(
-            "%s: kayıtta konuşma bulunamadı, parça çıkmadı. Kayıt sessiz ya da konuşma "
-            "gürültüden ayrılamayacak kadar kısık olabilir. Dinleyip doğru dosyayı verdiğinizi "
-            "kontrol edin.",
-            audio.source or "ses",
-        )
+    plan = make_plan(audio, min_sec, max_sec, detector)
+    if plan is None:
         return []
-
-    plan = _Planner(spans, audio.duration, min_sec, max_sec)
-    segments = []
-    for first, last in plan.groups():
-        start, end = plan.starts[first], plan.ends[last]
-        extra = end - start - max_sec
-        if 0 < extra <= end - start - (spans[last][1] - spans[first][0]):
-            # yalnız kenar sessizliği yüzünden aşıyorsa kenarlar kısalır
-            head = min(max(extra / 2, extra - (end - spans[last][1])), spans[first][0] - start)
-            start, end = start + head, end - (extra - head)
-        reason = ""
-        if end - start < min_sec:
-            length = math.floor((end - start) * 10) / 10
-            reason = (
-                f"{_text(length)} sn sürüyor, en az {_text(min_sec)} sn isteniyor ve "
-                "birleşebileceği yakın bir parça yok"
-            )
-        elif end - start > max_sec + 1e-6:
-            length = math.ceil((end - start) * 10) / 10
-            reason = (
-                f"{_text(length)} sn ara vermeden konuşulmuş, en çok {_text(max_sec)} sn "
-                "isteniyor ve sözcük kesmeden bölünecek bir sessizlik yok"
-            )
-        a, b = round(start * audio.sample_rate), round(end * audio.sample_rate)
-        part = Audio(audio.samples[a:b], audio.sample_rate, audio.source)
-        segments.append(Segment(part, start, end, reason))
-    return segments
+    return [make_segment(audio, plan, first, last) for first, last in plan.groups()]

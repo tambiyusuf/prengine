@@ -21,6 +21,7 @@ prengine = "prengine.cli:main"
 
 [project.optional-dependencies]
 audio = ["av>=12", "numpy>=1.24"]
+stt = ["prengine[audio]", "sherpa-onnx>=2.0,<3"]
 dev = ["pytest", "prengine[audio]"]
 
 [tool.setuptools.packages.find]
