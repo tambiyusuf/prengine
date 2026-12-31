@@ -287,3 +287,125 @@ def test_cli_manifest_bos_klasor(tmp_path):
     assert sonuc.returncode == 2
     assert "bos" in sonuc.stderr
     assert "WAV dosyası yok" in sonuc.stderr
+
+
+def _sahte_yaziya_dok(monkeypatch, metin: str = "Merhaba dünya."):
+    def yukle(_yol, threads=4):
+        return lambda _ses: metin
+
+    monkeypatch.setattr("prengine.audio.load_transcriber", yukle)
+
+
+def test_cli_transcribe_ozet(tmp_path, monkeypatch):
+    _sahte_yaziya_dok(monkeypatch)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    _cli_wav(klasor / "a.wav", 16000)
+    _cli_wav(klasor / "b.wav", 16000)
+    (klasor / "b.txt").write_text("Elle yazılmış.", encoding="utf-8")
+    kod, cikti, _ = _run_ses(
+        "transcribe",
+        str(klasor),
+        "--model",
+        str(tmp_path / "model"),
+        "--threads",
+        "2",
+    )
+    assert kod == 0
+    assert cikti.startswith(
+        "yazıya dökülüyor; süre modelin boyuna göre değişir"
+    )
+    assert "parcalar: 2 ses; 1 yazıya döküldü, 1 zaten yazılıydı\n" in cikti
+    assert (klasor / "a.txt").read_text(encoding="utf-8") == "Merhaba dünya."
+    assert (klasor / "manifest.jsonl").is_file()
+
+
+def test_cli_transcribe_bos_yazi(tmp_path, monkeypatch):
+    _sahte_yaziya_dok(monkeypatch, metin="   ")
+    klasor = tmp_path / "sesler"
+    klasor.mkdir()
+    _cli_wav(klasor / "sessiz.wav", 16000)
+    kod, cikti, _ = _run_ses(
+        "transcribe",
+        str(klasor),
+        "--model",
+        str(tmp_path / "model"),
+    )
+    assert kod == 0
+    assert "yazı çıkmadı: sessiz.wav\n" in cikti
+    assert not (klasor / "sessiz.txt").exists()
+
+
+def test_cli_transcribe_model_yuklenmez(tmp_path):
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    _cli_wav(klasor / "a.wav", 16000)
+    kod, cikti, hata = _run_ses(
+        "transcribe",
+        str(klasor),
+        "--model",
+        str(tmp_path / "yok"),
+    )
+    assert kod == 2
+    assert "yok: model bulunamadı" in hata
+    assert "yazıya dökülüyor" in cikti
+    assert not (klasor / "a.txt").exists()
+
+
+def test_cli_split_model_yazar(tmp_path, monkeypatch):
+    from prengine.audio import Audio, Segment
+
+    _sahte_yaziya_dok(monkeypatch)
+
+    def bol(ses, _dok, **_ayar):
+        ornek = Audio(ses.samples[:100], ses.sample_rate, ses.source)
+        return [
+            Segment(ornek, 0.0, 1.0, text="Bir cümle.", sentence=True),
+            Segment(ornek, 1.0, 2.0, text="Devam.", sentence=False),
+        ]
+
+    monkeypatch.setattr("prengine.audio.segment_by_sentence", bol)
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(0, 2)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=4)
+    klasor = tmp_path / "cikti"
+    kod, cikti, _ = _run_ses(
+        "split",
+        str(girdi),
+        str(klasor),
+        "--model",
+        str(tmp_path / "model"),
+        "--min-sec",
+        "1",
+        "--max-sec",
+        "12",
+    )
+    assert kod == 0
+    assert "; 1 parça cümle sonunda bitiyor\n" in cikti
+    assert (klasor / "uzun_0001.txt").read_text(encoding="utf-8") == "Bir cümle."
+    assert (klasor / "manifest.jsonl").is_file()
+
+
+def test_cli_split_model_mevcut_txt(tmp_path, monkeypatch):
+    _sahte_yaziya_dok(monkeypatch)
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=8)
+    klasor = tmp_path / "parcalar"
+    klasor.mkdir()
+    (klasor / "uzun_0001.txt").write_text("eski", encoding="utf-8")
+    kod, _, hata = _run_ses(
+        "split",
+        str(girdi),
+        str(klasor),
+        "--model",
+        str(tmp_path / "model"),
+    )
+    assert kod == 2
+    assert "uzun_0001.txt" in hata
+    assert "zaten var" in hata
+    assert list(klasor.glob("uzun_*.wav")) == []

@@ -89,6 +89,12 @@ def _manifest_yazma_hatasi(hata: OSError, klasor: Path) -> str:
     )
 
 
+_STT_BILGI = (
+    "yazıya dökülüyor; süre modelin boyuna göre değişir, "
+    "büyük modeller ekran kartsız bilgisayarda kayıttan uzun sürebilir"
+)
+
+
 def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
     ad = dosya.name
     if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
@@ -104,6 +110,24 @@ def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
         return f"{ad}: disk dolu, WAV yazılamadı. Boş alan açıp yeniden deneyin."
     return (
         f"{ad}: çıktı dosyası yazılamadı ({hata}). Yolu, izinleri ve disk alanını kontrol edin."
+    )
+
+
+def _txt_yazma_hatasi(hata: OSError, dosya: Path) -> str:
+    ad = dosya.name
+    if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
+        return (
+            f"{ad}: yazı dosyasına yazma izni yok. Klasör ve dosya izinlerini kontrol edin."
+        )
+    if hata.errno == errno.ENOENT:
+        return (
+            f"{ad}: çıktı klasörü bulunamadı ({dosya.parent.name}). "
+            "Önce klasörü oluşturun ya da geçerli bir çıktı yolu verin."
+        )
+    if hata.errno == errno.ENOSPC:
+        return f"{ad}: disk dolu, yazı dosyası yazılamadı. Boş alan açıp yeniden deneyin."
+    return (
+        f"{ad}: yazı dosyası yazılamadı ({hata}). Yolu, izinleri ve disk alanını kontrol edin."
     )
 
 
@@ -156,6 +180,20 @@ def _wav_kaydet(save_wav, ses, yol: Path) -> int:
     except OSError as hata:
         _stderr_hata(_wav_yazma_hatasi(hata, yol))
         return 2
+
+
+def _txt_kaydet(metin: str, yol: Path) -> int:
+    try:
+        yol.write_text(metin, encoding="utf-8")
+        return 0
+    except OSError as hata:
+        _stderr_hata(_txt_yazma_hatasi(hata, yol))
+        return 2
+
+
+def _model_hatasi(hata: Exception) -> int:
+    _stderr_hata(str(hata))
+    return 2
 
 
 def _sozluk_yukle(yol: str) -> dict[str, str]:
@@ -238,6 +276,14 @@ def _main(argv: list[str] | None) -> int:
     p_bol.add_argument("--max-sec", type=float, default=12, metavar="SN")
     p_bol.add_argument("--sample-rate", type=int, default=24000, metavar="HZ")
     p_bol.add_argument("--loudness", type=float, default=-23, metavar="LUFS")
+    p_bol.add_argument("--model", metavar="MODEL_YOLU", default=None)
+    p_bol.add_argument("--threads", type=int, default=4, metavar="N")
+
+    p_dok = alt.add_parser("transcribe", help="ses parçalarını yerel modelle yazıya dök")
+    p_dok.add_argument("klasor", metavar="KLASÖR")
+    p_dok.add_argument("--model", required=True, metavar="MODEL_YOLU")
+    p_dok.add_argument("--threads", type=int, default=4, metavar="N")
+    p_dok.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
 
     p_defter = alt.add_parser("manifest", help="ses parçalarını yazılarıyla kayıt defterinde topla")
     p_defter.add_argument("klasor", metavar="KLASÖR")
@@ -349,10 +395,25 @@ def _main(argv: list[str] | None) -> int:
     if arg.komut == "split":
 
         def _split() -> int:
-            from prengine.audio import save_wav, segment_audio, standardize_audio
+            from prengine.audio import (
+                load_transcriber,
+                save_wav,
+                segment_audio,
+                segment_by_sentence,
+                standardize_audio,
+            )
+            from prengine.manifest import build_manifest
 
             girdi = Path(arg.girdi).resolve()
             klasor = Path(arg.klasor).resolve()
+            model_yolu = arg.model
+            if model_yolu is not None:
+                sys.stdout.write(_STT_BILGI + "\n")
+                try:
+                    dok = load_transcriber(model_yolu, threads=arg.threads)
+                except (ValueError, TypeError, FileNotFoundError, ImportError, OSError) as hata:
+                    return _model_hatasi(hata)
+
             try:
                 ses = standardize_audio(
                     girdi,
@@ -363,11 +424,19 @@ def _main(argv: list[str] | None) -> int:
                 _stderr_hata(str(hata))
                 return 2
             try:
-                parcalar = segment_audio(
-                    ses,
-                    min_sec=arg.min_sec,
-                    max_sec=arg.max_sec,
-                )
+                if model_yolu is not None:
+                    parcalar = segment_by_sentence(
+                        ses,
+                        dok,
+                        min_sec=arg.min_sec,
+                        max_sec=arg.max_sec,
+                    )
+                else:
+                    parcalar = segment_audio(
+                        ses,
+                        min_sec=arg.min_sec,
+                        max_sec=arg.max_sec,
+                    )
             except (ValueError, TypeError) as hata:
                 _stderr_hata(str(hata))
                 return 2
@@ -390,6 +459,13 @@ def _main(argv: list[str] | None) -> int:
                         "Başka bir klasör verin; mevcut parçaların üzerine yazılmaz."
                     )
                     return 2
+                hedef_txt = hedef.with_suffix(".txt")
+                if hedef_txt.exists():
+                    _stderr_hata(
+                        f"{hedef_txt.name}: çıktı klasöründe bu dosya adı zaten var. "
+                        "Başka bir klasör verin; mevcut parçaların üzerine yazılmaz."
+                    )
+                    return 2
 
             klasor_hata = _klasor_olustur(klasor)
             if klasor_hata is not None:
@@ -397,6 +473,8 @@ def _main(argv: list[str] | None) -> int:
                 return 2
             elenen_sure = 0.0
             numara = 0
+            cumle_sayisi = 0
+            model_texts: dict[str, str] = {}
             for parca in parcalar:
                 if parca.reason:
                     elenen_sure += parca.duration
@@ -407,6 +485,22 @@ def _main(argv: list[str] | None) -> int:
                     yol = klasor / f"{kok}_{numara:04d}.wav"
                     if _wav_kaydet(save_wav, parca.audio, yol) != 0:
                         return 2
+                    if model_yolu is not None:
+                        if _txt_kaydet(parca.text, yol.with_suffix(".txt")) != 0:
+                            return 2
+                        model_texts[yol.stem] = parca.text
+                        if parca.sentence:
+                            cumle_sayisi += 1
+
+            if model_yolu is not None:
+                try:
+                    build_manifest(klasor, model_texts=model_texts)
+                except (ValueError, TypeError, FileNotFoundError) as hata:
+                    _stderr_hata(str(hata))
+                    return 2
+                except OSError as hata:
+                    _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
+                    return 2
 
             kaydedilen_sure = sum(p.duration for p in kaydedilen)
             elenen_adet = len(parcalar) - len(kaydedilen)
@@ -415,10 +509,75 @@ def _main(argv: list[str] | None) -> int:
             )
             if elenen_adet:
                 ozet += f"; {elenen_adet} parça elendi, {_sure_uzun(elenen_sure)}"
+            if model_yolu is not None:
+                ozet += f"; {cumle_sayisi} parça cümle sonunda bitiyor"
             sys.stdout.write(ozet + "\n")
             return 0
 
         return _ses_calistir(_split)
+
+    if arg.komut == "transcribe":
+
+        def _transcribe() -> int:
+            from prengine.audio import load_transcriber, standardize_audio
+            from prengine.manifest import build_manifest, find_audio
+
+            klasor = Path(arg.klasor).resolve()
+            sys.stdout.write(_STT_BILGI + "\n")
+            try:
+                dok = load_transcriber(arg.model, threads=arg.threads)
+            except (ValueError, TypeError, FileNotFoundError, ImportError, OSError) as hata:
+                return _model_hatasi(hata)
+
+            try:
+                sesler = find_audio(klasor)
+            except (ValueError, TypeError, FileNotFoundError) as hata:
+                _stderr_hata(str(hata))
+                return 2
+
+            model_texts: dict[str, str] = {}
+            dokuldu = 0
+            zaten = 0
+            for yol in sesler:
+                txt_yolu = yol.with_suffix(".txt")
+                if txt_yolu.is_file():
+                    zaten += 1
+                    continue
+                try:
+                    ses = standardize_audio(yol, 16000)
+                except (ValueError, TypeError, FileNotFoundError) as hata:
+                    _stderr_hata(str(hata))
+                    return 2
+                try:
+                    yazi = dok(ses)
+                except ValueError as hata:
+                    _stderr_hata(str(hata))
+                    continue
+                if not yazi.strip():
+                    sys.stdout.write(f"yazı çıkmadı: {yol.name}\n")
+                    continue
+                anahtar = yol.relative_to(klasor).with_suffix("").as_posix()
+                model_texts[anahtar] = yazi
+                if _txt_kaydet(yazi, txt_yolu) != 0:
+                    return 2
+                dokuldu += 1
+
+            try:
+                build_manifest(klasor, custom_dict=sozluk, model_texts=model_texts)
+            except (ValueError, TypeError, FileNotFoundError) as hata:
+                _stderr_hata(str(hata))
+                return 2
+            except OSError as hata:
+                _stderr_hata(_manifest_yazma_hatasi(hata, klasor))
+                return 2
+
+            sys.stdout.write(
+                f"{klasor.name}: {len(sesler)} ses; "
+                f"{dokuldu} yazıya döküldü, {zaten} zaten yazılıydı\n"
+            )
+            return 0
+
+        return _ses_calistir(_transcribe)
 
     if arg.komut == "manifest":
         from prengine.manifest import build_manifest
