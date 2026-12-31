@@ -8,8 +8,8 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 **0.3.0:**
 
-- `prengine[audio]` ile `standardize` (LUFS ve süre sınırı); ek VAD paketi yok, yalnız `numpy` ile ses düzeyinden algılama.
-- Uzun kaydı nefes aralarından bölen `split`; parçanın yazısı aynı adlı `.txt` dosyasında durur.
+- `prengine[audio]` ile `standardize`: kaydı tek kanala, aynı örnekleme hızına ve ses seviyesine (LUFS) getirir.
+- Uzun kaydı nefes aralarından 2–12 saniyelik parçalara bölen `split`; ek paket istemez, konuşmayı ses düzeyinden bulur.
 - `manifest` komutu parça yazılarından `manifest.jsonl` kayıt defterini kurar (ses eki gerekmez).
 - `prengine[stt]` ile yerel modelle `transcribe`; cümle sonundan bölen `split --model` (ses bilgisayardan çıkmaz).
 - CLI izin, yol ve okuma hatalarında neyin yanlış gittiğini açıklar.
