@@ -45,6 +45,33 @@ def _sure_metni(saniye: float) -> str:
     return f"{saniye:.1f}".replace(".", ",")
 
 
+def _klasor_olustur(klasor: Path) -> str | None:
+    ad = klasor.name
+    if klasor.exists() and not klasor.is_dir():
+        return (
+            f"{ad}: bu yol bir dosya, klasör değil. "
+            "Parça dosyaları için boş bir klasör adı verin."
+        )
+    try:
+        klasor.mkdir(parents=True, exist_ok=True)
+    except OSError as hata:
+        if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
+            return (
+                f"{ad}: çıktı klasörü oluşturulamadı, yazma izni yok. "
+                "Üst klasör izinlerini kontrol edin ya da yazılabilir bir yere taşıyın."
+            )
+        if hata.errno == errno.ENOSPC:
+            return (
+                f"{ad}: disk dolu, çıktı klasörü oluşturulamadı. "
+                "Boş alan açıp yeniden deneyin."
+            )
+        return (
+            f"{ad}: çıktı klasörü oluşturulamadı ({hata}). "
+            "Yolu ve üst klasör izinlerini kontrol edin."
+        )
+    return None
+
+
 def _wav_yazma_hatasi(hata: OSError, dosya: Path) -> str:
     ad = dosya.name
     if isinstance(hata, PermissionError) or hata.errno in (errno.EACCES, errno.EPERM):
@@ -326,13 +353,7 @@ def _main(argv: list[str] | None) -> int:
 
             kaydedilen = [p for p in parcalar if not p.reason]
             if not kaydedilen:
-                if not parcalar:
-                    _stderr_hata(
-                        f"{girdi.name}: kayıtta konuşma bulunamadı, hiç parça yazılmadı. "
-                        "Kayıt sessiz ya da konuşma gürültüden ayrılamıyor olabilir; "
-                        "doğru dosyayı verdiğinizi kontrol edin."
-                    )
-                else:
+                if parcalar:
                     _stderr_hata(
                         f"{girdi.name}: bütün parçalar elendi, hiç parça yazılmadı. "
                         "min_sec ve max_sec değerlerini ya da kaynak kaydı gözden geçirin."
@@ -349,7 +370,10 @@ def _main(argv: list[str] | None) -> int:
                     )
                     return 2
 
-            klasor.mkdir(parents=True, exist_ok=True)
+            klasor_hata = _klasor_olustur(klasor)
+            if klasor_hata is not None:
+                _stderr_hata(klasor_hata)
+                return 2
             elenen_sure = 0.0
             numara = 0
             for parca in parcalar:
@@ -363,9 +387,10 @@ def _main(argv: list[str] | None) -> int:
                     if _wav_kaydet(save_wav, parca.audio, yol) != 0:
                         return 2
 
+            kaydedilen_sure = sum(p.duration for p in kaydedilen)
             elenen_adet = len(parcalar) - len(kaydedilen)
             ozet = (
-                f"{girdi.name}: {len(kaydedilen)} parça, {_sure_uzun(ses.duration)}"
+                f"{girdi.name}: {len(kaydedilen)} parça, {_sure_uzun(kaydedilen_sure)}"
             )
             if elenen_adet:
                 ozet += f"; {elenen_adet} parça elendi, {_sure_uzun(elenen_sure)}"

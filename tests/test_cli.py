@@ -179,6 +179,51 @@ def test_cli_split_konusma_yok(tmp_path, monkeypatch):
     assert kod == 2
     assert "sessiz.wav" in hata
     assert "konuşma bulunamadı" in hata
+    assert hata.count("konuşma bulunamadı") == 1
+
+
+def test_cli_split_ozet_kaydedilen_sure(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5), (8, 12)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=14)
+    kod, cikti, _ = _run_ses("split", str(girdi), str(tmp_path / "parcalar"))
+    assert kod == 0
+    assert "2 parça, 9 sn" in cikti
+    assert "14 sn" not in cikti
+
+
+def test_cli_split_klasor_dosyasi(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=8)
+    dosya = tmp_path / "cikti.wav"
+    dosya.write_bytes(b"degil klasor")
+    kod, _, hata = _run_ses("split", str(girdi), str(dosya))
+    assert kod == 2
+    assert "cikti.wav" in hata
+    assert "dosya" in hata and "klasör" in hata
+
+
+def test_cli_split_klasor_izni(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "prengine.audio.segment.detect_speech",
+        lambda _ses: [(1, 5)],
+    )
+    girdi = _cli_wav(tmp_path / "uzun.wav", 24000, saniye=8)
+    klasor = tmp_path / "salt_okunur" / "parcalar"
+    (tmp_path / "salt_okunur").mkdir()
+    (tmp_path / "salt_okunur").chmod(0o555)
+    try:
+        kod, _, hata = _run_ses("split", str(girdi), str(klasor))
+    finally:
+        (tmp_path / "salt_okunur").chmod(0o755)
+    assert kod == 2
+    assert "parcalar" in hata
+    assert "izni" in hata
 
 
 def test_cli_split_hatali_sure(tmp_path):
