@@ -29,6 +29,8 @@ AGENTS.md
 *.m4a
 *.mp4
 ham_kayitlar/
+parcalar/
+manifest.jsonl
 dataset/
 *.pt
 *.pth
