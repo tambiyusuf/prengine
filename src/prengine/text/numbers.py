@@ -6,6 +6,7 @@ import csv
 import re
 from importlib.resources import files
 
+from prengine.text.morphology import analyze
 from prengine.text.tokens import Token, lower_tr
 
 _SLASH_IDIOMS: dict[tuple[str, str], str] | None = None
@@ -280,7 +281,44 @@ def _ordinal_context(tokens: list[Token], index: int, prepared: str) -> bool:
     if lower_tr(nxt2.text) == "yy":
         return False
     ch = nxt2.text[0]
-    return ch == lower_tr(ch)
+    return ch == lower_tr(ch) or _ordinal_name(tokens, index)
+
+
+# adı sıra sayısıyla kurulan yerler, birimler ve dönemler
+_NUMBERED = frozenset(
+    "cadde sokak bölüm kısım cilt madde yüzyıl dönem sezon hafta etap tur lig sınıf kat "
+    "ordu kolordu tümen daire noter bölge asliye abdülhamid abdülhamit bayezid beyazıt".split()
+)
+# "Sayı 2." ve "Yaşı 25." cümleyi bitirir, sonraki büyük harf yeni cümlenindir
+_TAKES_NUMBER = frozenset(
+    "sayı no numara yaş yıl sıra puan not skor sonuç toplam oran bölüm madde sayfa kat "
+    "saat bilet adet miktar fiyat boy kilo derece tane nüfus cevap yanıt soru".split()
+)
+
+
+def _root(word: str) -> str:
+    stem = lower_tr(word).split("'")[0]
+    if stem in _NUMBERED or stem in _TAKES_NUMBER:
+        return stem
+    parsed = analyze(stem)
+    return parsed.root if parsed else stem
+
+
+def _ordinal_name(tokens: list[Token], index: int) -> bool:
+    """Büyük harfli addan önceki sayı sıra mı, yoksa cümlenin sonu mu?"""
+    before = index - 1
+    if before >= 0 and tokens[before].text == ":":
+        before -= 1
+    if before >= 0 and _root(tokens[before].text) in _TAKES_NUMBER:
+        return False
+    if len(tokens[index].text) > 4:
+        return False
+    name = _root(tokens[index + 2].text)
+    if name == "dünya":
+        # tek başına "Dünya" yeni cümlenin öznesi olabilir
+        after = tokens[index + 3] if index + 3 < len(tokens) else None
+        return after is not None and _root(after.text) == "savaş"
+    return name in _NUMBERED
 
 
 _RANGE_DASH = frozenset({"-", "\u2013", "\u2014"})
@@ -429,7 +467,9 @@ def spell_number_token(
         return ordinal_to_words(n)
 
     if body.isdigit() and _ordinal_context(tokens, index, prepared):
-        return ordinal_to_words(int(body))
+        # "3.Lig" bitişik yazılmış olabilir
+        glued = tokens[index + 2].start == tokens[index + 1].end
+        return ordinal_to_words(int(body)) + (" " if glued else "")
 
     ranged = _range_spelled(tokens, index, body)
     if ranged is not None:
