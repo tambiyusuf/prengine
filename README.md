@@ -6,7 +6,7 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.4.0 (hazırlanıyor):** `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez. `export` komutu parçaları StyleTTS 2, Kokoro, Piper, F5-TTS, XTTS ve Hugging Face için eğitim klasörüne çevirir.
+**0.4.0 (hazırlanıyor):** `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez. `export` komutu parçaları StyleTTS 2, Kokoro, Piper, F5-TTS, XTTS ve Hugging Face için eğitim klasörüne çevirir. `build` komutu ham kayıttan eğitim klasörüne bütün adımları tek seferde çalıştırır.
 
 **0.3.0:**
 
@@ -113,6 +113,42 @@ prengine chunk "Uzun metin…" --max-chars 40
 ```
 
 `normalize`, `ipa` ve `prepare` için `--dict DOSYA`; `prepare` için `--strict`. Metin argümanı verilmezse `normalize`, `ipa` ve `prepare` standart girdiden satır satır okur; `chunk` tüm girdiyi tek metin sayar (paragraf sınırı satırlar arasında kalır).
+
+## Tek komutla veri seti
+
+`build`, ham kayıtlardan eğitim klasörüne kadar bütün adımları çalıştırır: sesi standarda getirir, böler, yazıya döker, denetler ve seçilen modelin biçiminde yazar. Kurulum: `pip install "prengine[stt]"`; model [aşağıda](#yazıya-dökme) anlatılır.
+
+```bash
+prengine build ham_kayitlar/ dataset/ --profile kokoro --model modeller/sherpa-onnx-whisper-turbo
+# [1/2] ali/ders1.mp3: işleniyor
+# [1/2] ali/ders1.mp3: 42 parça
+# …
+# 3 parça alınmadı, nedenleri dataset/parcalar/kontrol.tsv dosyasında
+# dataset/kokoro (styletts2): 74 eğitim, 4 doğrulama parçası, 9 dk 41 sn; rapor: dataset/rapor.md
+```
+
+Tek kayıt ya da klasör verilir. Birden çok konuşmacı varsa her birinin kayıtları kendi adını taşıyan alt klasörde durur.
+
+| Çıktı | İçerik |
+|---|---|
+| `parcalar/` | Ses parçaları, yazıları ve `kontrol.tsv` |
+| `kokoro/` (profilin adı) | Modelin eğitim kodunun okuduğu veri seti |
+| `rapor.md` | Süreler, konuşmacılar, elenen ve alınmayan parçalar |
+| `durum.json` | Hangi kayıtların bittiği |
+
+- **Düzeltme:** `parcalar/` içindeki `.txt` dosyalarını ya da `kontrol.tsv` kararlarını değiştirip aynı komutu yeniden çalıştırın. Biten kayıtlar yeniden işlenmez, yalnız veri seti yenilenir. Yarıda kesilen çalışma da kaldığı kayıttan sürer.
+- **Kendi yazılarınız:** Kısa kaydın yanında aynı adlı `.txt` varsa kayıt bölünmez, o yazı kullanılır. `--model` verilmezse parçalar yazısız kalır; yazıları ekleyip komutu yeniden çalıştırırsınız.
+- **Bozuk kayıt:** Diğerlerini durdurmaz, nedeni rapora yazılır ve komut 2 koduyla biter.
+- **Başka model:** Aynı klasörde farklı bir `--profile` verilirse parçalar yeniden kullanılır.
+
+```python
+from prengine.audio import load_transcriber
+from prengine.pipeline import build_dataset
+
+yaziya_dok = load_transcriber("modeller/sherpa-onnx-whisper-turbo")
+sonuc = build_dataset("ham_kayitlar", "dataset", "kokoro", transcribe=yaziya_dok)
+print(len(sonuc.export.train), sonuc.suspicious)
+```
 
 ## Ses
 
@@ -274,7 +310,7 @@ Konuşmacı, parçanın bulunduğu alt klasörün adıdır. StyleTTS 2 numara is
 - **StyleTTS 2:** Ayrıca genel metinlerden oluşan bir `OOD_data` dosyası ister, onu kendiniz hazırlarsınız.
 - **Kokoro:** Resmi bir eğitim kodu yayımlanmadı. Liste, StyleTTS 2 düzeninde ve Kokoro'nun sembolleriyle yazılır.
 - **F5-TTS:** Yalnız tam yol kabul ettiği için `metadata.csv` bilgisayarınızdaki klasör yolunu içerir. Klasörü taşırsanız yeniden aktarın, dosyayı olduğu gibi paylaşmayın.
-- **XTTS:** Coqui'nin örnek ayarı 11,6 saniyeden ya da 200 harften uzun parçaları eğitime almaz; `split` için `--max-sec 11` verin.
+- **XTTS:** Coqui'nin örnek ayarı 11,6 saniyeden ya da 200 harften uzun parçaları eğitime almaz; `split` için `--max-sec 11` verin. `build` bu profille kendiliğinden 11 saniyede böler.
 
 ```python
 from prengine.export import export_dataset
