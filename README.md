@@ -1,12 +1,16 @@
 # prengine
 
-**0.3.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+**0.4.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Model eğitmez, ses üretmez.
 
 ## Değişiklikler
 
-**0.4.0 (hazırlanıyor):** `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez. `export` komutu parçaları StyleTTS 2, Kokoro, Piper, F5-TTS, XTTS ve Hugging Face için eğitim klasörüne çevirir. `build` komutu ham kayıttan eğitim klasörüne bütün adımları tek seferde çalıştırır.
+**0.4.0:**
+
+- `check` komutu yazısı sese uymayan parçaları nedeniyle listeler, hiçbir dosyayı silmez.
+- `export` komutu parçaları StyleTTS 2, Kokoro, Piper, F5-TTS, XTTS ve Hugging Face için eğitim klasörüne çevirir.
+- `build` komutu ham kayıttan eğitim klasörüne bütün adımları tek seferde çalıştırır.
 
 **0.3.0:**
 
