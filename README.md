@@ -1,5 +1,7 @@
 # prengine
 
+![prengine: Türkçe metni ve ses kayıtlarını TTS modellerine hazırlar](https://raw.githubusercontent.com/tambiyusuf/prengine/main/gorsel/prengine-logo.png)
+
 **0.4.1 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Ham ses kayıtlarını da böler, yazıya döker, denetler ve eğitim veri setine çevirir. Model eğitmez, ses üretmez.
