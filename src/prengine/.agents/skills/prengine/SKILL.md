@@ -228,7 +228,7 @@ def veri_seti_kur():
 ## Sınırlar
 
 - Listede olmayan yer adlarında ve yabancı kökenli sözcüklerde vurgu yanlış olabilir.
-- Büyük harfli sözcükten önceki sıra sayısı düz sayı gibi okunur: `2. Dünya Savaşı` → `iki. Dünya Savaşı`. Metinde `İkinci` ya da `II.` yaz.
+- Büyük harfli sözcükten önceki sıra sayısı yalnız bilinen adlarda sıra okunur (`2. Dünya Savaşı`, `5. Cadde`, `3. Bölüm`). Kişi adlarında düz sayı kalır: `4. Murat` → `dört. Murat`. Metinde `Dördüncü` ya da `IV.` yaz.
 - Aynı yazılıp farklı okunan sözcükler bağlama göre ayrılmaz.
 - IBAN, koordinat ve harita ölçeği okunmaz, yazıldığı gibi kalır.
 - Web adresinde `?` ve `#` sonrası okunmaz.

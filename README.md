@@ -6,7 +6,7 @@ Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı v
 
 ## Değişiklikler
 
-**0.4.1:** Yapay zekâ asistanları için kullanım rehberi eklendi ve paketin içine kondu. İşlevlerde değişiklik yok.
+**0.4.1:** Yapay zekâ asistanları için kullanım rehberi eklendi ve paketin içine kondu. `2. Dünya Savaşı`, `5. Cadde` gibi büyük harfli adlardan önceki sayı artık sıra okunur (`ikinci Dünya Savaşı`).
 
 **0.4.0:**
 
