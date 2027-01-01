@@ -307,6 +307,17 @@ def _ses_calistir(islem) -> int:
         _ses_uyarilari_kapat(uyari)
 
 
+def _veri_seti_hatasi(hata: OSError, cikti: str) -> str:
+    ad = Path(hata.filename).name if hata.filename else Path(cikti).name
+    if _disk_dolu(hata):
+        neden = "disk dolu. Boş alan açıp yeniden deneyin"
+    elif _izin_hatasi(hata):
+        neden = "izin yok. Klasör izinlerini kontrol edin ya da başka bir yer verin"
+    else:
+        neden = "dosya okunamadı ya da yazılamadı. Diski ve klasör yolunu kontrol edin"
+    return f"{ad}: veri seti yazılamadı, {neden}."
+
+
 def _wav_kaydet(save_wav, ses, yol: Path) -> int:
     try:
         save_wav(ses, yol)
@@ -433,6 +444,17 @@ def _main(argv: list[str] | None) -> int:
     p_aktar.add_argument("--profile", required=True, help="profil adı (ör. piper)")
     p_aktar.add_argument("--format", dest="bicim", default=None, metavar="BİÇİM")
     p_aktar.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
+
+    p_kur = alt.add_parser("build", help="ham kayıttan eğitim klasörüne bütün adımları çalıştır")
+    p_kur.add_argument("kayitlar", metavar="KAYITLAR", help="tek kayıt ya da klasör")
+    p_kur.add_argument("cikti", metavar="ÇIKTI")
+    p_kur.add_argument("--profile", required=True, help="profil adı (ör. kokoro)")
+    p_kur.add_argument("--format", dest="bicim", default=None, metavar="BİÇİM")
+    p_kur.add_argument("--model", metavar="MODEL_YOLU", default=None)
+    p_kur.add_argument("--threads", type=int, default=4, metavar="N")
+    p_kur.add_argument("--min-sec", type=float, default=None, metavar="SN")
+    p_kur.add_argument("--max-sec", type=float, default=None, metavar="SN")
+    p_kur.add_argument("--dict", dest="sozluk", metavar="DOSYA", default=None)
 
     arg = parser.parse_args(argv)
 
@@ -805,14 +827,7 @@ def _main(argv: list[str] | None) -> int:
             _stderr_hata(str(hata))
             return 2
         except OSError as hata:
-            ad = Path(hata.filename).name if hata.filename else Path(arg.cikti).name
-            if _disk_dolu(hata):
-                neden = "disk dolu. Boş alan açıp yeniden deneyin"
-            elif _izin_hatasi(hata):
-                neden = "izin yok. Klasör izinlerini kontrol edin ya da başka bir yer verin"
-            else:
-                neden = "dosya okunamadı ya da yazılamadı. Diski ve klasör yolunu kontrol edin"
-            _stderr_hata(f"{ad}: veri seti yazılamadı, {neden}.")
+            _stderr_hata(_veri_seti_hatasi(hata, arg.cikti))
             return 2
 
         for ad, neden in sonuc.skipped:
@@ -825,6 +840,68 @@ def _main(argv: list[str] | None) -> int:
             ozet += f"; {len(sonuc.skipped)} parça alınmadı"
         sys.stdout.write(ozet + "\n")
         return 0
+
+    if arg.komut == "build":
+        from prengine.pipeline import build_dataset
+
+        def _build() -> int:
+            try:
+                dok = None
+                if arg.model is not None:
+                    from prengine.audio import load_transcriber
+
+                    sys.stdout.write(_STT_BILGI + "\n")
+                    dok = load_transcriber(arg.model, threads=arg.threads)
+                sonuc = build_dataset(
+                    arg.kayitlar,
+                    arg.cikti,
+                    arg.profile,
+                    transcribe=dok,
+                    format=arg.bicim,
+                    custom_dict=sozluk,
+                    min_sec=arg.min_sec,
+                    max_sec=arg.max_sec,
+                    progress=lambda satir: print(satir, flush=True),
+                )
+            except (ValueError, TypeError, FileNotFoundError, ImportError) as hata:
+                _stderr_hata(str(hata))
+                return 2
+            except OSError as hata:
+                _stderr_hata(_veri_seti_hatasi(hata, arg.cikti))
+                return 2
+            except KeyboardInterrupt:
+                _stderr_hata(
+                    "durduruldu. Aynı komut yeniden çalıştırılınca biten kayıtlar atlanır."
+                )
+                return 130
+
+            ad = sonuc.folder.name
+            if sonuc.untranscribed:
+                sys.stdout.write(
+                    f"{sonuc.untranscribed} parçanın yazısı yok: --model verin ya da "
+                    f"{ad}/parcalar içinde her sesin yanına aynı adlı .txt koyun, "
+                    "sonra aynı komutu yeniden çalıştırın\n"
+                )
+            if sonuc.suspicious:
+                sys.stdout.write(
+                    f"{sonuc.suspicious} parça alınmadı, nedenleri {ad}/parcalar/kontrol.tsv "
+                    "dosyasında\n"
+                )
+            if sonuc.export is None:
+                _stderr_hata(
+                    f"{ad}: kullanılabilir parça yok, veri seti yazılmadı. "
+                    f"Ayrıntı {ad}/rapor.md dosyasında."
+                )
+                return 2
+            veri = sonuc.export
+            sys.stdout.write(
+                f"{ad}/{veri.folder.name} ({veri.format}): {len(veri.train)} eğitim, "
+                f"{len(veri.validation)} doğrulama parçası, {_sure_uzun(veri.duration)}; "
+                f"rapor: {ad}/rapor.md\n"
+            )
+            return 2 if any(k.error for k in sonuc.recordings) else 0
+
+        return _ses_calistir(_build)
 
     _stderr_hata("bilinmeyen komut")
     return 2
