@@ -12,9 +12,22 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "tambiyusuf" }]
 dependencies = []
+keywords = [
+    "turkish", "türkçe", "tts", "text-to-speech", "g2p", "phonemizer", "ipa",
+    "text-normalization", "speech-dataset", "kokoro", "piper", "styletts2", "f5-tts", "xtts",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: Turkish",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Text Processing :: Linguistic",
+]
 
 [project.urls]
 Homepage = "https://github.com/tambiyusuf/prengine"
+"AI guide" = "https://raw.githubusercontent.com/tambiyusuf/prengine/main/src/prengine/.agents/skills/prengine/SKILL.md"
 
 [project.scripts]
 prengine = "prengine.cli:main"
@@ -28,6 +41,7 @@ dev = ["pytest", "prengine[audio]"]
 where = ["src"]
 
 [tool.setuptools.package-data]
+"prengine" = [".agents/skills/*/SKILL.md"]
 "prengine.text" = ["data/*.tsv", "data/*.txt"]
 
 [tool.setuptools.dynamic]

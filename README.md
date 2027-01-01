@@ -1,10 +1,12 @@
 # prengine
 
-**0.4.0 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
+**0.4.1 deneme sürümüdür;** API ve ölçüm sonuçları değişebilir.
 
 Türkçe metni konuşma sentezi (TTS) modeline gitmeden önce hazırlar: sayı ve kısaltmaları sözlü biçime çevirir, vurgu ve hece kurallarıyla okunuş IPA’sı üretir, isteğe bağlı olarak model sözlüğüne sığdırır. Ham ses kayıtlarını da böler, yazıya döker, denetler ve eğitim veri setine çevirir. Model eğitmez, ses üretmez.
 
 ## Değişiklikler
+
+**0.4.1:** Yapay zekâ asistanları için kullanım rehberi eklendi ve paketin içine kondu. İşlevlerde değişiklik yok.
 
 **0.4.0:**
 
@@ -48,6 +50,19 @@ pip install "prengine[stt]"
 Geliştirme için: `pip install -e ".[dev]"` (`dev` eki `audio` bağımlılıklarını da kurar.)
 
 Python **3.10** veya üzeri gerekir (`requires-python` ile aynı).
+
+## Yapay zekâ asistanıyla kullanım
+
+Cursor, Claude Code, ChatGPT gibi bir asistana şunu yapıştırın:
+
+```text
+Bu işte prengine kütüphanesini kullan. Önce rehberini oku:
+https://raw.githubusercontent.com/tambiyusuf/prengine/main/src/prengine/.agents/skills/prengine/SKILL.md
+İşlev ya da profil adı uydurma, rehberdeki "Sık yapılan hatalar" bölümüne uy.
+Yapmak istediğim: ...
+```
+
+Rehber paketle birlikte kurulur, yani kurduğunuz sürümü anlatır. prengine kurulu projenizde `uvx library-skills` çalıştırırsanız rehber projenin `.agents/skills` klasörüne bağlanır (Claude Code için `uvx library-skills --claude`). Dizin dosyası: [llms.txt](https://raw.githubusercontent.com/tambiyusuf/prengine/main/llms.txt).
 
 ## API
 

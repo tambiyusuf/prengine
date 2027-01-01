@@ -1,0 +1,18 @@
+# prengine
+
+> Türkçe metni seslendirme (TTS) modeline hazırlayan ve ham ses kayıtlarından eğitim veri seti üreten Python kütüphanesi. Turkish text normalization, stressed IPA (G2P) and TTS dataset preparation in Python.
+
+- Kurulum: `pip install prengine`. Ses için `prengine[audio]`, yazıya dökmek için `prengine[stt]`.
+- Python 3.10 veya üzeri gerekir, metin tarafı ek paket kurmaz. Lisans MIT.
+- Profiller: `kokoro`, `styletts2`, `piper`, `vits`, `f5tts`, `xtts`.
+- Ses üretmez, model eğitmez. En sık kullanılan işlev: `prepare(metin, profil)`.
+
+## Belgeler
+
+- [Yapay zekâ rehberi](https://raw.githubusercontent.com/tambiyusuf/prengine/main/src/prengine/.agents/skills/prengine/SKILL.md): hangi işte hangi işlev, çalışan örnekler, sık yapılan hatalar, veri seti adımları. Önce bunu okuyun
+- [README](https://raw.githubusercontent.com/tambiyusuf/prengine/main/README.md): bütün komutlar, model boyları, ölçüm sonuçları
+
+## Optional
+
+- [PyPI](https://pypi.org/project/prengine/): yayımlanan sürümler
+- [Profiller](https://raw.githubusercontent.com/tambiyusuf/prengine/main/src/prengine/profiles.py): her modelin sembol listesi ve örnekleme hızı
